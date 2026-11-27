@@ -78,6 +78,8 @@ let coreSources: [String] = [
     "Apps/Numbers/NumbersAppModule.swift",
     "Apps/Pages/PagesAppModule.swift",
     "Apps/Panes/PanesAppModule.swift",
+    "Apps/Outlook/OutlookAppModule.swift",
+    "Apps/Outlook/OutlookCalendarLogic.swift",
     "Apps/Photos/PhotosAppModule.swift",
     "Apps/Preview/PreviewAppModule.swift",
     "Apps/Preview/PreviewAnnotations.swift",

@@ -218,6 +218,7 @@ public enum Core {
         GlobalPluginHandler.shared.register(MarkMomentPlugin.self)
         GlobalPluginHandler.shared.register(AnywherePlugin.self)
         GlobalPluginHandler.shared.register(PlacesPlugin.self)
+        GlobalPluginHandler.shared.register(HubPlugin.self)
         GlobalPluginHandler.shared.register(FilePanelPlugin.self)   // the Open and Save panels, read the light way (17 Nov 2026)
         started = true
     }

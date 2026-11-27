@@ -14,7 +14,7 @@ extension VoiceOverKeysPlugin {
         let count = { ScriptHandler.lastScriptRepeatCount }
 
         // MARK: Help (VO-H, VO-H-H, VO-Shift-F)
-        add("helpMenu", String(localized: "The help menu; pressed twice, the commands (VO-H, VO-H-H)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+h"]) { g in
+        add("helpMenu", String(localized: "The help menu; pressed twice, the commands (VO-Shift-H, VO-Shift-H-H)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+h"]) { g in
             if count() > 0 { TurnOverMenu.shared.close(); GlobalCommands.openShortcutsList(); return }
             TurnOverMenu.shared.openList("Help", items: [
                 MenuItem("Commands", .action { GlobalCommands.openShortcutsList() }),

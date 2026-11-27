@@ -1,6 +1,6 @@
 # VoiceOver keys: every key
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 16 Nov 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 27 Nov 2026), so it matches the build it came with. Don't edit it by hand.
 
 The VoiceOver keys style (the Mac style): VoiceOver's own keys, doing what they do in VoiceOver. **Waypoint** in a key means the Waypoint key: Control and Option together (VO), or Caps Lock. Keys VoiceOver has that aren't listed here go to VoiceOver as usual where VoiceOver reads, and do nothing special where Waypoint reads. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -10,6 +10,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 
 | Key | What it does |
 |---|---|
+| Waypoint H | The hub: a menu of your own places, a letter each; O is Outlook's calendar (VO-H) |
 | Control Command 0 | Describes the app in front: its window and the parts of it; pressed twice, as a list to move to a part |
 | Control Command W | Says what is new in this part of the window since you left it; pressed twice, in every part of the app |
 | Option Command Escape | Force quit an application; lists the running applications to force quit one, with a confirmation (the Mac's Force Quit window, spoken) |
@@ -21,7 +22,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint Option N | In a list of messages, files or results, switches Up and Down to skimming the items by their key words, quickly, and back; Return reads the item in full |
 | Waypoint Option P | Lists the places you stayed at recently, the one before this first; Return goes back to it |
 | Waypoint Option Q | After reading around a text field, puts the reviewed text into the field as a quote |
-| Waypoint Option R | Review layer: once, the next key reads around the field instead of typing; twice, the layer stays on until pressed again |
+| Waypoint Option R | Review layer: on until pressed again (or Escape); its keys read around the field instead of typing |
 | Waypoint Option S | After reading around a text field, says where the review cursor is |
 | Waypoint Option Y | After reading around a text field, copies the reviewed text |
 | Waypoint Option Command Shift Slash | Puts the second reader back with the keyboard: it follows the focus again, in this app and window (it stays where an area jump put it until then) |
@@ -58,7 +59,6 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint F7 | The date and time; twice, the battery; three times, the network (VO-F7, VO-F7-F7, VO-F7-F7-F7) |
 | Waypoint F8 | VoiceOver Utility (VO-F8); Waypoint's own settings are Command Control Comma, S |
 | Waypoint Grave | Moves the window with the arrow keys; Escape stops (VO-Grave Accent) |
-| Waypoint H | The help menu; pressed twice, the commands (VO-H, VO-H-H) |
 | Waypoint Home | In text, the start of the text; elsewhere the first item in the group (VO-Home) |
 | Waypoint I | Everything in the window or page, narrowed as you type; Enter goes there (VO-I) |
 | Waypoint J | Jump to the linked item; jumps to the linked item, such as from the message list to the message (VO-J) |
@@ -134,6 +134,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint Down arrow | Next line in text; elsewhere the item below (VO-Down) |
 | Waypoint Left arrow | Previous item (VO-Left) |
 | Waypoint Left bracket | The previous part of the window (VO-Left Bracket) |
+| Waypoint Option H | Reads the item's help tag (VO-Option-H) |
 | Waypoint Right arrow | Next item (VO-Right) |
 | Waypoint Right bracket | The next part of the window: sidebar, toolbar, content (VO-Right Bracket) |
 | Waypoint Shift 0 | Sets or removes hot spot 0 (VO-Shift-0) |
@@ -161,7 +162,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint Shift F5 | The VoiceOver cursor to the item under the mouse pointer (VO-Shift-F5) |
 | Waypoint Shift F9 | Moving the braille panel (VO-Shift-F9): not in Waypoint yet |
 | Waypoint Shift Grave | Resizes the window with the arrow keys; Escape stops (VO-Tilde) |
-| Waypoint Shift H | Reads the item's help tag (VO-Shift-H) |
+| Waypoint Shift H | The help menu; pressed twice, the commands (VO-Shift-H, VO-Shift-H-H) |
 | Waypoint Shift Home | In text, the first word in view; elsewhere the first item in the group (VO-Shift-Home) |
 | Waypoint Shift I | Describes the image or photo; anywhere else, what the window looks like (VO-Shift-I) |
 | Waypoint Shift J | Jumps to the input method or autocorrect panel (VO-Shift-J) |
@@ -359,6 +360,21 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 
 | Key | What it does |
 |---|---|
+| Command 1 | Switches to a recent or new Claude conversation |
+| Command 2 | Switches to a recent or new Claude conversation |
+| Command 3 | Switches to a recent or new Claude conversation |
+| Command 4 | Switches to a recent or new Claude conversation |
+| Command 5 | Switches to a recent or new Claude conversation |
+| Command 6 | Switches to a recent or new Claude conversation |
+| Command 7 | Switches to a recent or new Claude conversation |
+| Command 8 | Switches to a recent or new Claude conversation |
+| Command 9 | Switches to a recent or new Claude conversation |
+| Command N | Switches to a recent or new Claude conversation |
+| Down arrow | Reads the selected Claude command |
+| Enter | Chooses a Claude menu item |
+| Numpad enter | Confirms a Claude session deletion |
+| Space | Chooses a Claude menu item |
+| Up arrow | Reads the selected Claude command |
 | Waypoint Shift R | Reads Claude's latest reply |
 
 ## Contacts
@@ -405,12 +421,16 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 |---|---|
 | Command Down arrow | Opens the selected item (Command Down); a folder is asked for again if Finder ignored it |
 | Command Up arrow | Goes to the enclosing folder (Command Up); asked for again if Finder ignored it |
+| Down arrow | With Quick Look open, an arrow says the file the selection moved to |
 | Enter | Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down) |
 | F2 | Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style) |
+| Left arrow | With Quick Look open, an arrow says the file the selection moved to |
 | Numpad enter | Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down) |
+| Right arrow | With Quick Look open, an arrow says the file the selection moved to |
 | Shift Enter | Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style) |
 | Shift Tab | To the sidebar; from the toolbar's first button, Shift Tab goes back to the sidebar |
 | Tab | From the files, Tab goes to the sidebar |
+| Up arrow | With Quick Look open, an arrow says the file the selection moved to |
 
 ## Freeform
 
@@ -467,11 +487,13 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Command Shift D | Writing a message: Command Shift D sends it, and says so |
 | Command Shift N | Checks for new mail and says so |
 | Command Shift U | Marks the message read or unread, and says which |
+| Down arrow | In the message list: reads the next or previous message at once, without waiting for Mail |
 | Enter | Searching: Return searches, says how many results, and goes to them |
 | Escape | Reading a message: back to the message list (closes the message's own window) |
 | Option Command Apostrophe | Writing a message: decreases the quote level, and says it |
 | Shift Tab | From the message list: the mailbox list (Shift Tab) |
 | Tab | From the mailbox list: the message list (Tab) |
+| Up arrow | In the message list: reads the next or previous message at once, without waiting for Mail |
 
 ## Maps
 
@@ -568,6 +590,10 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 
 | Key | What it does |
 |---|---|
+| Command 0 | Changes the Notes view and reads the focus |
+| Command 1 | Changes the Notes view and reads the focus |
+| Command 2 | Changes the Notes view and reads the focus |
+| Command 3 | Changes the Notes view and reads the focus |
 | Control Command 1 | Straight to Folders |
 | Control Command 2 | Straight to Notes list |
 | Control Command 3 | Straight to Note |
@@ -584,6 +610,25 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Right arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+
+## Outlook
+
+| Key | What it does |
+|---|---|
+| C | Lists your calendars; Return shows or hides one |
+| D | Day view |
+| Down arrow | The next event, with its time |
+| Enter | Opens the event |
+| J | Joins the event's Teams meeting |
+| K | Work week view |
+| Left arrow | The previous day, week or month |
+| M | Month view |
+| N | A new event, in its subject |
+| R | Reads every event showing, with times |
+| Right arrow | The next day, week or month |
+| T | Back to today |
+| Up arrow | The previous event, with its time |
+| W | Week view |
 
 ## Pages
 
@@ -793,3 +838,18 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Escape | In the ribbon, sidebar, status bar or toolbar: back to the document |
 | Shift Tab | In a sheet: the previous control, its buttons included |
 | Tab | In a sheet: the next control, its buttons included |
+
+## Xos
+
+| Key | What it does |
+|---|---|
+| Command Shift 2 | Says who is speaking in the meeting |
+| Command Shift A | Mutes or unmutes your microphone in the meeting, and says which |
+| Command Shift V | Starts or stops your video in the meeting, and says which |
+| Option Command 4 | Sends a reaction in the meeting, and says it |
+| Option Command 5 | Sends a reaction in the meeting, and says it |
+| Option Command 6 | Sends a reaction in the meeting, and says it |
+| Option Command 7 | Sends a reaction in the meeting, and says it |
+| Option Command 8 | Sends a reaction in the meeting, and says it |
+| Option Command 9 | Sends a reaction in the meeting, and says it |
+| Option Y | Raises or lowers your hand in the meeting, and says which |

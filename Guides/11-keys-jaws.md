@@ -1,6 +1,6 @@
 # JAWS keys: every key
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 16 Nov 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 27 Nov 2026), so it matches the build it came with. Don't edit it by hand.
 
 The JAWS keys style: JAWS's laptop layout. **Waypoint** in a key means the JAWS key: Caps Lock, or Control and Option together. Only the keys that differ from NVDA's are JAWS's own; every other key is NVDA's, so the [NVDA keys page](keys-nvda.html) lists the rest. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -18,7 +18,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint Backslash | Opens or closes the disclosure triangle (VO-Backslash) |
 | Waypoint Comma | Reports the current character. Twice, its name; three times, its code (JAWS: Insert+Numpad 5) |
 | Waypoint Escape | Rebuilds the page's browse mode view (NVDA+F5) |
-| Waypoint F1 | Reads the item's help tag (VO-Shift-H) |
+| Waypoint F1 | Reads the item's help tag (VO-Option-H) |
 | Waypoint F10 | Application chooser; lists every application with a window, system alerts too, to switch to (Windows: Windows+Tab, Task View) |
 | Waypoint F11 | Status menus; lists the status menus at the right of the menu bar, Waypoint's own item last (Windows: Windows+B) |
 | Waypoint F2 | Opens Waypoint's settings in its menu (JAWS: Insert+F2, Insert+6) |
@@ -87,7 +87,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint Option N | In a list of messages, files or results, switches Up and Down to skimming the items by their key words, quickly, and back; Return reads the item in full |
 | Waypoint Option P | Lists the places you stayed at recently, the one before this first; Return goes back to it |
 | Waypoint Option Q | After reading around a text field, puts the reviewed text into the field as a quote |
-| Waypoint Option R | Review layer: once, the next key reads around the field instead of typing; twice, the layer stays on until pressed again |
+| Waypoint Option R | Review layer: on until pressed again (or Escape); its keys read around the field instead of typing |
 | Waypoint Option S | After reading around a text field, says where the review cursor is |
 | Waypoint Option Y | After reading around a text field, copies the reviewed text |
 | Waypoint Option Command Shift Slash | Puts the second reader back with the keyboard: it follows the focus again, in this app and window (it stays where an area jump put it until then) |
@@ -323,7 +323,23 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 
 | Key | What it does |
 |---|---|
+| Command 1 | Switches to a recent or new Claude conversation |
+| Command 2 | Switches to a recent or new Claude conversation |
+| Command 3 | Switches to a recent or new Claude conversation |
+| Command 4 | Switches to a recent or new Claude conversation |
+| Command 5 | Switches to a recent or new Claude conversation |
+| Command 6 | Switches to a recent or new Claude conversation |
+| Command 7 | Switches to a recent or new Claude conversation |
+| Command 8 | Switches to a recent or new Claude conversation |
+| Command 9 | Switches to a recent or new Claude conversation |
+| Command N | Switches to a recent or new Claude conversation |
+| Down arrow | Reads the selected Claude command |
+| Enter | Chooses a Claude menu item |
+| Numpad enter | Confirms a Claude session deletion |
+| Space | Chooses a Claude menu item |
+| Up arrow | Reads the selected Claude command |
 | Waypoint Shift R | Reads Claude's latest reply |
+| Waypoint Space | Activates Claude's focused menu item |
 
 ## Contacts
 
@@ -371,12 +387,16 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 |---|---|
 | Command Down arrow | Opens the selected item (Command Down); a folder is asked for again if Finder ignored it |
 | Command Up arrow | Goes to the enclosing folder (Command Up); asked for again if Finder ignored it |
+| Down arrow | With Quick Look open, an arrow says the file the selection moved to |
 | Enter | Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down) |
 | F2 | Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style) |
+| Left arrow | With Quick Look open, an arrow says the file the selection moved to |
 | Numpad enter | Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down) |
+| Right arrow | With Quick Look open, an arrow says the file the selection moved to |
 | Shift Enter | Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style) |
 | Shift Tab | To the sidebar; from the toolbar's first button, Shift Tab goes back to the sidebar |
 | Tab | From the files, Tab goes to the sidebar |
+| Up arrow | With Quick Look open, an arrow says the file the selection moved to |
 
 ## Freeform
 
@@ -433,11 +453,13 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Command Shift D | Writing a message: Command Shift D sends it, and says so |
 | Command Shift N | Checks for new mail and says so |
 | Command Shift U | Marks the message read or unread, and says which |
+| Down arrow | In the message list: reads the next or previous message at once, without waiting for Mail |
 | Enter | Searching: Return searches, says how many results, and goes to them |
 | Escape | Reading a message: back to the message list (closes the message's own window) |
 | Option Command Apostrophe | Writing a message: decreases the quote level, and says it |
 | Shift Tab | From the message list: the mailbox list (Shift Tab) |
 | Tab | From the mailbox list: the message list (Tab) |
+| Up arrow | In the message list: reads the next or previous message at once, without waiting for Mail |
 
 ## Maps
 
@@ -534,6 +556,10 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 
 | Key | What it does |
 |---|---|
+| Command 0 | Changes the Notes view and reads the focus |
+| Command 1 | Changes the Notes view and reads the focus |
+| Command 2 | Changes the Notes view and reads the focus |
+| Command 3 | Changes the Notes view and reads the focus |
 | Control Command 1 | Straight to Folders |
 | Control Command 2 | Straight to Notes list |
 | Control Command 3 | Straight to Note |
@@ -550,6 +576,25 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Right arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+
+## Outlook
+
+| Key | What it does |
+|---|---|
+| C | Lists your calendars; Return shows or hides one |
+| D | Day view |
+| Down arrow | The next event, with its time |
+| Enter | Opens the event |
+| J | Joins the event's Teams meeting |
+| K | Work week view |
+| Left arrow | The previous day, week or month |
+| M | Month view |
+| N | A new event, in its subject |
+| R | Reads every event showing, with times |
+| Right arrow | The next day, week or month |
+| T | Back to today |
+| Up arrow | The previous event, with its time |
+| W | Week view |
 
 ## Pages
 
@@ -761,3 +806,18 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Tab | In a sheet: the next control, its buttons included |
 | Waypoint Down arrow | In a table: the cell below, the caret at its start (NVDA's table keys; Waypoint plus the arrows) |
 | Waypoint Up arrow | In a table: the cell above, the caret at its start (NVDA's table keys; Waypoint plus the arrows) |
+
+## Xos
+
+| Key | What it does |
+|---|---|
+| Command Shift 2 | Says who is speaking in the meeting |
+| Command Shift A | Mutes or unmutes your microphone in the meeting, and says which |
+| Command Shift V | Starts or stops your video in the meeting, and says which |
+| Option Command 4 | Sends a reaction in the meeting, and says it |
+| Option Command 5 | Sends a reaction in the meeting, and says it |
+| Option Command 6 | Sends a reaction in the meeting, and says it |
+| Option Command 7 | Sends a reaction in the meeting, and says it |
+| Option Command 8 | Sends a reaction in the meeting, and says it |
+| Option Command 9 | Sends a reaction in the meeting, and says it |
+| Option Y | Raises or lowers your hand in the meeting, and says which |

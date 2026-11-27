@@ -40,6 +40,7 @@ predictable behaviour from saved rules rather than AI guesses.
 | Arrow Quick Nav reads a paragraph or element at a time on a page (Left and Right, and Up and Down with no rotor kind); the review layer's Quick Nav does the same | Built; not yet tried by ear | `VoiceOverParity.swift`, `ReviewLayer.swift` |
 | Terminal and iTerm2: Waypoint is quiet in the shell to begin with (for TDSR), menus and review keys still speak; VO-S in a terminal turns the shell's speech on or off for that app | Built; not yet tried by ear | `Apps/Terminal/TerminalAppModule.swift` |
 | Letter jump on or off for the exact page, part of a window or app, remembered (VO-Shift-L; describe image moved to VO-Shift-I). A recipe default is not built | Built; not yet tried by ear | `LetterJumpPlaces.swift` |
+| The hub (VO-H): one letter for each of your own places, from any app; O is Outlook's calendar, with its own keys on the grid | Built; not yet tried by ear | `Core/Objects/Hub.swift`, `Apps/Outlook/` |
 | Places: bookmarks and recent places | Built | `Places*.swift` |
 | Anywhere: apps, menus, item actions, window parts, Waypoint commands | Built, no language model | `System/Anywhere*.swift`, `System/MenuBarList.swift` |
 | Launcher: Right Command + key opens apps, runs commands | Built | `Launcher*.swift` |

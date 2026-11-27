@@ -47,6 +47,7 @@ Run `python3 Tools/build-app-index.py` after editing app records or documentatio
 - [LibreOffice](LibreOffice/STATUS.md) — Effort: None; being worked on: Unclaimed.
 - [Messages](Messages/STATUS.md) — Effort: Module; being worked on: Unclaimed.
 - [Microsoft Excel](Excel/STATUS.md) — Effort: Module; being worked on: Unclaimed.
+- [Microsoft Outlook](Outlook/STATUS.md) — Effort: not assessed; being worked on: Unclaimed.
 - [Microsoft Word](Word/STATUS.md) — Effort: Module; being worked on: Unclaimed.
 - [MuseScore Studio](MuseScore/STATUS.md) — Effort: not assessed; being worked on: Unclaimed.
 - [OBS Studio](OBS/STATUS.md) — Effort: not assessed; being worked on: Unclaimed.
@@ -96,7 +97,6 @@ Run `python3 Tools/build-app-index.py` after editing app records or documentatio
 - [Mail](Mail/STATUS.md) — Effort: Module; being worked on: Unclaimed.
 - [Maps](Maps/STATUS.md) — Effort: Module; being worked on: Unclaimed.
 - [Microsoft Edge](Edge/STATUS.md) — Effort: None; being worked on: Unclaimed.
-- [Microsoft Outlook](Outlook/STATUS.md) — Effort: not assessed; being worked on: Unclaimed.
 - [Music](Music/STATUS.md) — Effort: Module; being worked on: Unclaimed.
 - [Notes](Notes/STATUS.md) — Effort: Module; being worked on: Unclaimed.
 - [Numbers](Numbers/STATUS.md) — Effort: Module; being worked on: Unclaimed.

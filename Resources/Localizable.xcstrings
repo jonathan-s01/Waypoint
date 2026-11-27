@@ -826,6 +826,9 @@
         }
       }
     },
+    "%@ hidden" : {
+      "comment" : "Spoken message: a calendar was hidden"
+    },
     "%@ hours" : {
       "comment" : "A battery's time: hours",
       "extractionState" : "stale",
@@ -2018,6 +2021,9 @@
           }
         }
       }
+    },
+    "%@ shown" : {
+      "comment" : "Spoken message: a calendar was shown"
     },
     "%@ stars" : {
       "comment" : "An app's rating in the catalog: %@ is the number of stars, in words",
@@ -4745,6 +4751,9 @@
     "A menu item cannot be pressed like a button. Choose it with menu, which checks it first." : {
       "comment" : "Said to a plugin author when a script presses an item that is part of a menu"
     },
+    "A new event, in its subject" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "A password field has the focus, so a plugin cannot ask you anything now." : {
       "comment" : "Said to a plugin author"
     },
@@ -6530,6 +6539,9 @@
         }
       }
     },
+    "Calendars" : {
+      "comment" : "A list's title"
+    },
     "Cancel" : {
       "localizations" : {
         "ru" : {
@@ -8220,6 +8232,9 @@
           }
         }
       }
+    },
+    "Day view" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "Delete %@" : {
       "comment" : "Launcher: delete a key; %@ is the key"
@@ -10679,6 +10694,9 @@
         }
       }
     },
+    "Goes to Outlook's calendar, from anywhere" : {
+      "comment" : "A Hub entry's hint"
+    },
     "Goes to hot spot %@ (VO-%@)" : {
       "comment" : "A command: %@ is the hot spot's number",
       "localizations" : {
@@ -11104,6 +11122,9 @@
           }
         }
       }
+    },
+    "Hub" : {
+      "comment" : "The hub menu's title"
     },
     "I describe image" : {
       "comment" : "A letter's command, as the TurnOver layer lists them",
@@ -12033,6 +12054,9 @@
           }
         }
       }
+    },
+    "Joins the event's Teams meeting" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "Joystick down" : {
       "comment" : "A braille display key, as VoiceOver names it",
@@ -13105,6 +13129,9 @@
     "Lists your bookmarks; Return deletes the one you are on" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
+    "Lists your calendars; Return shows or hides one" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Locks or unlocks the VO keys: every key is a VO key until unlocked (VO-Semicolon)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -13769,6 +13796,9 @@
     },
     "Modifier keys (Command, Option, Control, Fn, Shift), as you press them" : {
 
+    },
+    "Month view" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "Most" : {
       "localizations" : {
@@ -17637,6 +17667,9 @@
         }
       }
     },
+    "Opens the event" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Opens the event (its details)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -17912,6 +17945,18 @@
           }
         }
       }
+    },
+    "Outlook calendar" : {
+      "comment" : "A Hub entry\nSpoken message"
+    },
+    "Outlook calendar, %@" : {
+      "comment" : "Spoken message: then the dates showing"
+    },
+    "Outlook has no window" : {
+      "comment" : "Spoken message"
+    },
+    "Outlook is not installed" : {
+      "comment" : "Spoken message"
     },
     "Pages" : {
       "comment" : "A group of commands in the key list",
@@ -19711,6 +19756,9 @@
         }
       }
     },
+    "Reads every event showing, with times" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Reads everything in the window (VO-Shift-W)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -19870,8 +19918,12 @@
         }
       }
     },
+    "Reads the item's help tag (VO-Option-H)" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Reads the item's help tag (VO-Shift-H)" : {
       "comment" : "A command, as the key list and keyboard help say it",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -21644,6 +21696,9 @@
           }
         }
       }
+    },
+    "Return shows or hides it" : {
+      "comment" : "A menu hint"
     },
     "Return shows that section. Tab goes on." : {
       "comment" : "A hint in a chat app",
@@ -25096,6 +25151,9 @@
     "Teach Waypoint a whole app with your own AI assistant, such as Claude Code or Codex. Help improve this app starts it for you." : {
       "comment" : "Help make Waypoint: building an app's module with an AI assistant"
     },
+    "Teams meeting" : {
+      "comment" : "An event with an online meeting"
+    },
     "Tell the project what's wrong, build %@'s module with your AI or by hand, or ask for something TurnOver needs" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -26119,6 +26177,7 @@
     },
     "The help menu; pressed twice, the commands (VO-H, VO-H-H)" : {
       "comment" : "A command, as the key list and keyboard help say it",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -26133,6 +26192,9 @@
           }
         }
       }
+    },
+    "The help menu; pressed twice, the commands (VO-Shift-H, VO-Shift-H-H)" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "The hot spot chooser (VO-Shift-X)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -26150,6 +26212,9 @@
           }
         }
       }
+    },
+    "The hub: a menu of your own places, a letter each; O is Outlook's calendar (VO-H)" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "The item in part %@ of the screen, as the keypad lies: 7 top left, 3 bottom right (Option keypad)" : {
       "comment" : "A command: %@ is a keypad digit",
@@ -26442,6 +26507,12 @@
           }
         }
       }
+    },
+    "The next day, week or month" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
+    "The next event, with its time" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "The next group, without going into it (VO-Shift-Right)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -26738,6 +26809,12 @@
           }
         }
       }
+    },
+    "The previous day, week or month" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
+    "The previous event, with its time" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "The previous group, without going into it (VO-Shift-Left)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -30926,6 +31003,9 @@
         }
       }
     },
+    "Week view" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Welcome to TurnOver" : {
       "comment" : "The first welcome page's title",
       "extractionState" : "stale",
@@ -31532,6 +31612,9 @@
     "Words to search NVDA's add-ons for" : {
       "comment" : "Asking for a search of NVDA's add-on store"
     },
+    "Work week view" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Write a plugin for %@ yourself" : {
       "localizations" : {
         "ru" : {
@@ -31999,7 +32082,7 @@
       "comment" : "A letter's command in the Waypoint layer (Command Control Comma)"
     },
     "all day" : {
-      "comment" : "A Calendar event lasting all day",
+      "comment" : "A Calendar event lasting all day\nAn event that lasts the day",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -32099,6 +32182,9 @@
           }
         }
       }
+    },
+    "and %lld more" : {
+      "comment" : "Spoken message: how many events were not read"
     },
     "annotation" : {
       "comment" : "A kind of thing to find, after next or previous",
@@ -34106,6 +34192,12 @@
         }
       }
     },
+    "could not change the view" : {
+      "comment" : "Spoken message"
+    },
+    "could not find Outlook's Calendar button" : {
+      "comment" : "Spoken message"
+    },
     "could not identify this item unambiguously" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -34179,6 +34271,9 @@
           }
         }
       }
+    },
+    "could not open Outlook: %@" : {
+      "comment" : "An app could not open: why"
     },
     "could not reach %@; try again" : {
       "comment" : "Spoken message",
@@ -35740,6 +35835,9 @@
         }
       }
     },
+    "hidden" : {
+      "comment" : "A calendar is not showing"
+    },
     "high verbosity" : {
       "comment" : "Copying VoiceOver's settings",
       "localizations" : {
@@ -36269,6 +36367,9 @@
           }
         }
       }
+    },
+    "joining %@" : {
+      "comment" : "Spoken message: then the meeting's name"
     },
     "just now" : {
       "comment" : "When a notification came",
@@ -38300,6 +38401,9 @@
         }
       }
     },
+    "new event" : {
+      "comment" : "Spoken message"
+    },
     "new line" : {
       "comment" : "A line ending, spoken as a character\nSpoken message",
       "localizations" : {
@@ -38381,6 +38485,9 @@
           }
         }
       }
+    },
+    "no Join button" : {
+      "comment" : "Spoken message"
     },
     "no Quick Nav kinds here" : {
       "comment" : "Spoken message",
@@ -38540,6 +38647,9 @@
           }
         }
       }
+    },
+    "no calendar list" : {
+      "comment" : "Spoken message"
     },
     "no character" : {
       "comment" : "No character at the cursor",
@@ -38716,6 +38826,9 @@
     },
     "no earlier visit remembered" : {
       "comment" : "Spoken message: what changed cannot be said, as the user has not left this part before"
+    },
+    "no event chosen" : {
+      "comment" : "Spoken message"
     },
     "no events" : {
       "comment" : "Spoken message",
@@ -39846,6 +39959,9 @@
         }
       }
     },
+    "not a Teams meeting" : {
+      "comment" : "Spoken message"
+    },
     "not a link" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -40859,6 +40975,9 @@
           }
         }
       }
+    },
+    "opening Outlook" : {
+      "comment" : "Spoken message"
     },
     "opens %@" : {
       "comment" : "What your own key does: %@ is the app",
@@ -43310,6 +43429,9 @@
           }
         }
       }
+    },
+    "shown" : {
+      "comment" : "A calendar is showing"
     },
     "sidebar" : {
       "comment" : "A part of the System Settings window\nAn area of the Music, Podcasts or TV window\nSpoken message\nThe App Store's sidebar",
@@ -45951,6 +46073,9 @@
     },
     "the download took too long. Try again later" : {
       "comment" : "A download timed out"
+    },
+    "the hub is empty" : {
+      "comment" : "Spoken message"
     },
     "the keyboard is not in a text field" : {
       "comment" : "Spoken message"
