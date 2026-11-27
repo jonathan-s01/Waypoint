@@ -8,6 +8,13 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 
 ### New to try
 
+- The hub, and Outlook's calendar: VO-H opens the hub, a short menu of your own places with one letter each; O goes to
+  Outlook's calendar from any app (it opens or switches to Outlook and presses Calendar). In the calendar, with focus on the
+  grid: Left and Right are the previous and next day, week or month; Up and Down move event by event, saying the time,
+  title, place or Teams meeting and the position; T is today; D, W, K and M are Day, Week, Work week and Month; R reads every
+  event showing; C lists your calendars (Return shows or hides one); N is a new event, in its subject; J joins the event's Teams
+  meeting; Return opens the event. It reads Outlook through accessibility only: no account, sign-in or network. New Outlook only.
+  VO-Shift-H is now the help menu (VO-Shift-H-H the commands) and VO-Option-H reads the help tag. Built; not yet tried by ear.
 - Place cues: a short sound, before the words, when focus enters a different kind of place: an edit field, a page where
   Quick Nav keys work, reading text, a list or table, a menu, a terminal, a password field or a dialog. It plays only
   when the kind changes, so moving down a list is silent. Settings, Sounds has "A sound for the kind of place I enter".

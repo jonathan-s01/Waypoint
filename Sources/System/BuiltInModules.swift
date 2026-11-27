@@ -39,6 +39,8 @@ public enum BuiltInModules {
         h.register(FreeformAppModule.self, for: FreeformAppModule.bundleID)
         h.register(ShortcutsAppModule.self, for: ShortcutsAppModule.bundleID)
         h.register(PhotosAppModule.self, for: PhotosAppModule.bundleID)
+        h.register(OutlookAppModule.self, for: OutlookAppModule.bundleID)
+        OutlookCalendar.registerHub()
         registerRecipeApps()
     }
 

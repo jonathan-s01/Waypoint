@@ -214,7 +214,7 @@ public final class VoiceOverKeysPlugin: GlobalPlugin {
         add("click", String(localized: "Clicks the item with the mouse; pressed twice, a double click (VO-Shift-Space, VO-Shift-Space-Space)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+space"]) { _ in
             ObjectNavigator.shared.click(double: ScriptHandler.lastScriptRepeatCount > 0)
         }
-        add("helpTag", String(localized: "Reads the item's help tag (VO-Shift-H)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+h"]) { _ in ObjectNavigator.shared.readHelp() }
+        add("helpTag", String(localized: "Reads the item's help tag (VO-Option-H)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+option+h"]) { _ in ObjectNavigator.shared.readHelp() }
         add("hint", String(localized: "Reads the hint for the item (VO-Shift-N)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+n"]) { g in
             // Music, Podcasts and TV: what is playing (the app's own script; the table's hint won before, 8 Oct 2026).
             if let s = ScriptHandler.findScript(named: "media_nowPlaying") { s.handler(g); return }

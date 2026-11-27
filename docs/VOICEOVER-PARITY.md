@@ -18,7 +18,7 @@ After the decisions (built the same day, VoiceOverDecisions.swift; checked key b
 | VoiceOver's own command answers, as in VoiceOver | 178 of 189 |
 | Says "not available in TurnOver yet" (caption and braille panels, visuals, Activities, page columns, table grouping) | 11 |
 
-Built today (VoiceOverParity.swift): the help menu and commands (VO-H, VO-H-H), the Find commands menu (VO-Shift-F),
+Built today (VoiceOverParity.swift): the help menu and commands (VO-Shift-H, VO-Shift-H-H; VO-H is the hub), the Find commands menu (VO-Shift-F),
 VO-Command find by kind (bold, italic, underline, colour and font changes, plain text, visited links, blockquotes,
 different and same kind of item, frames), read to here (VO-B), paragraph and sentence moves, phonetic spelling
 (VO-W-W-W, VO-C-C), tables (VO-R, VO-R-R, VO-C, VO-C-C, VO-Shift-T, VO-Shift-T-T), VO-F3 in text and VO-F3-F3, VO-F5
@@ -46,7 +46,7 @@ Each is a TurnOver command (neither VoiceOver's nor NVDA's) on a key VoiceOver u
    Recommended: VO-Shift-J VoiceOver's; the mark on VO-Command-Shift-J (free in both).
 5. **VO-Slash**: VoiceOver's custom label; TurnOver's shortcuts list here. **VO-Shift-Slash**: VoiceOver's user
    guide; TurnOver's plugin maker here. Recommended: VO-Slash the plugin maker (labelling an item is what it does,
-   and more); VO-Shift-Slash the TurnOver guide; the shortcuts list on VO-H-H, VoiceOver's own commands menu.
+   and more); VO-Shift-Slash the TurnOver guide; the shortcuts list on VO-Shift-H-H, VoiceOver's own commands menu.
 6. **VO-Command-C**: VoiceOver's next style change; TurnOver's copy of the last thing said here. Recommended:
    VoiceOver's; VO-Shift-C already copies the last phrase.
 7. **VO-Command-M**: VoiceOver's next heading of the same level; TurnOver's next Word comment here. Recommended:
@@ -84,7 +84,7 @@ Each is a TurnOver command (neither VoiceOver's nor NVDA's) on a key VoiceOver u
    Control J in both styles; Caps Lock Shift J leaves the Windows style. (Send feedback's notes and the beta guide
    must say so.)
 5. VO-Slash: yes, the plugin maker (labelling the item first). VO-Shift-Slash: the TurnOver guide. The shortcuts list
-   on VO-H-H. (Windows style: check Caps Lock Slash and Shift Slash against NVDA when building; any variation goes to
+   on VO-Shift-H-H. (Windows style: check Caps Lock Slash and Shift Slash against NVDA when building; any variation goes to
    the maintainer.)
 
 Rule (12 Oct): three layers. VoiceOver's keys in the Mac style, NVDA's in the Windows style, and Command Control
