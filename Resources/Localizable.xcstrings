@@ -114,6 +114,23 @@
     "%@ It gives no address for problems. The plugin's name and version and TurnOver's build are on the clipboard." : {
       "comment" : "Said after Report a problem with a plugin that has no address: the first sentence says who looks after it"
     },
+    "%@ Keyboard Commander keys not copied" : {
+      "comment" : "Copying VoiceOver's settings: Commander keys TurnOver has no name for; %@ is how many",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не скопировано клавиш Keyboard Commander: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Klavye Komutanı tuşu kopyalanmadı"
+          }
+        }
+      }
+    },
     "%@ Report the problem at github.com/TurnOver-For-Mac/turnover/issues." : {
       "comment" : "Feedback: %@ says where the report is",
       "localizations" : {
@@ -697,17 +714,6 @@
         }
       }
     },
-    "%@ doesn't speak in Waypoint, so Waypoint is back to %@. Choose another in the Waypoint menu, Settings, Speech." : {
-      "comment" : "A silent voice replaced: the voice, then the one used instead",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ doesn't speak in Waypoint, so Waypoint is back to %2$@. Choose another in the Waypoint menu, Settings, Speech."
-          }
-        }
-      }
-    },
     "%@ entries skipped, see the log" : {
       "comment" : "Spoken message: entries in the launcher file that could not be used"
     },
@@ -752,6 +758,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ çıkmaya zorlandı"
+          }
+        }
+      }
+    },
+    "%@ gave no sound, so Waypoint is speaking with %@ until it next starts." : {
+      "comment" : "Said when the chosen voice gives no sound: the voice's name, then the voice used for now",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ gave no sound, so Waypoint is speaking with %2$@ until it next starts."
           }
         }
       }
@@ -999,6 +1016,23 @@
     },
     "%@ is not a key combination TurnOver knows." : {
       "comment" : "Said to a plugin author; the placeholder is the key"
+    },
+    "%@ is not an app" : {
+      "comment" : "A key's path is not an application: %@ is its name",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не является приложением"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bir uygulama değil"
+          }
+        }
+      }
     },
     "%@ is not available" : {
       "comment" : "A system panel could not be opened: %@ is its name",
@@ -3947,7 +3981,7 @@
       }
     },
     "%lld percent" : {
-      "comment" : "A percentage: 45 percent\nA slider's value",
+      "comment" : "A percentage: 45 percent\nA slider's value\nSpoken progress of a progress bar",
       "localizations" : {
         "ru" : {
           "variations" : {
@@ -4186,6 +4220,23 @@
     },
     ". Not for the Mac%@." : {
       "comment" : "An NVDA add-on that cannot come across; the placeholder is the reason, with its colon, or empty"
+    },
+    "1 Keyboard Commander key not copied" : {
+      "comment" : "Copying VoiceOver's settings: a Commander key TurnOver has no name for",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не скопировано клавиш Keyboard Commander: 1"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Klavye Komutanı tuşu kopyalanmadı"
+          }
+        }
+      }
     },
     "1 app connection, %@ lines heard." : {
       "comment" : "The speech port's status",
@@ -10590,6 +10641,9 @@
     "Gesture control on or off: the trackpad's gestures drive Waypoint (NVDA+Control+Alt+T, touch interaction)" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
+    "Gesture control: the trackpad drives TurnOver" : {
+
+    },
     "Getting %@" : {
       "comment" : "A library plugin being downloaded",
       "localizations" : {
@@ -13952,6 +14006,9 @@
         }
       }
     },
+    "Mouse" : {
+
+    },
     "Mouse button down at the VoiceOver cursor; again, up where the cursor is then: a drag (VO-Command-Shift-Space)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -16439,6 +16496,9 @@
     "No keys yet." : {
 
     },
+    "No menu opened: %@ is over the item" : {
+      "comment" : "Spoken message; the name of an app"
+    },
     "No modifier key was held; nothing changed" : {
       "comment" : "Spoken message"
     },
@@ -17182,6 +17242,9 @@
     },
     "Off: each reader has its own switch and neither turns the other on or off; Waypoint is still quiet while VoiceOver is on." : {
 
+    },
+    "Off: opening a message says only where you are, and the arrows or say all read it from the top" : {
+      "extractionState" : "manual"
     },
     "On a button in a window with a different default button: presses the button you are on" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -19477,6 +19540,9 @@
           }
         }
       }
+    },
+    "Read a message when it opens" : {
+      "extractionState" : "manual"
     },
     "Read a page through as it opens" : {
       "localizations" : {
@@ -27387,6 +27453,9 @@
     "The system keeps switching Waypoint's keyboard off; Waypoint turns it back on each time. If keys are being missed, quit and start Waypoint again." : {
       "comment" : "Spoken message"
     },
+    "The trackpad's gestures as VoiceOver's, or as NVDA's touch gestures in the Windows style. While on, the pointer stays put. Also Command Control Comma, G." : {
+
+    },
     "The trackpad's gestures: VoiceOver's, or NVDA's in the Windows style. Also Command Control Comma, G" : {
       "localizations" : {
         "ru" : {
@@ -27997,6 +28066,12 @@
           }
         }
       }
+    },
+    "Trackpad" : {
+
+    },
+    "Trackpad and mouse" : {
+      "comment" : "A section of the Settings window"
     },
     "Translate Waypoint into your language. The Turkish and Russian translations came from people who use it." : {
       "comment" : "Help make Waypoint: translating"
@@ -30347,6 +30422,21 @@
         }
       }
     },
+    "VoiceOver is on, so TurnOver waits. Turn VoiceOver off and TurnOver speaks; or turn the swap on in Settings, Screen reader behaviour." : {
+      "comment" : "Said by VoiceOver when TurnOver starts while VoiceOver is on: the swap is off",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver включён, поэтому TurnOver ждёт. Выключите VoiceOver, и заговорит TurnOver; либо включите подмену в настройках, раздел «Поведение скринридера»."
+          }
+        }
+      }
+    },
+    "VoiceOver is on, so Waypoint waits. Turn VoiceOver off and Waypoint speaks; or turn the swap on in Settings, Screen reader behaviour." : {
+      "comment" : "Said by VoiceOver when Waypoint starts while VoiceOver is on: the swap is off"
+    },
     "VoiceOver keys" : {
       "comment" : "A group of commands in the key list\nA keyboard style",
       "localizations" : {
@@ -32089,6 +32179,17 @@
         }
       }
     },
+    "alias" : {
+      "comment" : "A file's kind, spoken after its name: a pointer to another file",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "псевдоним"
+          }
+        }
+      }
+    },
     "aligned %@" : {
       "comment" : "Paragraph alignment: %@ is how",
       "localizations" : {
@@ -33807,6 +33908,17 @@
         }
       }
     },
+    "close" : {
+      "comment" : "A window's close button: what it does",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "закрыть"
+          }
+        }
+      }
+    },
     "closed" : {
       "comment" : "The Waypoint menu or a list closed",
       "localizations" : {
@@ -34896,6 +35008,23 @@
         }
       }
     },
+    "disk" : {
+      "comment" : "A mounted disk's kind, spoken after its name; the English word stays volume",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "volume"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "том"
+          }
+        }
+      }
+    },
     "distributed" : {
       "comment" : "Paragraph alignment",
       "localizations" : {
@@ -35413,6 +35542,17 @@
         }
       }
     },
+    "file" : {
+      "comment" : "A file's kind, spoken after its name, when the Mac names no kind",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "файл"
+          }
+        }
+      }
+    },
     "find" : {
       "comment" : "A braille chord's command, as braille help says it\nFind opened",
       "localizations" : {
@@ -35572,6 +35712,17 @@
         }
       }
     },
+    "folder" : {
+      "comment" : "A folder's kind, spoken after its name",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "папка"
+          }
+        }
+      }
+    },
     "folders hidden" : {
       "comment" : "Notes view change"
     },
@@ -35693,6 +35844,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ücretsiz"
+          }
+        }
+      }
+    },
+    "full screen" : {
+      "comment" : "A window's full screen button: what it does",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "на весь экран"
           }
         }
       }
@@ -36501,7 +36663,7 @@
       "comment" : "A download gave 401 or 403: the placeholder is the number"
     },
     "its usual voice" : {
-      "comment" : "TurnOver's usual voice, when it has no name",
+      "comment" : "The fallback voice, unnamed",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -38799,6 +38961,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "orta sağ"
+          }
+        }
+      }
+    },
+    "minimise" : {
+      "comment" : "A window's minimise button: what it does",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "свернуть"
           }
         }
       }
@@ -41545,6 +41718,17 @@
     },
     "nth counts from 1 (the first) or from -1 (the last); it cannot be 0." : {
       "comment" : "Said to a plugin author when a match's nth is zero or out of reach"
+    },
+    "object" : {
+      "comment" : "A page element with no name of its own, spoken where a placeholder stands",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "объект"
+          }
+        }
+      }
     },
     "object mode" : {
       "comment" : "Spoken message",
@@ -48443,6 +48627,17 @@
     },
     "your calendars: shows or hides one" : {
       "comment" : "Calendar help"
+    },
+    "zoom" : {
+      "comment" : "A window's zoom button: what it does",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "развернуть"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

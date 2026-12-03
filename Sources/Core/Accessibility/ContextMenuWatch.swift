@@ -36,7 +36,8 @@ extension AXHandler {
     }
 
     /// After the context-menu command succeeded on `element`: if no menu-opened notice comes, look for the menu.
-    @MainActor public func watchForContextMenu(of element: AXUIElement) {
+    /// `whenNone` runs when the looks end with no menu found and none announced.
+    @MainActor public func watchForContextMenu(of element: AXUIElement, whenNone: (@MainActor () -> Void)? = nil) {
         let startedWith = lastMenuStart
         func look(_ triesLeft: Int) {
             if lastMenuStart != startedWith { return }   // the process announced it: the usual path has it
@@ -45,7 +46,11 @@ extension AXHandler {
                 registerLookedMenu(menu, submenu: false, announce: true)
                 return
             }
-            guard triesLeft > 0 else { return }
+            guard triesLeft > 0 else {
+                Log.io("context menu: no menu opened on \(element.role) after 1.6 s of looking")
+                whenNone?()
+                return
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { MainActor.assumeIsolated { look(triesLeft - 1) } }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { MainActor.assumeIsolated { look(15) } }
@@ -156,6 +161,10 @@ public enum MenuWrap {
     public static func shouldWrap(isRepeat: Bool, hasBefore: Bool, inMenuBar: Bool, stoppableCount: Int) -> Bool {
         !isRepeat && hasBefore && !inMenuBar && stoppableCount >= 2
     }
+    /// Whether Up or Down may play the edge sound: only when the item it started on was the last (Down) or first (Up)
+    /// one that can be stopped on and no new highlight showed. A highlight that is merely late (a long menu such as
+    /// Safari's History scrolls, 30 Nov 2026) is not an end.
+    public static func mayPlayEdge(startedAtEnd: Bool, highlightFound: Bool) -> Bool { startedAtEnd && !highlightFound }
     /// Whether `index` is already the end the key runs into (the last stoppable item for Down, the first for Up).
     public static func isEnd(enabledShowing: [Bool], index: Int, down: Bool) -> Bool {
         guard let end = down ? enabledShowing.lastIndex(of: true) : enabledShowing.firstIndex(of: true) else { return false }

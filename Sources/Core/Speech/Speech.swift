@@ -597,6 +597,7 @@ public enum Speech {
         }
         let bundle = obj.element.pid > 0 ? bundleIdentifier(of: obj.element.pid) : nil
         parts = arranged(pieces, by: config.presentation.verbosity(for: bundle))
+        parts = withMenuTick(parts, role: role, states: obj.states)
         // A check box whose label is a paragraph (an agreement): what it is and whether it is checked first, so the
         // state is not lost at the end of a long sentence.
         if [.checkBox, .radioButton, .toggleButton, .switchControl].contains(role), name.count > 80, parts.first == name {
@@ -606,6 +607,17 @@ public enum Speech {
     }
 
     /// The pieces in the list's order, the ones turned off left out. Pure, for the tests.
+    /// A menu item's tick is always said, whatever Item details turns off: in a menu the tick is what the item means,
+    /// and VoiceOver says it. With State off for Finder, "Keep Downloaded" never said whether it was on (Oliver,
+    /// 1 Dec 2026).
+    public static func withMenuTick(_ parts: [String], role: Role, states: Set<State>) -> [String] {
+        guard [.menuItem, .checkMenuItem, .radioMenuItem].contains(role) else { return parts }
+        let word = states.contains(.checked) ? State.checked.displayString : states.contains(.halfChecked) ? State.halfChecked.displayString : nil
+        guard let word, !parts.contains(word) else { return parts }
+        guard let name = parts.first else { return [word] }
+        return [name, word] + parts.dropFirst()
+    }
+
     public static func arranged(_ pieces: [(String, [String])], by v: Config.Verbosity) -> [String] {
         var out: [String] = []
         for piece in v.order where v.says(piece) {
@@ -920,6 +932,18 @@ public enum Speech {
         var j = i + 1
         while j < t.count, !inWord(t[j]) { j += 1 }
         return (true, word.isEmpty ? nil : word, String(t[..<j]).utf16.count)
+    }
+
+    /// The word that stands just before the caret, whatever follows it there (the space or full stop that ended it):
+    /// nil when there is none.
+    public static func wordBeforeCaret(in text: String) -> String? {
+        func inWord(_ c: Character) -> Bool { c.isLetter || c.isNumber || c == "'" || c == "’" }
+        let t = Array(text)
+        var end = t.count
+        while end > 0, !inWord(t[end - 1]) { end -= 1 }
+        var start = end
+        while start > 0, inWord(t[start - 1]) { start -= 1 }
+        return start < end ? String(t[start..<end]) : nil
     }
 
     public static func clearTypedWordBuffer() { typedWord.removeAll(); backspacedSinceWord = false; wordWhole = true; TextNews.reset() }
