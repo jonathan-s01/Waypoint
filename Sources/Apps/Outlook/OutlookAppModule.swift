@@ -25,9 +25,7 @@ enum OutlookCalendar {
         Hub.register(Hub.Entry(key: "o", title: String(localized: "Outlook calendar", comment: "A Hub entry"),
                                hint: String(localized: "Goes to Outlook's calendar, from anywhere", comment: "A Hub entry's hint")) { open() })
         Hub.register(Hub.Entry(key: "n", title: String(localized: "New Outlook event", comment: "A Hub entry"),
-                               hint: String(localized: "Goes to Outlook's calendar and starts a new event, in its subject", comment: "A Hub entry's hint")) {
-            open { window in startNewEvent(in: window) }
-        })
+                               hint: String(localized: "Goes to the new event already open, or starts one, in its subject", comment: "A Hub entry's hint")) { newEvent() })
     }
 
     /// What the window list calls the parts of Outlook's event window (probed 3 Dec 2026: an invitation, and a new event).
@@ -35,7 +33,46 @@ enum OutlookCalendar {
         labels: ["subjectField": "subject", "recurrenceField": "when", "dateField": "date", "timeField": "time", "locationField": "location",
                  "organizerField": "", "acceptedAttendeesField": "", "tentativelyAcceptedAttendeesField": "",
                  "declinedAttendeesField": "", "noResponseAttendeesField": ""],
-        hiddenNames: ["More Items", "Collapse the event header", "View with a light background", "Copilot"])
+        hiddenNames: ["More Items", "Collapse the event header", "View with a light background", "Copilot"],
+        typedWords: ["attendees", "location", "people"])
+
+    private static func isNewEvent(_ window: AXUIElement?) -> Bool {
+        (window?.string(kAXTitleAttribute) ?? "").hasPrefix("New Event")
+    }
+
+    /// The Hub's N: a new event window already open is brought forward (its Window menu entry); only when there is none
+    /// is one started, from the File menu, which works from any view (the New Event button is on the calendar only).
+    static func newEvent() {
+        guard let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first, !running.isTerminated else {
+            open { window in startNewEvent(in: window) }
+            return
+        }
+        let front = NSWorkspace.shared.frontmostApplication
+        if front?.processIdentifier != running.processIdentifier {
+            ApplicationChooser.switchTo(.init(pid: running.processIdentifier, name: "Outlook", windows: []), window: nil, previous: front)
+        }
+        let app = AXUIElementCreateApplication(running.processIdentifier)
+        func settled(_ done: () -> Bool) -> Bool { Poll.pumping(every: 0.05, limit: 1.5, done) }
+        if isNewEvent(focusedWindow(app)) {
+            Speech.cancel(); Speech.speakMessage(String(localized: "new event, already open", comment: "Spoken message")); return
+        }
+        if pressMenu(app, ["Window", "New Event"], contains: true), settled({ isNewEvent(focusedWindow(app)) }) {
+            Speech.cancel(); Speech.speakMessage(String(localized: "new event, already open", comment: "Spoken message")); return
+        }
+        startNewEvent(app: app)
+    }
+
+    /// File > New > Event, then waits for the new window to take the keyboard.
+    private static func startNewEvent(app: AXUIElement) {
+        guard pressMenu(app, ["File", "New", "Event"]) else {
+            if let window = mainWindow(app) { startNewEvent(in: window) }
+            else { Tones.edge(); Speech.speakMessage(String(localized: "could not start a new event", comment: "Spoken message")) }
+            return
+        }
+        let opened = Poll.pumping(every: 0.05, limit: 2.0) { isNewEvent(focusedWindow(app)) }
+        Speech.cancel()
+        Speech.speakMessage(opened ? String(localized: "new event, subject", comment: "Spoken message") : String(localized: "the new event did not open", comment: "Spoken message"))
+    }
 
     /// Presses New Event on the calendar's window; Outlook opens its window with the keyboard in the subject.
     static func startNewEvent(in window: AXUIElement) {

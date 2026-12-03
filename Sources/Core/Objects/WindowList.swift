@@ -28,6 +28,9 @@ enum WindowList {
         var hidden: Set<String> = []
         /// Names (as spoken) left out.
         var hiddenNames: Set<String> = []
+        /// Text fields whose name has one of these words (lower case) are typed in with the keyboard itself, so the app
+        /// offers its suggestions as it does for anyone typing (Outlook's people and place).
+        var typedWords: [String] = []
         var title: String?
     }
 
@@ -43,6 +46,8 @@ enum WindowList {
         var label: String
         var value: String
         var prefix: String?
+        /// A field the keyboard types in (see Hints.typedWords).
+        var typing = false
         var element: AXUIElement?
         var children: [Node] = []
         init(_ kind: Kind, label: String, value: String = "", element: AXUIElement? = nil) {
@@ -197,7 +202,9 @@ enum WindowList {
             case "AXTextField", "AXTextArea", "AXSearchField", "AXComboBox":
                 guard enabled || !value.isEmpty else { return [] }
                 let kind: Node.Kind = !enabled ? .text : settable(e, kAXValueAttribute) ? .field : settable(e, kAXFocusedAttribute) ? .focusField : .text
-                return [Node(kind, label: name, value: value, element: e)]
+                let field = Node(kind, label: name, value: value, element: e)
+                if case .field = kind, !name.isEmpty { field.typing = hints.typedWords.contains { name.lowercased().contains($0) } }
+                return [field]
             case "AXWebArea":
                 var budget = 1500
                 var links: [Node] = [], parts: [String] = []
@@ -263,6 +270,8 @@ enum WindowList {
         switch n.kind {
         case .text:
             return MenuItem(verbatim: t, .select { Speech.cancel(); Speech.speakMessage(n.value) }, hint: String(localized: "read only. Return reads it again", comment: "A menu hint"))
+        case .field where n.typing:
+            return MenuItem(verbatim: t, .action { typeInto(n, ctx, path: path) }, hint: String(localized: "Return types in it, with the app's own suggestions", comment: "A menu hint"))
         case .field:
             return MenuItem(verbatim: t, .action { edit(n, ctx, path: path) }, hint: String(localized: "Return edits it", comment: "A menu hint"))
         case .focusField:
@@ -348,6 +357,76 @@ enum WindowList {
                 focus(n)
                 Speech.speakMessage(String(localized: "the app did not take the change. The field has the keyboard, type it there", comment: "Spoken message"))
             }
+        }
+    }
+
+    /// A field that suggests as it is typed in (people, places): the keyboard goes to the field and every key is sent on
+    /// to the app, so the app's own suggestions work. What the field turns into is said as it changes: the completed
+    /// part as you type, the whole field as Up and Down go through the suggestions. Return (or Tab) goes on with what
+    /// is there and comes back to the list; Escape comes back leaving the field as it is. Observed with new Outlook's
+    /// people field on 3 Dec 2026: it puts the suggestion in the box while typing, but shows its suggestions in nothing
+    /// accessibility can read.
+    private static func typeInto(_ n: Node, _ ctx: Context, path: [Int]) {
+        guard let e = n.element else { return }
+        onMain(after: 0.2) {
+            guard AXUIElementSetAttributeValue(e, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success else { focus(n); return }
+            Poll.pumping(every: 0.05, limit: 0.3) { (e.attr(kAXFocusedAttribute) as? NSNumber)?.boolValue == true }
+            var last = e.string(kAXValueAttribute) ?? ""
+            var end = CFRange(location: last.utf16.count, length: 0)
+            if let at = AXValueCreate(.cfRange, &end) { _ = AXUIElementSetAttributeValue(e, kAXSelectedTextRangeAttribute as CFString, at) }
+            Speech.clearTypedWordBuffer()
+            let name = n.label.isEmpty ? String(localized: "text", comment: "Asking for text to put in a field") : n.label
+            Speech.speakMessage(config.presentation.speakHints
+                                ? String(localized: "\(name), typing. Return goes on with it. Escape leaves it as it is", comment: "Spoken message: the keyboard is in a field that suggests")
+                                : String(localized: "\(name), typing", comment: "Spoken message: the keyboard is in a field that suggests"))
+            var generation = 0
+
+            @MainActor func leave(after delay: Double) {
+                generation += 1
+                Speech.clearTypedWordBuffer()
+                onMain(after: delay) { reopen(ctx, path: path) }
+            }
+
+            @MainActor func said(_ g: KeyboardGesture, typed: Character?) {
+                generation += 1
+                let mine = generation
+                onMain(after: 0.18) {
+                    guard mine == generation else { return }
+                    let value = e.string(kAXValueAttribute) ?? ""
+                    let completion = e.string(kAXSelectedTextAttribute) ?? ""
+                    if g.keyName == "upArrow" || g.keyName == "downArrow" {
+                        Speech.cancel()
+                        Speech.speakMessage(value.isEmpty ? String(localized: "empty", comment: "A text field with nothing in it") : value)
+                    } else if !completion.isEmpty {
+                        Speech.speakMessage(completion)
+                    } else if typed == "\u{8}", last.count == value.count + 1, last.hasPrefix(value), let gone = last.last {
+                        LineInput.echoDeleted(gone)
+                    }
+                    last = value
+                }
+            }
+
+            @MainActor func next() {
+                InputManager.captureNext = { g in
+                    guard let g else { leave(after: 0.05); return }
+                    switch g.keyName {
+                    case "enter", "numpadEnter", "tab":
+                        g.send()
+                        leave(after: 0.4)
+                        return
+                    default:
+                        g.send()
+                        var typed: Character?
+                        if let ch = g.typedCharacter, g.modifiers.subtracting(.shift).isEmpty {
+                            typed = ch
+                            if ch != "\u{8}" { LineInput.echoTyped(ch) }
+                        }
+                        said(g, typed: typed)
+                    }
+                    next()
+                }
+            }
+            next()
         }
     }
 

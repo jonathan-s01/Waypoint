@@ -1055,7 +1055,7 @@
       }
     },
     "%@ is not installed" : {
-      "comment" : "An app is not installed: %@ is the app",
+      "comment" : "An app is not installed: %@ is the app\nSpoken message: a bookmarked app is gone",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -3351,6 +3351,12 @@
     "%@, type to filter" : {
       "comment" : "A list that narrows as you type, opened before all its items are in: its title, with no count yet"
     },
+    "%@, typing" : {
+      "comment" : "Spoken message: the keyboard is in a field that suggests"
+    },
+    "%@, typing. Return goes on with it. Escape leaves it as it is" : {
+      "comment" : "Spoken message: the keyboard is in a field that suggests"
+    },
     "%@, unselected" : {
       "comment" : "Text no longer selected in browse mode: %@ is the text",
       "localizations" : {
@@ -4123,6 +4129,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yüzde %lld"
+          }
+        }
+      }
+    },
+    "%lld places start with %@. Use Up and Down" : {
+      "comment" : "Spoken message: a hub letter that more than one place has",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld places start with %2$@. Use Up and Down"
           }
         }
       }
@@ -6017,6 +6034,9 @@
     "Asking NVDA's store about %@" : {
       "comment" : "Said while the store is asked about one add-on; the placeholder is its name"
     },
+    "Asks what to call it. Its first letter then jumps to it from the hub" : {
+      "comment" : "A menu hint"
+    },
     "Audio ducking isn't available on this Mac" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -6403,6 +6423,9 @@
         }
       }
     },
+    "Bookmark %@" : {
+      "comment" : "A hub choice: the app in front"
+    },
     "Bookmarked %@" : {
       "comment" : "Spoken message: a bookmark was made; %@ is its name"
     },
@@ -6410,7 +6433,10 @@
       "comment" : "Spoken message: a bookmark was made but the file could not be written; %@ is its name"
     },
     "Bookmarks" : {
-      "comment" : "Title of the list of bookmarks, which you narrow by typing"
+      "comment" : "A Hub entry\nA list's title\nTitle of the list of bookmarks, which you narrow by typing"
+    },
+    "Bookmarks the app in front, or removes a bookmark" : {
+      "comment" : "A Hub entry's hint"
     },
     "Bookmarks the item you are on, so a key can bring you back to it" : {
       "comment" : "A command, as the key list and keyboard help say it"
@@ -10961,8 +10987,8 @@
         }
       }
     },
-    "Goes to Outlook's calendar and starts a new event, in its subject" : {
-      "comment" : "A Hub entry's hint"
+    "Goes to %@" : {
+      "comment" : "A bookmark's hint in the hub"
     },
     "Goes to Outlook's calendar, from anywhere" : {
       "comment" : "A Hub entry's hint"
@@ -11009,6 +11035,9 @@
           }
         }
       }
+    },
+    "Goes to the new event already open, or starts one, in its subject" : {
+      "comment" : "A Hub entry's hint"
     },
     "Goes to the search field" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -15789,6 +15818,9 @@
           }
         }
       }
+    },
+    "Name for the bookmark" : {
+      "comment" : "Asking for text"
     },
     "Name for this %@" : {
       "comment" : "Labelling an item: %@ is its role",
@@ -20828,6 +20860,7 @@
       }
     },
     "Remove %@" : {
+      "comment" : "A hub choice",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -22097,6 +22130,9 @@
           }
         }
       }
+    },
+    "Return types in it, with the app's own suggestions" : {
+      "comment" : "A menu hint"
     },
     "Return types it: day, month and year, like 5 12 2026, or 5 dec, or tomorrow" : {
       "comment" : "A menu hint"
@@ -33107,6 +33143,31 @@
         }
       }
     },
+    "bookmarked %@, letter %@" : {
+      "comment" : "Spoken message",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "bookmarked %1$@, letter %2$@"
+          }
+        }
+      }
+    },
+    "bookmarked %@. %@ is shared, so the letter will not jump" : {
+      "comment" : "Spoken message",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "bookmarked %1$@. %2$@ is shared, so the letter will not jump"
+          }
+        }
+      }
+    },
+    "bookmarked %@. It has no letter" : {
+      "comment" : "Spoken message"
+    },
     "bottom" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -34798,6 +34859,9 @@
           }
         }
       }
+    },
+    "could not start a new event" : {
+      "comment" : "Spoken message"
     },
     "couldn't put it in here; the app's own menu" : {
       "comment" : "Spoken message",
@@ -39492,6 +39556,9 @@
         }
       }
     },
+    "new event, already open" : {
+      "comment" : "Spoken message"
+    },
     "new event, subject" : {
       "comment" : "Spoken message"
     },
@@ -39704,6 +39771,9 @@
     },
     "no bookmarks" : {
       "comment" : "Spoken message: there are no bookmarks yet"
+    },
+    "no bookmarks, and no app in front to bookmark" : {
+      "comment" : "Spoken message"
     },
     "no braille display" : {
       "comment" : "Spoken message",
@@ -43421,6 +43491,9 @@
           }
         }
       }
+    },
+    "removed %@" : {
+      "comment" : "Spoken message"
     },
     "rename" : {
       "comment" : "Spoken message",

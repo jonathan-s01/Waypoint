@@ -28,6 +28,18 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
   afternoon). In an Outlook event's window, Up or Down (not in a field) opens the list; VO-H, W works from a field. VO-H,
   N goes to the calendar and starts a new event, in its subject. Built; not yet tried by ear, and whether Outlook takes
   typed changes is not yet known.
+- Typing in a field that suggests: in Outlook's new event, the people and location fields (and any field with "attendees",
+  "location" or "people" in its name) are typed in with the keyboard itself, so Outlook's own suggestions work. Return on it
+  in the list starts typing ("typing"): each key goes to Outlook and is spoken; the completed part Outlook puts in the box is
+  spoken; Up and Down go through the suggestions and say the whole field; Return or Tab goes on with it and comes back to the
+  list; Escape comes back leaving the field as it is. Built; not yet tried by ear, and Outlook's suggestions are in nothing
+  accessibility can read, so only the box is heard.
+- The hub looks for what is open first: VO-H, N goes to the new event window already open (Outlook's Window menu) and starts
+  a new one (File, New, Event, from any view, not just the calendar) only when there is none. This is the pattern for hub places.
+- Hub bookmarks: VO-H, B bookmarks the app in front (it asks for a name) or removes a bookmark. In the hub, a bookmark's
+  first letter jumps to that app, started if it is not running. When more than one place starts with the same letter
+  (a bookmark named like B, N, O or W also collides with the built-in places) the letter jumps to none and says so; use Up
+  and Down. Bookmarks are kept in hub-bookmarks.json in the TurnOver folder. Built; not yet tried by ear.
 - Place cues: a short sound, before the words, when focus enters a different kind of place: an edit field, a page where
   Quick Nav keys work, reading text, a list or table, a menu, a terminal, a password field or a dialog. It plays only
   when the kind changes, so moving down a list is silent. Settings, Sounds has "A sound for the kind of place I enter".

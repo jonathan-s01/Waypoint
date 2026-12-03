@@ -62,4 +62,12 @@ func windowListTests() {
         check(clock("13 pm") == nil, "13 pm")
         check(clock("soon") == nil, "not a time")
     }
+    test("hub: a letter jumps only when one place has it") {
+        let keys = ["b", "n", "o", "w", "m", "m", ""]
+        expect(HubLogic.jump("o", keys: keys), HubLogic.Jump.one(2))
+        expect(HubLogic.jump("m", keys: keys), HubLogic.Jump.several(2))
+        expect(HubLogic.jump("z", keys: keys), HubLogic.Jump.none)
+        expect(HubLogic.letter(of: "  Mail"), "m")
+        expect(HubLogic.letter(of: "7-Zip"), "", "a name that does not start with a letter has none")
+    }
 }
