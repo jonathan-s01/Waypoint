@@ -142,6 +142,7 @@ open class Dialog: TurnOverObject {
     private func announce() {
         if let (e, at) = Self.spokenAt, e.isSame(element), Date().timeIntervalSince(at) < 0.8 { return }
         Self.spokenAt = (element, Date())
+        Self.choiceIndex[key] = nil; Self.lineIndex[key] = nil   // a dialog that opens afresh starts with no choice picked
         let parts = [name, role.displayString, dialogText].filter { !$0.isEmpty }
         Speech.speakMessage(parts.joined(separator: ", "))
     }
@@ -233,6 +234,13 @@ open class Dialog: TurnOverObject {
     }
 
     private func pressChoice(_ g: KeyboardGesture) {
+        // Return is the dialog's default button (the blue one), whatever Tab last reached; only Space presses the choice Tab is on.
+        if g.keyName != "space" {
+            if let d = defaultButton, (d.attr(kAXEnabledAttribute) as? Bool) != false, press(d) {
+                Log.io("dialog: pressed the default button"); return
+            }
+            g.send(); return
+        }
         let all = choices
         guard let i = Self.choiceIndex[key], all.indices.contains(i) else {
             // No choice picked yet: Return is the dialog's default button, as always.

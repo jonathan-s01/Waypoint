@@ -58,10 +58,14 @@ extension Dialog {
         choices.filter { !["AXTextField", "AXTextArea", "AXComboBox", "AXSearchField"].contains($0.0.role) }
     }
 
+    /// The blue button, which Return presses: the dialog's own AXDefaultButton, or its window's.
+    var defaultButton: AXUIElement? {
+        element.element("AXDefaultButton") ?? element.element(kAXWindowAttribute)?.element("AXDefaultButton")
+    }
+
     /// The pressables with their letters, in the dialog's order.
     var letteredChoices: [(element: AXUIElement, name: String, letter: Character?)] {
         let list = pressables
-        let defaultButton = element.element("AXDefaultButton") ?? element.element(kAXWindowAttribute)?.element("AXDefaultButton")
         var priority: [Int] = []
         if let d = defaultButton, let i = list.firstIndex(where: { $0.0.isSame(d) }) { priority.append(i) }
         if let i = list.firstIndex(where: { ["cancel"].contains($0.1.lowercased()) }) { priority.append(i) }
