@@ -18,6 +18,9 @@
         }
       }
     },
+    " or " : {
+      "comment" : "Between a command's keys"
+    },
     "%@" : {
       "comment" : "The list for one NVDA add-on; the placeholder is its name"
     },
@@ -1135,6 +1138,9 @@
     "%@ is one of Waypoint's essential keys and can't be changed" : {
       "comment" : "Spoken message: %@ is the command"
     },
+    "%@ is one of Waypoint's essential keys. Not given" : {
+      "comment" : "Spoken message: %@ is the key"
+    },
     "%@ is open, not the one chosen. Press Return again." : {
       "comment" : "Spoken message: %@ is the conversation open",
       "localizations" : {
@@ -1562,6 +1568,17 @@
     "%@ new items" : {
       "comment" : "Spoken message: what changed in a part"
     },
+    "%@ no longer does %@. Saved" : {
+      "comment" : "A key taken from a command: the key, the command",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ no longer does %2$@. Saved"
+          }
+        }
+      }
+    },
     "%@ no longer used for %@" : {
       "comment" : "A settings profile and an app: the profile, then the app",
       "localizations" : {
@@ -1598,6 +1615,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ bulunamadı"
+          }
+        }
+      }
+    },
+    "%@ now does %@. Saved" : {
+      "comment" : "A key given to a command: the key, the command",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ now does %2$@. Saved"
           }
         }
       }
@@ -1753,6 +1781,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ tek başına %2$@ içinde yazı yazar. Verilmedi; bir değiştirici tuşla yeniden deneyin"
+          }
+        }
+      }
+    },
+    "%@ on its own would type in %@. Not given; use a modifier" : {
+      "comment" : "A key that types can't be given: %1$@ is the key, %2$@ the app",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on its own would type in %2$@. Not given; use a modifier"
           }
         }
       }
@@ -3130,6 +3169,9 @@
         }
       }
     },
+    "%@, no key" : {
+      "comment" : "An app command with no key: %@ is what it does"
+    },
     "%@, no matches" : {
       "comment" : "Typing in a menu found nothing: %@ is what was typed",
       "localizations" : {
@@ -3626,6 +3668,17 @@
         }
       }
     },
+    "%@: %@. Saved" : {
+      "comment" : "A key made: the key, what it does",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@. Saved"
+          }
+        }
+      }
+    },
     "%@: does not load. %@" : {
       "localizations" : {
         "en" : {
@@ -3888,6 +3941,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld sütun"
+          }
+        }
+      }
+    },
+    "%lld commands start with %@. Use Up and Down" : {
+      "comment" : "Spoken message: an app keys letter that more than one command has",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld commands start with %2$@. Use Up and Down"
           }
         }
       }
@@ -5429,6 +5493,12 @@
         }
       }
     },
+    "Add a key for a menu item" : {
+      "comment" : "An item in the app keys list"
+    },
+    "Add a key that sends a keystroke" : {
+      "comment" : "An item in the app keys list"
+    },
     "Add a key to layer %@…" : {
 
     },
@@ -6106,6 +6176,9 @@
           }
         }
       }
+    },
+    "Back to its own keys" : {
+      "comment" : "An item in the app keys list"
     },
     "Back to the library" : {
       "localizations" : {
@@ -7168,6 +7241,9 @@
           }
         }
       }
+    },
+    "Chooses %@" : {
+      "comment" : "A key the user made: %@ is the menu path"
     },
     "Chooses a Claude menu item" : {
       "comment" : "A command, as the key list and keyboard help say it"
@@ -10863,6 +10939,9 @@
     "Give any key to a command or an app, or take a key away from Waypoint" : {
 
     },
+    "Give it a key" : {
+      "comment" : "An item in the app keys list"
+    },
     "Give it a name, a key, or keep it quiet. It works at once, and you can share it. With VoiceOver keys, VO-Slash does the same" : {
       "localizations" : {
         "ru" : {
@@ -12894,6 +12973,12 @@
         }
       }
     },
+    "Keys for %@" : {
+      "comment" : "A list's title: %@ is the app"
+    },
+    "Keys for this app" : {
+      "comment" : "A Hub entry"
+    },
     "Keys in %@" : {
       "comment" : "A welcome page's title: %@ is the version",
       "extractionState" : "stale",
@@ -13439,6 +13524,9 @@
     },
     "Lists the calendar's keys" : {
       "comment" : "A command, as the key list and keyboard help say it"
+    },
+    "Lists the keys of the app in front to run, change, take away or add to" : {
+      "comment" : "A Hub entry's hint"
     },
     "Lists the launcher's keys; choosing one runs it" : {
       "comment" : "A command, as the key list and keyboard help say it"
@@ -17179,7 +17267,7 @@
       "comment" : "Said after Not now to connecting to NVDA's store"
     },
     "Notification Centre" : {
-      "comment" : "Spoken message\nThe Mac's Notification Centre",
+      "comment" : "The Mac's Notification Centre",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -17247,6 +17335,7 @@
       }
     },
     "Notifications" : {
+      "comment" : "A list's title",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -17564,6 +17653,9 @@
           }
         }
       }
+    },
+    "Open" : {
+      "comment" : "Opens a notification"
     },
     "Open Settings" : {
       "comment" : "Spoken message",
@@ -20940,6 +21032,9 @@
         }
       }
     },
+    "Remove this key" : {
+      "comment" : "Removes a key the user made"
+    },
     "Removed" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -22335,6 +22430,9 @@
     "Run it again whenever you change VoiceOver's settings: the Waypoint menu, Copy VoiceOver settings." : {
       "comment" : "The VoiceOver settings copy done"
     },
+    "Run it now" : {
+      "comment" : "An item in the app keys list"
+    },
     "Run it, and allow it from now on" : {
       "localizations" : {
         "ru" : {
@@ -23503,6 +23601,9 @@
           }
         }
       }
+    },
+    "Sends %@" : {
+      "comment" : "A key the user made: %@ is the keystroke"
     },
     "Sends Spotify's next track shortcut and says next track" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -25517,6 +25618,9 @@
           }
         }
       }
+    },
+    "Take %@ away" : {
+      "comment" : "An item in the app keys list: %@ is a key"
     },
     "Take a key away from TurnOver, so it goes to the app" : {
       "extractionState" : "stale",
@@ -32179,6 +32283,9 @@
         }
       }
     },
+    "Your key" : {
+      "comment" : "Marks a key the user made"
+    },
     "Your keys" : {
       "comment" : "A group of commands in the key list\nA welcome page's title",
       "localizations" : {
@@ -34826,6 +34933,9 @@
         }
       }
     },
+    "could not remove it" : {
+      "comment" : "Spoken message"
+    },
     "could not see the window" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -36890,6 +37000,9 @@
     "its download server refused the request (%lld). That is at its author's end, not yours" : {
       "comment" : "A download gave 401 or 403: the placeholder is the number"
     },
+    "its own keys again. Applies the next time %@ starts" : {
+      "comment" : "Spoken message: %@ is the app"
+    },
     "its usual voice" : {
       "comment" : "The fallback voice, unnamed",
       "localizations" : {
@@ -36969,6 +37082,9 @@
           }
         }
       }
+    },
+    "key removed" : {
+      "comment" : "Spoken message"
     },
     "key.backspace" : {
       "comment" : "A key's name",
@@ -41183,6 +41299,9 @@
         }
       }
     },
+    "not available here now" : {
+      "comment" : "Spoken message: a command that does not apply where the user is"
+    },
     "not checked" : {
       "comment" : "A state that is absent",
       "localizations" : {
@@ -41918,6 +42037,9 @@
           }
         }
       }
+    },
+    "notification" : {
+      "comment" : "An item in the notification list with no words"
     },
     "notification, %@" : {
       "comment" : "A notification banner: its words",

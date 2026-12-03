@@ -139,6 +139,16 @@ open class ScriptableObject {
     public func unbindGesture(_ identifier: String) {
         lock.lock(); gestureMap.removeValue(forKey: normalizeGestureIdentifier(identifier)); lock.unlock()
     }
+    /// Takes one command off a key and leaves the others bound to it.
+    public func unbindGesture(_ identifier: String, from scriptName: String) {
+        let id = normalizeGestureIdentifier(identifier)
+        lock.lock()
+        if let list = gestureMap[id] {
+            let rest = list.filter { $0 != scriptName }
+            gestureMap[id] = rest.isEmpty ? nil : rest
+        }
+        lock.unlock()
+    }
     public func removeScript(_ name: String) {
         lock.lock(); scripts.removeValue(forKey: name); gestureMap = gestureMap.compactMapValues { l in let r = l.filter { $0 != name }; return r.isEmpty ? nil : r }; lock.unlock()
     }

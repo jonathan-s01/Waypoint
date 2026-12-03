@@ -22,4 +22,10 @@ func notificationBannerTests() {
         let elements = AXHandler.notificationElements(in: [AXReplay.element(1)])
         expect(elements.compactMap { $0.string("AXIdentifier") }, ["public-banner", "public-alert"])
     }
+
+    test("Notification Centre: list rows come from custom action names, standard ones and repeats dropped") {
+        let raw = ["AXPress", "Name:Show Details\nTarget:0x0\nSelector:(null)", "Name:Close\nTarget:0x0\nSelector:(null)",
+                   "Name:Close\nTarget:0x0\nSelector:(null)", "AXShowMenu"]
+        expect(NotificationCentrePanel.actionTitles(raw), [nil, "Show Details", "Close", nil, nil])
+    }
 }

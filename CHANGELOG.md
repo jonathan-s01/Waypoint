@@ -8,6 +8,15 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 
 ### New to try
 
+- Keys for this app: VO-H, then K, lists the keys of the app in front (Outlook's calendar keys, for one). Return on a
+  command opens Run it now, Give it a key, and Take a key away; a plain letter in the list runs the command it starts
+  (shared letters do not jump). Give it a key accepts a plain letter only for a command that answers just where it applies,
+  like the calendar's; any other needs a modifier or a function key. The list also adds your own key for a menu item
+  (typed as File > Export) or for a keystroke sent to the app, and removes them. Changes to commands apply when the app next
+  starts; your own keys at once. Not tried by ear yet.
+- VO-O is a list of the notifications in Notification Centre: Return on one opens Open, its own actions (Show Details,
+  Close) and its buttons. Notifications are found anywhere in the panel, not only directly in its list, which is the likely
+  reason it said there were none. Not tried by ear yet.
 - The hub, and Outlook's calendar: VO-H opens the hub, a short menu of your own places with one letter each; O goes to
   Outlook's calendar from any app (it opens or switches to Outlook and presses Calendar). In the calendar, with focus on the
   grid: Left and Right are the previous and next day, week or month; Up and Down move event by event, saying the time,

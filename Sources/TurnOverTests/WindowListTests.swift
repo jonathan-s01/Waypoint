@@ -71,3 +71,19 @@ func windowListTests() {
         expect(HubLogic.letter(of: "7-Zip"), "", "a name that does not start with a letter has none")
     }
 }
+
+func appKeysTests() {
+    test("App keys: a command's keys are its own, minus those taken away, plus those given") {
+        expect(AppKeysLogic.keys(own: ["kb:t", "kb:d"], removed: ["kb:d"], added: ["kb:y", "kb:t"]), ["kb:t", "kb:y"])
+    }
+    test("App keys: a plain key needs a command that answers only where it applies") {
+        check(AppKeysLogic.mayBePlain(gated: true, hasModifier: false, isFunctionKey: false), "a gated command may have a plain key")
+        check(!AppKeysLogic.mayBePlain(gated: false, hasModifier: false, isFunctionKey: false), "an ungated command may not")
+        check(AppKeysLogic.mayBePlain(gated: false, hasModifier: true, isFunctionKey: false), "a modifier makes it fine")
+        check(AppKeysLogic.mayBePlain(gated: false, hasModifier: false, isFunctionKey: true), "so does a function key")
+    }
+    test("App keys: a menu path is split on arrows") {
+        expect(AppKeysLogic.menuPath("File > Export > Export G-code…"), ["File", "Export", "Export G-code…"])
+        expect(AppKeysLogic.menuPath("  "), [])
+    }
+}

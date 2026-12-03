@@ -170,6 +170,7 @@ public final class AppModuleHandler {
         if let raced = modules[pid] { lock.unlock(); return raced }
         modules[pid] = m
         lock.unlock()
+        AppKeys.apply(to: m)
         Log.info("app module \(String(describing: type)) for \(name) (\(bundle), pid \(pid))")
         return m
     }
