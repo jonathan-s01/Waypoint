@@ -18,6 +18,12 @@ no events), so it reads the window through accessibility; a popover ("Show event
 a new event's time, length or Teams switch; mail; Teams. Untested: speech by ear, busy days (the popover wait is capped at 0.7 s),
 and whether plain letters clash with Outlook's own keys.
 
+Added 4 Dec 2026 (built, tests pass, not tried by ear): the event window as a list. Up or Down in an event's window opens
+`WindowList` (Sources/Core/Objects/WindowList.swift, not Outlook-specific) with Outlook's names (`eventHints`). Probed 3 Dec
+2026: an invitation from someone else has no settable field (buttons and text only); a new event has settable Subject,
+people, location and body fields, and date and time pickers (AXDateTimeArea, value a Date, settable). Dates and times are
+typed. Whether Outlook accepts a set on an event you organised is not yet known. VO-H, N: a new event from anywhere.
+
 Added 3 Dec 2026 (coded, not yet built or tried): Return on an event raises its window and moves the keyboard off Delete
 (Outlook starts an event's window there; Return or Space on it is refused); in the event window R, A, B, J and Escape; Shift
 and Option with Left and Right jump a week or a month; Slash is Outlook's search box; Shift-Slash lists the keys. The Month,

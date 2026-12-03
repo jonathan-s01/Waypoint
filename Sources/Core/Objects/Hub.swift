@@ -49,6 +49,8 @@ enum Hub {
 final class HubPlugin: GlobalPlugin {
     required init() {
         super.init()
+        Hub.register(Hub.Entry(key: "w", title: String(localized: "List this window", comment: "A Hub entry"),
+                               hint: String(localized: "Reads the window in front as a list to go through with Up and Down, and change what can be changed", comment: "A Hub entry's hint")) { WindowList.open() })
         script("hub", String(localized: "The hub: a menu of your own places, a letter each; O is Outlook's calendar (VO-H)", comment: "A command, as the key list and keyboard help say it"),
                gestures: ["kb:turnover+h"], category: "Waypoint") { _ in Hub.open() }.isAvailable = { config.general.macKeys }
     }

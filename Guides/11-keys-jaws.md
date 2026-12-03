@@ -1,6 +1,6 @@
 # JAWS keys: every key
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 27 Nov 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 3 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The JAWS keys style: JAWS's laptop layout. **Waypoint** in a key means the JAWS key: Caps Lock, or Control and Option together. Only the keys that differ from NVDA's are JAWS's own; every other key is NVDA's, so the [NVDA keys page](keys-nvda.html) lists the rest. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -434,6 +434,23 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Space | While playing: the next or previous slide, read |
 | Up arrow | The previous or next slide, read (Keynote says nothing as it moves) |
 
+## Keynote
+
+| Key | What it does |
+|---|---|
+| Down arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+| End | The previous or next slide, read (Keynote says nothing as it moves) |
+| Enter | While playing: the next or previous slide, read |
+| Home | The previous or next slide, read (Keynote says nothing as it moves) |
+| Left arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+| N | While playing: the next or previous slide, read |
+| P | While playing: the next or previous slide, read |
+| Page down | The previous or next slide, read (Keynote says nothing as it moves) |
+| Page up | The previous or next slide, read (Keynote says nothing as it moves) |
+| Right arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+| Space | While playing: the next or previous slide, read |
+| Up arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+
 ## Lassen
 
 | Key | What it does |
@@ -577,24 +594,55 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 
+## Numbers
+
+| Key | What it does |
+|---|---|
+| Down arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Enter | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Left arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Right arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+
 ## Outlook
 
 | Key | What it does |
 |---|---|
+| A | In an event's window: lists who is invited |
+| B | In an event's window: reads the invitation's text |
 | C | Lists your calendars; Return shows or hides one |
 | D | Day view |
-| Down arrow | The next event, with its time |
-| Enter | Opens the event |
-| J | Joins the event's Teams meeting |
+| Down arrow | In an event's window: lists everything in it, to go through with Up and Down and change |
+| Enter | In an event's window, on Delete: does not press it, and moves off it |
+| Escape | In an event's window: closes it, back to the calendar |
+| J | In an event's window: joins its Teams meeting |
 | K | Work week view |
 | Left arrow | The previous day, week or month |
 | M | Month view |
 | N | A new event, in its subject |
-| R | Reads every event showing, with times |
+| Option Left arrow | A month back, in any view |
+| Option Right arrow | A month forward, in any view |
+| R | In an event's window: reads the event again |
 | Right arrow | The next day, week or month |
+| Shift Left arrow | A week back, in any view |
+| Shift Right arrow | A week forward, in any view |
+| Shift Slash | In an event's window: lists its keys |
+| Slash | Goes to Outlook's search box |
+| Space | In an event's window, on Delete: does not press it, and moves off it |
 | T | Back to today |
-| Up arrow | The previous event, with its time |
+| Up arrow | In an event's window: lists everything in it, from the end |
 | W | Week view |
+
+## Pages
+
+| Key | What it does |
+|---|---|
+| Down arrow | In a table: the next cell that way |
+| Escape | Out of the table, back to the text (Escape) |
+| Left arrow | In a table: the next cell that way |
+| Right arrow | In a table: the next cell that way |
+| Up arrow | In a table: the next cell that way |
 
 ## Pages
 
@@ -807,7 +855,7 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Waypoint Down arrow | In a table: the cell below, the caret at its start (NVDA's table keys; Waypoint plus the arrows) |
 | Waypoint Up arrow | In a table: the cell above, the caret at its start (NVDA's table keys; Waypoint plus the arrows) |
 
-## Xos
+## Zoom.us
 
 | Key | What it does |
 |---|---|

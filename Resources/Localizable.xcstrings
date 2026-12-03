@@ -662,6 +662,9 @@
         }
       }
     },
+    "%@ did not respond" : {
+      "comment" : "Spoken message: a press had no effect"
+    },
     "%@ did not work, and the tool did not say why. Nothing was changed." : {
       "comment" : "A store step failed with no reason: %@ names the step"
     },
@@ -2436,6 +2439,72 @@
     "%@ won't be heard; you can change this in Settings, Apps that speak through Waypoint" : {
 
     },
+    "%@%@, button" : {
+      "comment" : "A button in a window list: its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@, button"
+          }
+        }
+      }
+    },
+    "%@%@, edit" : {
+      "comment" : "An editable field: its text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@, edit"
+          }
+        }
+      }
+    },
+    "%@%@, text field" : {
+      "comment" : "A text field: its text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@, text field"
+          }
+        }
+      }
+    },
+    "%@%@: %@, %@" : {
+      "comment" : "A date or time picker in a window list: its name, its value, and what it holds",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@: %3$@, %4$@"
+          }
+        }
+      }
+    },
+    "%@%@: %@, edit" : {
+      "comment" : "An editable field: its name and text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@: %3$@, edit"
+          }
+        }
+      }
+    },
+    "%@%@: %@, text field" : {
+      "comment" : "A text field: its name and text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@: %3$@, text field"
+          }
+        }
+      }
+    },
     "%@, %@" : {
       "localizations" : {
         "en" : {
@@ -2917,6 +2986,9 @@
         }
       }
     },
+    "%@, day, month and year" : {
+      "comment" : "Asking for a date: %@ is the picker's name"
+    },
     "%@, dialog" : {
       "comment" : "A dialog in front: %@ is its app (Mac style)",
       "localizations" : {
@@ -2933,6 +3005,9 @@
           }
         }
       }
+    },
+    "%@, editing" : {
+      "comment" : "Spoken message: a field has the keyboard"
     },
     "%@, frame" : {
       "comment" : "A web page's frame: %@ is its name",
@@ -2990,6 +3065,9 @@
           }
         }
       }
+    },
+    "%@, link" : {
+      "comment" : "A link in a window list: its name"
     },
     "%@, misspelled" : {
       "comment" : "A misspelled word reached: %@ is the word",
@@ -3234,6 +3312,17 @@
         }
       }
     },
+    "%@, text, %lld links" : {
+      "comment" : "A web page in a window list: its name and how many links",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, text, %2$lld links"
+          }
+        }
+      }
+    },
     "%@, the app in front: read by %@" : {
       "localizations" : {
         "en" : {
@@ -3255,6 +3344,9 @@
           }
         }
       }
+    },
+    "%@, time" : {
+      "comment" : "Asking for a time: %@ is the picker's name"
     },
     "%@, type to filter" : {
       "comment" : "A list that narrows as you type, opened before all its items are in: its title, with no count yet"
@@ -3491,6 +3583,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: artık %2$@ okuyor"
+          }
+        }
+      }
+    },
+    "%@: %@, pop-up button" : {
+      "comment" : "A pop-up button in a window list: its name and choice",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@, pop-up button"
           }
         }
       }
@@ -3979,6 +4082,9 @@
           }
         }
       }
+    },
+    "%lld more" : {
+      "comment" : "A group of controls with no heading: how many"
     },
     "%lld percent" : {
       "comment" : "A percentage: 45 percent\nA slider's value\nSpoken progress of a progress bar",
@@ -6697,6 +6803,7 @@
       "comment" : "A list's title"
     },
     "Cancel" : {
+      "comment" : "A choice that changes nothing",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -10854,6 +10961,9 @@
         }
       }
     },
+    "Goes to Outlook's calendar and starts a new event, in its subject" : {
+      "comment" : "A Hub entry's hint"
+    },
     "Goes to Outlook's calendar, from anywhere" : {
       "comment" : "A Hub entry's hint"
     },
@@ -11289,6 +11399,12 @@
     "Hub" : {
       "comment" : "The hub menu's title"
     },
+    "I could not read %@ as a date" : {
+      "comment" : "Spoken message"
+    },
+    "I could not read %@ as a time" : {
+      "comment" : "Spoken message"
+    },
     "I describe image" : {
       "comment" : "A letter's command, as the TurnOver layer lists them",
       "localizations" : {
@@ -11705,6 +11821,12 @@
       "comment" : "A command, as the key list and keyboard help say it"
     },
     "In an event's window: joins its Teams meeting" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
+    "In an event's window: lists everything in it, from the end" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
+    "In an event's window: lists everything in it, to go through with Up and Down and change" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
     "In an event's window: lists its keys" : {
@@ -13228,6 +13350,9 @@
           }
         }
       }
+    },
+    "List this window" : {
+      "comment" : "A Hub entry"
     },
     "Listening for apps on port %@; none connected." : {
       "comment" : "The speech port's status: %@ is the port",
@@ -15832,6 +15957,9 @@
           }
         }
       }
+    },
+    "New Outlook event" : {
+      "comment" : "A Hub entry"
     },
     "New in build %@" : {
       "comment" : "A welcome page's title after an update: the build",
@@ -19717,6 +19845,9 @@
         }
       }
     },
+    "Read the text" : {
+      "comment" : "A choice: reads a page's text"
+    },
     "Read the whole result as it opens" : {
       "localizations" : {
         "ru" : {
@@ -20475,6 +20606,9 @@
           }
         }
       }
+    },
+    "Reads the window in front as a list to go through with Up and Down, and change what can be changed" : {
+      "comment" : "A Hub entry's hint"
     },
     "Reads the word; twice, spells it; three times, spells it phonetically (VO-W)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -21561,6 +21695,9 @@
         }
       }
     },
+    "Return edits it" : {
+      "comment" : "A menu hint"
+    },
     "Return follows the link." : {
       "comment" : "A hint, said after a pause on an item",
       "localizations" : {
@@ -21664,6 +21801,9 @@
           }
         }
       }
+    },
+    "Return opens it in the app" : {
+      "comment" : "A menu hint"
     },
     "Return opens it." : {
       "comment" : "A hint in the App Store",
@@ -21886,6 +22026,9 @@
         }
       }
     },
+    "Return puts the keyboard in it" : {
+      "comment" : "A menu hint"
+    },
     "Return runs one" : {
       "localizations" : {
         "ru" : {
@@ -21954,6 +22097,15 @@
           }
         }
       }
+    },
+    "Return types it: day, month and year, like 5 12 2026, or 5 dec, or tomorrow" : {
+      "comment" : "A menu hint"
+    },
+    "Return types it: the day, then the time" : {
+      "comment" : "A menu hint"
+    },
+    "Return types it: the time, like 2:30 pm or 1430" : {
+      "comment" : "A menu hint"
     },
     "Revert" : {
       "localizations" : {
@@ -31914,6 +32066,9 @@
         }
       }
     },
+    "Yes, %@" : {
+      "comment" : "A choice that goes ahead: %@ is what the button says"
+    },
     "Yes, read %@ with TurnOver" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -32605,6 +32760,9 @@
           }
         }
       }
+    },
+    "asks first" : {
+      "comment" : "A menu hint"
     },
     "at the newest message" : {
       "comment" : "Spoken message: the remembered place could not be found, so the reading starts at the newest message"
@@ -34470,6 +34628,9 @@
     "could not find Outlook's Calendar button" : {
       "comment" : "Spoken message"
     },
+    "could not find Outlook's New Event button" : {
+      "comment" : "Spoken message"
+    },
     "could not find Outlook's search" : {
       "comment" : "Spoken message"
     },
@@ -34506,6 +34667,9 @@
           }
         }
       }
+    },
+    "could not move the keyboard to %@" : {
+      "comment" : "Spoken message"
     },
     "could not open %@" : {
       "comment" : "A menu could not be opened: %@ is its name\nSpoken message: something could not be opened",
@@ -35387,7 +35551,7 @@
       }
     },
     "empty" : {
-      "comment" : "A list or table with nothing in it\nA list with nothing in it\nSpoken message",
+      "comment" : "A list or table with nothing in it\nA list with nothing in it\nA text field with nothing in it\nSpoken message",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -38494,7 +38658,7 @@
       }
     },
     "list" : {
-      "comment" : "A kind of thing to find, after next or previous\nA role, spoken after an item's name",
+      "comment" : "A kind of thing to find, after next or previous\nA role, spoken after an item's name\nA table or list in a window list",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -40790,6 +40954,9 @@
         }
       }
     },
+    "no window to list" : {
+      "comment" : "Spoken message"
+    },
     "no window to recognise" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -42069,7 +42236,7 @@
       }
     },
     "page" : {
-      "comment" : "A role, spoken after an item's name",
+      "comment" : "A role, spoken after an item's name\nA web page in a window list",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -43032,6 +43199,9 @@
           }
         }
       }
+    },
+    "read only. Return reads it again" : {
+      "comment" : "A menu hint"
     },
     "read the current item" : {
       "comment" : "A braille chord's command, as braille help says it",
@@ -46795,7 +46965,7 @@
       "comment" : "Spoken message"
     },
     "text" : {
-      "comment" : "A role, spoken after an item's name",
+      "comment" : "A role, spoken after an item's name\nAsking for text to put in a field",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -46939,6 +47109,9 @@
     "that control did not respond" : {
       "comment" : "Spoken message: a control in the tools list could not be pressed or focused"
     },
+    "that is not a date I can set" : {
+      "comment" : "Spoken message"
+    },
     "that is the Delete button, not pressed. R reads the event, Escape closes it" : {
       "comment" : "Spoken message"
     },
@@ -46995,6 +47168,12 @@
           }
         }
       }
+    },
+    "the app did not take the change. The field has the keyboard, type it there" : {
+      "comment" : "Spoken message"
+    },
+    "the app did not take the change. The picker has the keyboard, type it there" : {
+      "comment" : "Spoken message"
     },
     "the application" : {
       "comment" : "An app whose name is not known\nAn application with no name",
@@ -47135,6 +47314,9 @@
           }
         }
       }
+    },
+    "the new event did not open" : {
+      "comment" : "Spoken message"
     },
     "the page is not responding" : {
       "comment" : "Spoken message: a web page has stopped answering"
@@ -47478,6 +47660,9 @@
           }
         }
       }
+    },
+    "toolbar" : {
+      "comment" : "A window's toolbar in a window list"
     },
     "top" : {
       "comment" : "Spoken message",
@@ -48421,7 +48606,7 @@
       "comment" : "After a menu item from the list's own menu, not the item's: Get Info, whole list"
     },
     "window" : {
-      "comment" : "A role, spoken after an item's name\nA window, when it has no title\nSpoken message",
+      "comment" : "A list's title: a window with no name\nA role, spoken after an item's name\nA window, when it has no title\nSpoken message",
       "localizations" : {
         "ru" : {
           "stringUnit" : {

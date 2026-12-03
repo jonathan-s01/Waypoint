@@ -1,6 +1,6 @@
 # VoiceOver keys: every key
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 27 Nov 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 3 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The VoiceOver keys style (the Mac style): VoiceOver's own keys, doing what they do in VoiceOver. **Waypoint** in a key means the Waypoint key: Control and Option together (VO), or Caps Lock. Keys VoiceOver has that aren't listed here go to VoiceOver as usual where VoiceOver reads, and do nothing special where Waypoint reads. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -66,7 +66,6 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint L | Reads the line (VO-L) |
 | Waypoint M | The application's menus (VO-M); pressed twice, the status menus (VO-M-M) |
 | Waypoint N | The notifications heard lately (VO-N) |
-| Waypoint NumpadClear | NumPad Commander on or off: the keypad runs VoiceOver's commands (VO-Clear) |
 | Waypoint O | Opens Notification Centre and goes to its first notification; again closes it (VO-O) |
 | Waypoint P | Reads the paragraph (VO-P) |
 | Waypoint Q | Browse mode on or off: single-letter navigation (VO-Q) |
@@ -134,6 +133,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint Down arrow | Next line in text; elsewhere the item below (VO-Down) |
 | Waypoint Left arrow | Previous item (VO-Left) |
 | Waypoint Left bracket | The previous part of the window (VO-Left Bracket) |
+| Waypoint Numpad clear | NumPad Commander on or off: the keypad runs VoiceOver's commands (VO-Clear) |
 | Waypoint Option H | Reads the item's help tag (VO-Option-H) |
 | Waypoint Right arrow | Next item (VO-Right) |
 | Waypoint Right bracket | The next part of the window: sidebar, toolbar, content (VO-Right Bracket) |
@@ -468,6 +468,23 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Space | While playing: the next or previous slide, read |
 | Up arrow | The previous or next slide, read (Keynote says nothing as it moves) |
 
+## Keynote
+
+| Key | What it does |
+|---|---|
+| Down arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+| End | The previous or next slide, read (Keynote says nothing as it moves) |
+| Enter | While playing: the next or previous slide, read |
+| Home | The previous or next slide, read (Keynote says nothing as it moves) |
+| Left arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+| N | While playing: the next or previous slide, read |
+| P | While playing: the next or previous slide, read |
+| Page down | The previous or next slide, read (Keynote says nothing as it moves) |
+| Page up | The previous or next slide, read (Keynote says nothing as it moves) |
+| Right arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+| Space | While playing: the next or previous slide, read |
+| Up arrow | The previous or next slide, read (Keynote says nothing as it moves) |
+
 ## Lassen
 
 | Key | What it does |
@@ -611,24 +628,55 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 
+## Numbers
+
+| Key | What it does |
+|---|---|
+| Down arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Enter | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Left arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Right arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+| Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
+
 ## Outlook
 
 | Key | What it does |
 |---|---|
+| A | In an event's window: lists who is invited |
+| B | In an event's window: reads the invitation's text |
 | C | Lists your calendars; Return shows or hides one |
 | D | Day view |
-| Down arrow | The next event, with its time |
-| Enter | Opens the event |
-| J | Joins the event's Teams meeting |
+| Down arrow | In an event's window: lists everything in it, to go through with Up and Down and change |
+| Enter | In an event's window, on Delete: does not press it, and moves off it |
+| Escape | In an event's window: closes it, back to the calendar |
+| J | In an event's window: joins its Teams meeting |
 | K | Work week view |
 | Left arrow | The previous day, week or month |
 | M | Month view |
 | N | A new event, in its subject |
-| R | Reads every event showing, with times |
+| Option Left arrow | A month back, in any view |
+| Option Right arrow | A month forward, in any view |
+| R | In an event's window: reads the event again |
 | Right arrow | The next day, week or month |
+| Shift Left arrow | A week back, in any view |
+| Shift Right arrow | A week forward, in any view |
+| Shift Slash | In an event's window: lists its keys |
+| Slash | Goes to Outlook's search box |
+| Space | In an event's window, on Delete: does not press it, and moves off it |
 | T | Back to today |
-| Up arrow | The previous event, with its time |
+| Up arrow | In an event's window: lists everything in it, from the end |
 | W | Week view |
+
+## Pages
+
+| Key | What it does |
+|---|---|
+| Down arrow | In a table: the next cell that way |
+| Escape | Out of the table, back to the text (Escape) |
+| Left arrow | In a table: the next cell that way |
+| Right arrow | In a table: the next cell that way |
+| Up arrow | In a table: the next cell that way |
 
 ## Pages
 
@@ -839,7 +887,7 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Shift Tab | In a sheet: the previous control, its buttons included |
 | Tab | In a sheet: the next control, its buttons included |
 
-## Xos
+## Zoom.us
 
 | Key | What it does |
 |---|---|

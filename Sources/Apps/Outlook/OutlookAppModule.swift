@@ -24,15 +24,40 @@ enum OutlookCalendar {
     static func registerHub() {
         Hub.register(Hub.Entry(key: "o", title: String(localized: "Outlook calendar", comment: "A Hub entry"),
                                hint: String(localized: "Goes to Outlook's calendar, from anywhere", comment: "A Hub entry's hint")) { open() })
+        Hub.register(Hub.Entry(key: "n", title: String(localized: "New Outlook event", comment: "A Hub entry"),
+                               hint: String(localized: "Goes to Outlook's calendar and starts a new event, in its subject", comment: "A Hub entry's hint")) {
+            open { window in startNewEvent(in: window) }
+        })
     }
 
-    static func open() {
+    /// What the window list calls the parts of Outlook's event window (probed 3 Dec 2026: an invitation, and a new event).
+    static let eventHints = WindowList.Hints(
+        labels: ["subjectField": "subject", "recurrenceField": "when", "dateField": "date", "timeField": "time", "locationField": "location",
+                 "organizerField": "", "acceptedAttendeesField": "", "tentativelyAcceptedAttendeesField": "",
+                 "declinedAttendeesField": "", "noResponseAttendeesField": ""],
+        hiddenNames: ["More Items", "Collapse the event header", "View with a light background", "Copilot"])
+
+    /// Presses New Event on the calendar's window; Outlook opens its window with the keyboard in the subject.
+    static func startNewEvent(in window: AXUIElement) {
+        guard let button = window.elements(kAXChildrenAttribute).first(where: { $0.role == "AXButton" && $0.string(kAXDescriptionAttribute) == "New Event" }) else {
+            Tones.edge(); Speech.speakMessage(String(localized: "could not find Outlook's New Event button", comment: "Spoken message")); return
+        }
+        var pid: pid_t = 0
+        AXUIElementGetPid(window, &pid)
+        let app = AXUIElementCreateApplication(pid)
+        _ = AXUIElementPerformAction(button, kAXPressAction as CFString)
+        let opened = Poll.pumping(every: 0.05, limit: 2.0) { focusedWindow(app).map { $0.string(kAXIdentifierAttribute) != mainWindowID } ?? false }
+        Speech.cancel()
+        Speech.speakMessage(opened ? String(localized: "new event, subject", comment: "Spoken message") : String(localized: "the new event did not open", comment: "Spoken message"))
+    }
+
+    static func open(then: (@MainActor @Sendable (AXUIElement) -> Void)? = nil) {
         let front = NSWorkspace.shared.frontmostApplication
         if let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first, !app.isTerminated {
             if front?.processIdentifier != app.processIdentifier {
                 ApplicationChooser.switchTo(.init(pid: app.processIdentifier, name: "Outlook", windows: []), window: nil, previous: front)
             }
-            show(pid: app.processIdentifier, tries: 0)
+            show(pid: app.processIdentifier, tries: 0, then: then)
             return
         }
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
@@ -46,29 +71,29 @@ enum OutlookCalendar {
                     Speech.speakMessage(String(localized: "could not open Outlook: \(error?.localizedDescription ?? "")", comment: "An app could not open: why"))
                     return
                 }
-                show(pid: app.processIdentifier, tries: 0)
+                show(pid: app.processIdentifier, tries: 0, then: then)
             }
         }
     }
 
     /// Waits (a launch takes a while) for a window, then presses the Calendar button on Outlook's side bar.
-    private static func show(pid: pid_t, tries: Int) {
+    private static func show(pid: pid_t, tries: Int, then: (@MainActor @Sendable (AXUIElement) -> Void)?) {
         let app = AXUIElementCreateApplication(pid)
         // An event's window in front: Calendar on the Window menu brings the calendar back to the keyboard.
         if tries == 0, let fw = focusedWindow(app), fw.string(kAXIdentifierAttribute) != mainWindowID { _ = pressMenu(app, ["Window", "Calendar"]) }
         guard let window = mainWindow(app) else {
-            if tries < 40 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { show(pid: pid, tries: tries + 1) } }
+            if tries < 40 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { show(pid: pid, tries: tries + 1, then: then) } }
             else { Speech.speakMessage(String(localized: "Outlook has no window", comment: "Spoken message")) }
             return
         }
-        if isCalendar(window) { arrived(window); return }
+        if isCalendar(window) { if let then { then(window) } else { arrived(window) }; return }
         guard let button = navigationButton("Calendar", in: window) else {
-            if tries < 40 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { show(pid: pid, tries: tries + 1) } }
+            if tries < 40 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { show(pid: pid, tries: tries + 1, then: then) } }
             else { Speech.speakMessage(String(localized: "could not find Outlook's Calendar button", comment: "Spoken message")) }
             return
         }
         _ = AXUIElementPerformAction(button, kAXPressAction as CFString)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { show(pid: pid, tries: tries + 8) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { show(pid: pid, tries: tries + 8, then: then) }
     }
 
     private static func arrived(_ window: AXUIElement) {
@@ -197,6 +222,8 @@ final class OutlookAppModule: AppModule {
         addEvent("body", String(localized: "In an event's window: reads the invitation's text", comment: "A command, as the key list and keyboard help say it"), "b") { $0.readBody() }
         addEvent("join", String(localized: "In an event's window: joins its Teams meeting", comment: "A command, as the key list and keyboard help say it"), "j") { $0.joinFromEvent() }
         addEvent("close", String(localized: "In an event's window: closes it, back to the calendar", comment: "A command, as the key list and keyboard help say it"), "escape") { $0.closeEvent() }
+        addEvent("list", String(localized: "In an event's window: lists everything in it, to go through with Up and Down and change", comment: "A command, as the key list and keyboard help say it"), "downArrow") { $0.listEvent() }
+        addEvent("listUp", String(localized: "In an event's window: lists everything in it, from the end", comment: "A command, as the key list and keyboard help say it"), "upArrow") { $0.listEvent() }
         addEvent("help", String(localized: "In an event's window: lists its keys", comment: "A command, as the key list and keyboard help say it"), "shift+/") { $0.eventHelp() }
         // Outlook starts an event's window with the keyboard on Delete (probed 3 Dec 2026); Return or Space there asks
         // to delete the event or its series. Waypoint takes the key and moves the keyboard off it.
@@ -554,6 +581,11 @@ final class OutlookAppModule: AppModule {
         guard let w = eventWindow() else { return }
         Speech.cancel()
         Speech.speakMessage(summary(of: read(w)))
+    }
+
+    private func listEvent() {
+        guard let w = eventWindow() else { return }
+        WindowList.open(window: w, hints: OutlookCalendar.eventHints)
     }
 
     private func peopleMenu() {

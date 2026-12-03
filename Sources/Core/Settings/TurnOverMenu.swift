@@ -146,6 +146,19 @@ public final class TurnOverMenu {
         announce()
     }
 
+    /// A list put back where it was after a change made through a prompt closed it: opened in its parents, and only
+    /// the item it was on is spoken (the title was heard when it first opened).
+    package func restoreList(_ levels: [(title: String, items: [MenuItem], index: Int)]) {
+        guard let last = levels.last, !last.items.isEmpty else { return }
+        keyHook = nil
+        filterSource = nil; filterMatcher = nil; filter = ""; browsingResults = false
+        listGeneration += 1
+        stack = levels
+        isOpen = true
+        countPending = false
+        announce()
+    }
+
     /// Run when the menu or list closes, however it closes (the elements list restores Word's sidebar).
     public var onClose: (() -> Void)?
     /// A list's own keys, asked first, Command keys included (Waypoint's menu bar: VO-M again
