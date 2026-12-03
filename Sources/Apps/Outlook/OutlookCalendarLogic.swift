@@ -89,4 +89,92 @@ nonisolated public enum OutlookCalendarLogic {
         parts.append(Phrases.position(position, of: count))
         return parts.joined(separator: ", ")
     }
+
+    // MARK: Jumping by week and month
+
+    /// The dates the header says it shows, as UTC day numbers (the end is the last day shown).
+    public struct Span: Equatable {
+        public var start: Date; public var end: Date
+        public init(start: Date, end: Date) { self.start = start; self.end = end }
+        public func contains(_ d: Date) -> Bool { d >= start && d <= end }
+    }
+
+    private static var utc: Calendar {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c
+    }
+
+    private static func parse(_ text: String, _ formats: [String]) -> Date? {
+        for format in formats {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "UTC"); f.dateFormat = format
+            if let d = f.date(from: text) { return d }
+        }
+        return nil
+    }
+
+    /// The header's range text: Day "Friday, November 27, 2026", Week "Nov 22 - 28, 2026" (Day, Week and Work Week seen
+    /// 27 Nov 2026); the Month, month-crossing and year-crossing forms are what Outlook is expected to say, and are tried
+    /// on the first use.
+    public static func span(_ text: String) -> Span? {
+        let t = text.replacingOccurrences(of: "–", with: "-").replacingOccurrences(of: "—", with: "-")
+            .trimmingCharacters(in: .whitespaces)
+        if let d = day(t) { return Span(start: d, end: d) }
+        if let m = parse(t, ["MMMM yyyy", "MMM yyyy"]), let next = utc.date(byAdding: .month, value: 1, to: m), let last = utc.date(byAdding: .day, value: -1, to: next) {
+            return Span(start: m, end: last)
+        }
+        let parts = t.components(separatedBy: " - ").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard parts.count == 2, let year = parts[1].split(separator: ",").last.flatMap({ Int($0.trimmingCharacters(in: .whitespaces)) }) else { return nil }
+        let (left, right) = (parts[0], parts[1])
+        // "22 - 28, 2026" cannot be told from "Nov 22 - 28": the left holds the month, the right only a day.
+        if let day = Int(right.split(separator: ",").first.map(String.init) ?? ""), right.contains(",") {
+            let l = left.contains(",") ? left : "\(left), \(year)"
+            guard let start = parse(l, ["MMM d, yyyy", "MMMM d, yyyy"]) else { return nil }
+            let c = utc.dateComponents([.year, .month], from: start)
+            guard let end = utc.date(from: DateComponents(year: c.year, month: c.month, day: day)) else { return nil }
+            return Span(start: start, end: end)
+        }
+        guard let end = parse(right, ["MMM d, yyyy", "MMMM d, yyyy"]) else { return nil }
+        let start = parse(left.contains(",") ? left : "\(left), \(year)", ["MMM d, yyyy", "MMMM d, yyyy"]).map { s in
+            s > end ? (utc.date(byAdding: .year, value: -1, to: s) ?? s) : s
+        }
+        return start.map { Span(start: $0, end: end) }
+    }
+
+    /// The day to reach for a jump of `weeks` or `months` from what the header shows now.
+    public static func jumpTarget(from span: Span, weeks: Int = 0, months: Int = 0) -> Date {
+        var d = span.start
+        if weeks != 0 { d = utc.date(byAdding: .day, value: 7 * weeks, to: d) ?? d }
+        if months != 0 { d = utc.date(byAdding: .month, value: months, to: d) ?? d }
+        return d
+    }
+
+    // MARK: An event's own window
+
+    /// An event window is titled "Subject • Calendar • account": the subject is what comes first.
+    public static func subject(fromWindowTitle title: String) -> String? {
+        guard let r = title.range(of: " • Calendar") else { return nil }
+        let s = String(title[..<r.lowerBound]).trimmingCharacters(in: .whitespaces)
+        return s.isEmpty ? nil : s
+    }
+
+    /// An invitee's button says "Name, Required" (or Optional, or Resource).
+    public static func invitee(_ label: String) -> (name: String, role: String)? {
+        for role in ["Required", "Optional", "Resource"] where label.hasSuffix(", \(role)") {
+            let name = String(label.dropLast(role.count + 2)).trimmingCharacters(in: .whitespaces)
+            return name.isEmpty ? nil : (name, role)
+        }
+        return nil
+    }
+
+    /// What is said on arriving in an event's window.
+    public static func eventSummary(subject: String, when: String, place: String, response: String, organizer: String, online: Bool, invitees: Int) -> String {
+        var parts = [subject]
+        if !when.isEmpty { parts.append(when) }
+        if !place.isEmpty, place != subject { parts.append(place) }
+        if online { parts.append(String(localized: "Teams meeting", comment: "An event with an online meeting")) }
+        if !response.isEmpty { parts.append(response) }
+        if !organizer.isEmpty { parts.append(String(localized: "organizer \(organizer)", comment: "Spoken: who runs the meeting")) }
+        if invitees > 0 { parts.append(invitees == 1 ? String(localized: "1 invitee", comment: "A meeting's guests") : String(localized: "\(String(invitees)) invitees", comment: "A meeting's guests")) }
+        return parts.joined(separator: ". ")
+    }
 }

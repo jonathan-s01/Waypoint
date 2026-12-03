@@ -18,6 +18,12 @@ no events), so it reads the window through accessibility; a popover ("Show event
 a new event's time, length or Teams switch; mail; Teams. Untested: speech by ear, busy days (the popover wait is capped at 0.7 s),
 and whether plain letters clash with Outlook's own keys.
 
+Added 3 Dec 2026 (coded, not yet built or tried): Return on an event raises its window and moves the keyboard off Delete
+(Outlook starts an event's window there; Return or Space on it is refused); in the event window R, A, B, J and Escape; Shift
+and Option with Left and Right jump a week or a month; Slash is Outlook's search box; Shift-Slash lists the keys. The Month,
+month-crossing and year-crossing range texts and the menu paths (Window, Edit, Find) are not yet confirmed. Not built: replying
+to or deleting an event, a guided new event, reading search results.
+
 ## Evidence
 
 [Dated observations and limits](Experiments/2026-10-historical-checks.md).

@@ -13,8 +13,12 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
   grid: Left and Right are the previous and next day, week or month; Up and Down move event by event, saying the time,
   title, place or Teams meeting and the position; T is today; D, W, K and M are Day, Week, Work week and Month; R reads every
   event showing; C lists your calendars (Return shows or hides one); N is a new event, in its subject; J joins the event's Teams
-  meeting; Return opens the event. It reads Outlook through accessibility only: no account, sign-in or network. New Outlook only.
-  VO-Shift-H is now the help menu (VO-Shift-H-H the commands) and VO-Option-H reads the help tag. Built; not yet tried by ear.
+  meeting; Return opens the event and moves the keyboard into its window (it reads the event aloud). Shift-Left and
+  Shift-Right go a week back or forward, Option-Left and Option-Right a month, in any view; Slash goes to Outlook's search
+  box; Shift-Slash lists these keys. In an event's window: R reads it again, A lists who is invited, B reads the invitation's
+  text, J joins the Teams meeting, Escape closes it and returns to the calendar, Shift-Slash lists them. Return or Space on
+  Delete there is refused (Outlook starts an event's window on Delete). It reads Outlook through accessibility only: no account, sign-in or network. New Outlook only.
+  VO-Shift-H is now the help menu (VO-Shift-H-H the commands) and VO-Option-H reads the help tag. Built; the event window and the jumps not yet tried by ear.
 - Place cues: a short sound, before the words, when focus enters a different kind of place: an edit field, a page where
   Quick Nav keys work, reading text, a list or table, a menu, a terminal, a password field or a dialog. It plays only
   when the kind changes, so moving down a list is silent. Settings, Sounds has "A sound for the kind of place I enter".
