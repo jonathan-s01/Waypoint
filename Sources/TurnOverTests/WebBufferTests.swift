@@ -58,6 +58,36 @@ func webBufferTests() {
         check(EditableWebField.hardLine(in: t, at: 8) == (5, 8), "the end")
         check(EditableWebField.hardLine(in: "abc\n", at: 4) == (4, 4), "after a final break")
     }
+    test("web field: a marker's offset is the length of the field's text before it, when that text begins the field's") {
+        let t = "first line\nsecond 😀\nthird"
+        check(EditableWebField.prefixLength("", of: t) == 0, "the start")
+        check(EditableWebField.prefixLength("first line\nsec", of: t) == 14, "on the second line, not its paragraph's index")
+        check(EditableWebField.prefixLength("first line\nsecond 😀", of: t) == 20, "counted in UTF-16, as the slices are")
+        check(EditableWebField.prefixLength(t, of: t) == (t as NSString).length, "the end")
+        check(EditableWebField.prefixLength("first line\n\nsec", of: t) == nil, "a text with breaks of its own is not trusted")
+        check(EditableWebField.prefixLength(t + "x", of: t) == nil, "past the end")
+    }
+    test("web field: line breaks the marker text lacks come from the value, and only then") {
+        check(EditableWebField.missingBreaks(value: "today?\nthis\n\nend", markerText: "today?thisend") == [6, 10, 10], "Teams's joined paragraphs")
+        check(EditableWebField.missingBreaks(value: "a\n\nb", markerText: "a\nb") == nil, "a marker text with its own breaks (Copilot)")
+        check(EditableWebField.missingBreaks(value: "ab", markerText: "ab") == nil, "one line")
+        check(EditableWebField.missingBreaks(value: "a\nc", markerText: "ab") == nil, "a value that isn't the marker text")
+    }
+    test("web field: at a shared offset, the marker's place in its paragraph says which line the caret is on") {
+        let breaks = [6, 10, 10]   // "today?" "this" "" "end"
+        func v(_ o: Int, _ p: Int?, empty: Bool = false) -> Int {
+            EditableWebField.valueOffset(o, breaks: breaks, indexInParagraph: p, paragraphEmpty: empty, length: 13)
+        }
+        check(v(3, 3) == 3, "inside the first line")
+        check(v(6, 6) == 6, "the end of the first line")
+        check(v(6, 0) == 7, "the start of the second")
+        check(v(8, 2) == 9, "inside the second")
+        check(v(10, 0, empty: true) == 12, "the empty line")
+        check(v(10, 0) == 13, "the start of the last line")
+        check(v(13, 3) == 16, "the end")
+        check(EditableWebField.valueOffset(2, breaks: [2], indexInParagraph: 0, paragraphEmpty: true, length: 2) == 3, "a new empty last line")
+        check(EditableWebField.valueOffset(0, breaks: [0], indexInParagraph: 0, paragraphEmpty: true, length: 2) == 0, "an empty first line")
+    }
     test("web field: a web text area is read by its text markers only when the browser counts it from 0") {
         func q(_ role: String = "AXTextArea", subrole: String? = nil, web: Bool = true, markers: Bool = true, start: Int? = 0) -> Bool {
             EditableWebField.qualifies(axRole: role, subrole: subrole, inWebArea: web, hasMarkerSelection: markers, fieldStart: start)
