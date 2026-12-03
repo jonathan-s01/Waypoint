@@ -115,10 +115,7 @@ public enum TextNews {
     /// ending nothing asked for (a second space) is not taken for the next.
     public static func takeBoundary(for ch: Character, typed: String, edited: Bool, now: Date = Date()) -> String? {
         boundaries.removeAll { now.timeIntervalSince($0.at) > expiry }
-        func ends(_ t: String) -> Bool {
-            guard let c = t.first else { return false }
-            return c == ch || (ch.isNewline && c.isNewline) || (ch == "\"" && "“”„".contains(c))
-        }
+        func ends(_ t: String) -> Bool { t.first.map { matches($0, ch) } ?? false }
         guard let i = boundaries.firstIndex(where: { b in
             guard !typed.isEmpty, ends(b.text), let w = b.word, !w.isEmpty else { return false }
             return edited ? w.hasSuffix(typed) : w == typed
@@ -126,6 +123,14 @@ public enum TextNews {
         let w = boundaries[i].word
         boundaries.removeSubrange(0...i)
         return w
+    }
+
+    /// Whether `c`, in the text, is the key `ch` that ended a word. A space typed last is held as a no-break space
+    /// until the next character comes (Teams, 3 Dec 2026: every word waited 120 to 216 ms for a space the field
+    /// already held, then was said from the letters typed). A straight double quote matches the curly ones.
+    public static func matches(_ c: Character, _ ch: Character) -> Bool {
+        c == ch || (ch.isNewline && c.isNewline) || (ch == "\"" && "“”„".contains(c))
+            || (ch == " " && c == "\u{a0}") || (ch == "\u{a0}" && c == " ")
     }
 
     /// The text of the oldest deletion since `time`, once it has come.

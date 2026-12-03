@@ -44,8 +44,10 @@ public enum Speech {
     private static var typedWord: [Character] = []
     /// The letters typed since the last word ended, as typed (Mail's autocorrect check compares them with the field).
     public static var typedWordSoFar: String { String(typedWord) }
-    /// The word being typed had a Backspace in it, so typedWordSoFar is only its end.
+    /// The word being typed had a Backspace in it: typedWordSoFar is only its end, unless typedWordIsWhole.
     public static var typedWordWasEdited: Bool { backspacedSinceWord }
+    /// Every Backspace since the word began took back one of its own letters, so typedWordSoFar is the whole word.
+    public static var typedWordIsWhole: Bool { wordWhole }
     /// The word said when the last word ended, nil if none was (Mail's autocorrect check: the field's word, already
     /// corrected, was said, so the correction isn't announced again).
     public private(set) static var lastTypedWordSpoken: String?
@@ -798,18 +800,19 @@ public enum Speech {
     }
 
     public static func speakTypedCharacter(_ ch: Character, inEditable editable: Bool, wordBefore: (() -> String?)? = nil) {
-        if typingIntoSecretField { typedWord.removeAll(); backspacedSinceWord = false; return }
+        if typingIntoSecretField { typedWord.removeAll(); backspacedSinceWord = false; wordWhole = true; return }
         var wordEchoed = false
         if ch.isLetter || ch.isNumber || ch == "'" || ch == "’" {
             typedWord.append(ch)
         } else if ch == "\u{8}" {
-            if !typedWord.isEmpty { typedWord.removeLast() }
+            if !typedWord.isEmpty { typedWord.removeLast() } else { wordWhole = false }
             backspacedSinceWord = true
             return
         } else if let word = wordJustTyped(field: (!typedWord.isEmpty || backspacedSinceWord) ? wordBefore?() : nil, typed: String(typedWord)) {
             // (Only after typing or deleting since the last word: a second space would otherwise say the word again.)
             typedWord.removeAll()
             backspacedSinceWord = false
+            wordWhole = true
             Log.io("typed word (\(word.count) characters)")
             lastTypedWordSpoken = nil
             let mode = config.keyboard.speakTypedWords
@@ -860,7 +863,7 @@ public enum Speech {
     /// space before it, the next word's start was set to that word's own, and every word after read as the one before).
     public static func fieldWord(endedBy ch: Character, before text: String, notBefore: Int? = nil, skippingEmpty: Bool = false) -> (taken: Bool, word: String?, next: Int?) {
         func inWord(_ c: Character) -> Bool { c.isLetter || c.isNumber || c == "'" || c == "’" }
-        func ends(_ c: Character) -> Bool { c == ch || (ch.isNewline && c.isNewline) || (ch == "\"" && "“”„".contains(c)) }
+        func ends(_ c: Character) -> Bool { TextNews.matches(c, ch) }
         let t = Array(text)
         var found: Int?
         if let start = notBefore {
@@ -886,14 +889,25 @@ public enum Speech {
         return (true, word.isEmpty ? nil : word, String(t[..<j]).utf16.count)
     }
 
-    public static func clearTypedWordBuffer() { typedWord.removeAll(); backspacedSinceWord = false; TextNews.reset() }
-    /// Something before the caret was deleted: the next word end reads the word from the text.
-    public static func noteBackspace() { typedWord.removeAll(); backspacedSinceWord = true }
+    public static func clearTypedWordBuffer() { typedWord.removeAll(); backspacedSinceWord = false; wordWhole = true; TextNews.reset() }
+    /// The word being typed, to put back after the Backspace's caret read forgot it.
+    public struct TypedWordState { fileprivate let letters: [Character], whole: Bool }
+    public static func typedWordState() -> TypedWordState { TypedWordState(letters: typedWord, whole: wordWhole) }
+    /// Something before the caret was deleted. A Backspace that only took back letters of this word leaves the rest
+    /// of it known by the keys ("abc", three Backspaces, "def" is "def"); one that went further leaves the word to
+    /// the text. GitHub Copilot sends no news of a Backspace, and its news word kept the deleted letters: "abcdef"
+    /// ended with "def", was taken, and the deleted letters were said again (3 Dec 2026).
+    public static func noteBackspace(keeping kept: TypedWordState) {
+        typedWord = kept.whole ? kept.letters : []
+        wordWhole = kept.whole
+        backspacedSinceWord = true
+    }
     private static var backspacedSinceWord = false
+    private static var wordWhole = true
 
     /// A key typed into a password field (NVDA: "star"): it is never spoken or kept as a word, and never logged.
     public static func speakSecureCharacter() {
-        typedWord.removeAll()   // SecureEcho gives the feedback, from the field's length
+        typedWord.removeAll(); if backspacedSinceWord { wordWhole = false }   // SecureEcho gives the feedback, from the field's length
     }
 
     /// How many characters a password field holds (its value is bullets, or nothing, never the password).
@@ -909,6 +923,7 @@ public enum Speech {
         guard !typedWord.isEmpty else { return }
         let word = String(typedWord)
         typedWord.removeAll()
+        if backspacedSinceWord { wordWhole = false }   // (the next word's start is not renewed while edited)
         Log.io("typed word (\(word.count) characters)")
         let mode = config.keyboard.speakTypedWords
         if mode != .off { echo(typedWordSpeech(word, locale: Symbols.typingLocale)) }

@@ -590,7 +590,8 @@ open class TurnOverObject: ScriptableObject {
         // A word ends: its word is read from the field once the field has taken this key, looked for every 10 ms for
         // up to 100 ms; the letters typed if it hasn't by then.
         Self.waitingForField = true
-        let start = Speech.typedWordWasEdited ? nil : Self.wordStart   // (a Backspace may have gone back past it)
+        // (A Backspace may have gone back past it; not if each took back a letter of this word.)
+        let start = Speech.typedWordWasEdited && !Speech.typedWordIsWhole ? nil : Self.wordStart
         let began = Date()
         let sinceMiss = Date().timeIntervalSince(Self.lastFieldMiss)
         let attempts = Self.fieldWaitAttempts(sinceMiss: sinceMiss)
@@ -600,7 +601,7 @@ open class TurnOverObject: ScriptableObject {
         // The application's own news of what was typed (TextNews) tells the word without the field: waited for up to
         // 80 ms, then the field is read as before. Only a word it agrees with the letters typed on is taken.
         let newsLooks = TextNews.isLive(pid: pid) ? 8 : 0
-        let typed = Speech.typedWordSoFar, edited = Speech.typedWordWasEdited
+        let typed = Speech.typedWordSoFar, edited = Speech.typedWordWasEdited && !Speech.typedWordIsWhole
         func attempt(_ look: Int) {
             if look < newsLooks {
                 if let w = TextNews.takeBoundary(for: ch, typed: typed, edited: edited) {

@@ -78,7 +78,7 @@ public final class GlobalCommands: ScriptableObject {
         }.isAvailable = {
             guard config.general.windowsKeys, let f = API.focusObject, API.focusTreeInterceptor == nil || API.focusTreeInterceptor?.passThrough == true,
                   ["AXButton", "AXMenuButton", "AXLink", "AXPopUpButton"].contains(f.axRole),
-                  (f.element.attr(kAXFocusedAttribute) as? Bool) == true else { return false }
+                  (f.element.attr(kAXFocusedAttribute) as? Bool) == true, !DialogReturn.leavesReturnToDefault else { return false }
             var names: CFArray?
             AXUIElementCopyActionNames(f.element, &names)
             return ((names as? [String]) ?? []).contains(kAXPressAction)

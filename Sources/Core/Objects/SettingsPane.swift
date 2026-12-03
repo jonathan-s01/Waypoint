@@ -44,7 +44,7 @@ public final class SettingsPanePlugin: GlobalPlugin {
     private static var _inTrapZone = false
     /// The focus is a button, and Return would press the window's default button instead.
     static var returnWouldMissFocus: Bool {
-        guard let f = API.focusObject, f.role == .button, f.axRole == "AXButton" else { return false }
+        guard let f = API.focusObject, f.role == .button, f.axRole == "AXButton", !DialogReturn.leavesReturnToDefault else { return false }
         let e = f.element
         // The sheet or window holding the button, nearest first: a sheet's default is the sheet's, not its window's.
         // Claude's "Claude is still working" alert is a sheet on the main window: Return on "Quit anyway" went to

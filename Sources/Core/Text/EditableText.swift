@@ -587,6 +587,7 @@ open class EditableText: TurnOverObject {
             } else { TypingRecorder.note("NEWS", "Backspace: no deleted character in the news or the text in 100 ms") }
         }
         Speech.speakTypedCharacter("\u{8}", inEditable: true)
+        let keyed = Speech.typedWordState()
         let c = chunk.replacingOccurrences(of: "\r\n", with: "\n")
         // Said at once, before the caret is waited for: with something before the caret the deletion is certain, and
         // the wait (up to 300 ms in web content, 100 to 160 accessibility calls) held back every repeated Backspace
@@ -605,7 +606,7 @@ open class EditableText: TurnOverObject {
         TextNews.restore(kept)
         // caretMoved forgets the word being typed; a deletion changes it, and the next space or punctuation says the
         // word as it now is ("think", Backspace, Space: "thin"; a tester).
-        Speech.noteBackspace()
+        Speech.noteBackspace(keeping: keyed)
     }
 
     /// The one character `after` lacks that `before` has, when that is all that differs.

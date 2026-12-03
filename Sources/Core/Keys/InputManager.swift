@@ -254,6 +254,8 @@ public enum InputManager {
         // it wins over a command on the same key (the Windows style's Option D shows the desktop); otherwise the command runs.
         if DialogMnemonics.isLeftOptionLetter(gesture), Dialog.pressButton(forLetterOf: gesture) { return true }
 
+        DialogReturn.noteKey(gesture)
+
         if KeySettings.current.speakCommandKeys, gesture.shouldReportAsCommand {
             DispatchQueue.main.async { Speech.speakMessage(gesture.displayName) }
         }

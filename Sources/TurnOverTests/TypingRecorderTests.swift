@@ -75,6 +75,40 @@ func typingRecorderTests() {
         expect(early.word, "want")
         expect(Speech.fieldWord(endedBy: " ", before: "want", notBefore: 3).taken, false)
     }
+    test("typed word: a space the field holds as a no-break space ends the word") {
+        let r = Speech.fieldWord(endedBy: " ", before: "i am on\u{a0}", notBefore: 5)
+        expect(r.taken, true)
+        expect(r.word, "on")
+        let t0 = Date()
+        TextNews.apply(type: 7, text: "", pid: 7007, at: t0)
+        TextNews.reset()
+        TextNews.startFresh()
+        for c in "on" { TextNews.apply(type: 3, text: String(c), pid: 7007, at: t0) }
+        TextNews.apply(type: 3, text: "\u{a0}", pid: 7007, at: t0)
+        expect(TextNews.takeBoundary(for: " ", typed: "on", edited: false, now: t0), "on")
+    }
+    test("typed word: Backspaces that only take back the word's own letters leave the word known by the keys") {
+        let oldSink = Speech.sink; defer { Speech.sink = oldSink; Speech.clearTypedWordBuffer() }
+        Speech.sink = { _ in }
+        Speech.clearTypedWordBuffer()
+        for c in "abc" { Speech.speakTypedCharacter(c, inEditable: true) }
+        for _ in 0..<3 { Speech.speakTypedCharacter("\u{8}", inEditable: true) }
+        let kept = Speech.typedWordState()
+        Speech.clearTypedWordBuffer()   // (the Backspace's caret read forgets the word)
+        Speech.noteBackspace(keeping: kept)
+        for c in "def" { Speech.speakTypedCharacter(c, inEditable: true) }
+        expect(Speech.typedWordSoFar, "def")
+        expect(Speech.typedWordIsWhole, true)
+        // One Backspace more than the word had goes into the text before: only the field knows the word then.
+        Speech.clearTypedWordBuffer()
+        Speech.speakTypedCharacter("x", inEditable: true)
+        for _ in 0..<2 { Speech.speakTypedCharacter("\u{8}", inEditable: true) }
+        expect(Speech.typedWordIsWhole, false)
+        Speech.noteBackspace(keeping: Speech.typedWordState())
+        Speech.speakTypedCharacter("y", inEditable: true)
+        expect(Speech.typedWordSoFar, "y")
+        expect(Speech.typedWordIsWhole, false)
+    }
     test("typed word: a start that fell on the space before the word skips that space, and the next start is past the word") {
         // "2,  there ": the caret trailed by one, so the start (192) lay on the old space at 191.
         let text = "2,  there "

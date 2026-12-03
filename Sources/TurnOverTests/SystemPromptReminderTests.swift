@@ -35,6 +35,12 @@ func systemPromptReminderTests() {
         for style in ["mac", "windows"] {
             config.general.keyboardStyle = style
             API.setFocusObject(ObjectFactory.make(AXReplay.element(2)), ancestors: [])
+            DialogReturn.moved = nil
+            for key in ["enter", "numpadEnter"] {
+                check(command(key, front: ordinaryBundle) == nil, "\(style): focus nobody moved leaves Return to the default button")
+            }
+            DialogReturn.moved = AXReplay.element(1)
+            defer { DialogReturn.moved = nil }
             for key in ["enter", "numpadEnter"] {
                 expect(command(key, front: ordinaryBundle), "dialog_pressFocused", "\(style): ordinary Return override is available")
                 check(command(key, front: protectedBundle) == nil, "\(style): the foreground prompt owns \(key)")
