@@ -44,4 +44,29 @@ func outlookCalendarTests() {
         let one = L.spoken(title: "Away", time: nil, place: "Home", online: false, calendar: "Me", allDay: true, position: 1, of: 1, multipleCalendars: false)
         check(one.hasPrefix("all day, Away, Home, "), "all day, no calendar name with one calendar: \(one)")
     }
+    test("outlook calendar: the dates the header shows, and the day a jump aims for") {
+        func ymd(_ d: Date) -> String {
+            let f = DateFormatter(); f.timeZone = TimeZone(identifier: "UTC"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: d)
+        }
+        func span(_ t: String) -> String? { L.span(t).map { "\(ymd($0.start)) \(ymd($0.end))" } }
+        expect(span("Friday, November 27, 2026"), "2026-11-27 2026-11-27")
+        expect(span("Nov 22 - 28, 2026"), "2026-11-22 2026-11-28")
+        expect(span("Nov 29 - Dec 5, 2026"), "2026-11-29 2026-12-05")
+        expect(span("Dec 28 - Jan 3, 2027"), "2026-12-28 2027-01-03")
+        expect(span("November 2026"), "2026-11-01 2026-11-30")
+        check(span("Calendar") == nil, "not dates")
+        let week = L.span("Nov 22 - 28, 2026")!
+        expect(ymd(L.jumpTarget(from: week, weeks: 1)), "2026-11-29")
+        expect(ymd(L.jumpTarget(from: week, months: -1)), "2026-10-22")
+        check(week.contains(L.day("Fri, Nov 27, 2026")!) && !week.contains(L.day("Sun, Nov 29, 2026")!), "the week holds Friday, not the next Sunday")
+    }
+    test("outlook calendar: an event's window, its title, guests and summary") {
+        expect(L.subject(fromWindowTitle: "Team sync • Calendar • a@b.ca"), "Team sync")
+        check(L.subject(fromWindowTitle: "Calendar") == nil, "the main window is not an event")
+        expect(L.invitee("Jo Bloggs, Required")?.name, "Jo Bloggs")
+        expect(L.invitee("Room 4, Resource")?.role, "Resource")
+        check(L.invitee("Delete") == nil, "a button that is not a guest")
+        let said = L.eventSummary(subject: "Sync", when: "Thursday, 12:00 PM", place: "Sync", response: "You accepted", organizer: "Jo", online: true, invitees: 3)
+        expect(said, "Sync. Thursday, 12:00 PM. Teams meeting. You accepted. organizer Jo. 3 invitees")
+    }
 }
