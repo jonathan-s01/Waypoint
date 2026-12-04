@@ -1,6 +1,6 @@
 # Waypoint's interaction model
 
-How Waypoint is meant to be used, and how much of it exists. Checked against the code on 13 Nov 2026. The original
+How Waypoint is meant to be used, and how much of it exists. Checked against the code on 13 Nov 2026; the hub rows were added on 4 Dec 2026. The original
 plan (v0.3, then v0.6 of 9 to 10 Nov 2026) was a written document kept outside the repository; this file replaces it
 as the record of what is built. Where the two disagree, the code and this file win.
 
@@ -41,6 +41,9 @@ predictable behaviour from saved rules rather than AI guesses.
 | Terminal and iTerm2: Waypoint is quiet in the shell to begin with (for TDSR), menus and review keys still speak; VO-S in a terminal turns the shell's speech on or off for that app | Built; not yet tried by ear | `Apps/Terminal/TerminalAppModule.swift` |
 | Letter jump on or off for the exact page, part of a window or app, remembered (VO-Shift-L; describe image moved to VO-Shift-I). A recipe default is not built | Built; not yet tried by ear | `LetterJumpPlaces.swift` |
 | The hub (VO-H): one letter for each of your own places, from any app; O is Outlook's calendar, with its own keys on the grid | Built; not yet tried by ear | `Core/Objects/Hub.swift`, `Apps/Outlook/` |
+| Hub bookmarks, and any window as a list (VO-H W): the window's controls found on the fly, editable ones typed into, date and time typed as day, month, year; the hub reuses an open window before opening a new one | Built; not yet tried by ear | `Core/Objects/Hub.swift`, `Views/` |
+| Keys for this app (VO-H K): the front app's keys listed, run, given another key, taken away, or added (a menu item, or a keystroke sent); kept in `app-keys.json`, applied when the app's module starts | Built; not yet tried by ear | `Core/Objects/AppKeys.swift` |
+| Notification Centre as a list (VO-O): each notification with Open, its own actions and its buttons | Built; not yet tried by ear | `System/NotificationCentrePanel.swift` |
 | Places: bookmarks and recent places | Built | `Places*.swift` |
 | Anywhere: apps, menus, item actions, window parts, Waypoint commands | Built, no language model | `System/Anywhere*.swift`, `System/MenuBarList.swift` |
 | Launcher: Right Command + key opens apps, runs commands | Built | `Launcher*.swift` |
