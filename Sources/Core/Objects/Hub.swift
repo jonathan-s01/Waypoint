@@ -182,6 +182,8 @@ final class HubPlugin: GlobalPlugin {
                                hint: String(localized: "Bookmarks the app in front, or removes a bookmark", comment: "A Hub entry's hint")) { Hub.bookmarksMenu() })
         Hub.register(Hub.Entry(key: "k", title: String(localized: "Keys for this app", comment: "A Hub entry"),
                                hint: String(localized: "Lists the keys of the app in front to run, change, take away or add to", comment: "A Hub entry's hint")) { AppKeys.open() })
+        Hub.register(Hub.Entry(key: "c", title: String(localized: "Command bar", comment: "A Hub entry"),
+                               hint: String(localized: "Type what you want: matching commands come as you type, and a model on this Mac can plan the rest", comment: "A Hub entry's hint")) { CommandBar.open() })
         Hub.loadBookmarks()
         script("hub", String(localized: "The hub: a menu of your own places, a letter each; O is Outlook's calendar (VO-H)", comment: "A command, as the key list and keyboard help say it"),
                gestures: ["kb:turnover+h"], category: "Waypoint") { _ in Hub.open() }.isAvailable = { config.general.macKeys }

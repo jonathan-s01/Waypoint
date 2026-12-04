@@ -1565,6 +1565,9 @@
         }
       }
     },
+    "%@ needs a confirmation, so I stopped" : {
+      "comment" : "Command bar: spoken when a step found only as it ran turns out to be risky: %@ is its name"
+    },
     "%@ new items" : {
       "comment" : "Spoken message: what changed in a part"
     },
@@ -1795,6 +1798,9 @@
           }
         }
       }
+    },
+    "%@ on this item" : {
+      "comment" : "Command bar: a step of a plan, said aloud: %@ is an action on the item the person is on"
     },
     "%@ page" : {
       "comment" : "An area of the Music, Podcasts or TV window: %@ is the page's title",
@@ -3584,6 +3590,9 @@
         }
       }
     },
+    "%@. Return runs it, Escape cancels" : {
+      "comment" : "Command bar: a plan, said aloud: %@ is its steps"
+    },
     "%@. Type it, then Return. Escape cancels" : {
       "comment" : "Waiting for typed words: %@ says what for",
       "localizations" : {
@@ -4378,6 +4387,9 @@
           }
         }
       }
+    },
+    ", then " : {
+      "comment" : "Command bar: between the steps of a plan, said aloud"
     },
     ", version %@" : {
       "comment" : "An add-on's version after its name"
@@ -6062,6 +6074,9 @@
         }
       }
     },
+    "Ask the model: %@" : {
+      "comment" : "Command bar: the last result, which asks the language model on this Mac to plan what was typed"
+    },
     "Asked %@ to quit" : {
       "comment" : "An app asked to quit: its name",
       "localizations" : {
@@ -7699,6 +7714,9 @@
           }
         }
       }
+    },
+    "Command bar" : {
+      "comment" : "A Hub entry\nWaypoint's list that finds apps and commands as you type, and can ask a language model on this Mac"
     },
     "Command keys, as you press them" : {
       "localizations" : {
@@ -11506,6 +11524,9 @@
     },
     "Hub" : {
       "comment" : "The hub menu's title"
+    },
+    "I could not find a way to do that with the commands I know" : {
+      "comment" : "Command bar: spoken when the model found no plan"
     },
     "I could not read %@ as a date" : {
       "comment" : "Spoken message"
@@ -16743,6 +16764,9 @@
     },
     "No keys yet." : {
 
+    },
+    "No language model is available on this Mac. Turn on Apple Intelligence, or start Ollama. The list still finds commands as you type" : {
+      "comment" : "Command bar: spoken when there is no local model to ask"
     },
     "No menu opened: %@ is over the item" : {
       "comment" : "Spoken message; the name of an app"
@@ -26897,6 +26921,9 @@
     "The menu didn't open" : {
       "comment" : "Spoken message"
     },
+    "The model on this Mac plans it from the commands Waypoint knows. Nothing leaves the Mac" : {
+      "comment" : "Command bar: what the Ask the model result does"
+    },
     "The moments you marked, with what TurnOver said" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -29878,6 +29905,9 @@
     },
     "Type some words; TurnOver asks NVDA's store and lists what matches" : {
 
+    },
+    "Type what you want: matching commands come as you type, and a model on this Mac can plan the rest" : {
+      "comment" : "A Hub entry's hint"
     },
     "Type, or Down for the choices." : {
       "comment" : "A hint, said after a pause on an item",
@@ -34185,6 +34215,9 @@
     "choices" : {
       "comment" : "The list of choices of a menu button in the tools panel"
     },
+    "choose %@" : {
+      "comment" : "Command bar: a step of a plan, said aloud: %@ is a menu command"
+    },
     "choose menu items" : {
       "comment" : "Part of the reason a plugin needs a higher review"
     },
@@ -34792,6 +34825,9 @@
     },
     "could not change the view" : {
       "comment" : "Spoken message"
+    },
+    "could not find %@, so I stopped" : {
+      "comment" : "Command bar: spoken when a step of a plan is not there: %@ is its name"
     },
     "could not find Outlook's Calendar button" : {
       "comment" : "Spoken message"
@@ -35622,6 +35658,9 @@
         }
       }
     },
+    "dropped: you moved to another app" : {
+      "comment" : "Command bar: spoken when the answer came after the person went elsewhere"
+    },
     "edge of table" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -36236,6 +36275,9 @@
     },
     "go into the panel" : {
       "comment" : "Entry of the tools list of a side panel: Return puts the keyboard in what the panel shows"
+    },
+    "go to %@" : {
+      "comment" : "Command bar: a step of a plan, said aloud: %@ is a part of the window"
     },
     "graphic" : {
       "comment" : "A kind of thing to find, after next or previous\nA role, spoken after an item's name",
@@ -42259,6 +42301,9 @@
         }
       }
     },
+    "open %@" : {
+      "comment" : "Command bar: a step of a plan, said aloud: %@ is an app"
+    },
     "open at login %@" : {
       "comment" : "Open at login changed: %@ is on or off",
       "localizations" : {
@@ -42923,6 +42968,9 @@
           }
         }
       }
+    },
+    "plan dropped" : {
+      "comment" : "Command bar: spoken when a key other than Return or Escape ends a plan that was waiting"
     },
     "player" : {
       "comment" : "An area of the Music, Podcasts or TV window",
@@ -44059,6 +44107,9 @@
           }
         }
       }
+    },
+    "run %@" : {
+      "comment" : "Command bar: a step of a plan, said aloud: %@ is one of Waypoint's own commands"
     },
     "running" : {
       "comment" : "Anywhere: an app that is already open, said after a pause on it"
@@ -45440,6 +45491,9 @@
           }
         }
       }
+    },
+    "still thinking" : {
+      "comment" : "Command bar: spoken when the language model takes a while"
     },
     "stop interacting" : {
       "comment" : "A braille chord's command, as braille help says it",
@@ -47510,6 +47564,18 @@
         }
       }
     },
+    "the model could not answer" : {
+      "comment" : "Command bar: spoken when the language model failed"
+    },
+    "the model suggested something that is not one of my commands, so I did nothing" : {
+      "comment" : "Command bar: spoken when the plan names something Waypoint does not have"
+    },
+    "the model took too long, so I stopped" : {
+      "comment" : "Command bar: spoken when the language model did not answer in time"
+    },
+    "the model's answer was not a plan I can use" : {
+      "comment" : "Command bar: spoken when the model's reply could not be read"
+    },
     "the new event did not open" : {
       "comment" : "Spoken message"
     },
@@ -47638,6 +47704,9 @@
         }
       }
     },
+    "thinking. Escape cancels" : {
+      "comment" : "Command bar: spoken while the language model on this Mac works out a plan"
+    },
     "this app" : {
       "comment" : "An app whose name is not known\nAn application with no name",
       "localizations" : {
@@ -47711,6 +47780,9 @@
           }
         }
       }
+    },
+    "this will %@, which may be hard to undo. Press Return again to confirm, Escape cancels" : {
+      "comment" : "Command bar: spoken before a risky plan; %@ is the risky steps"
     },
     "this window has %lld areas" : {
       "comment" : "Spoken message: %lld is how many areas"

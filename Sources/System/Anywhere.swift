@@ -20,7 +20,17 @@ enum Anywhere {
 
     static var recents: [String] { UserDefaults.standard.stringArray(forKey: recentKey) ?? [] }
 
-    static func open() {
+    /// `asking`: the command bar (CommandBar.swift) is this list with one more row, "Ask the model", under what the typed
+    /// words find; it is given the words and the results the model may use.
+    static func open(asking: ((String, [Candidate]) -> Void)? = nil) {
+        let all = gather()
+        guard !all.isEmpty else { Tones.edge(); return }
+        Log.io("anywhere: \(all.count) results")
+        present(all, asking: asking)
+    }
+
+    /// Every result there is now, for this list and for the command bar's model, which may only use these.
+    static func gather() -> [Candidate] {
         let pid = API.focusPid
         let running = runningApps()
         var all: [Candidate] = []
@@ -30,20 +40,27 @@ enum Anywhere {
         all += menuCommands(pid: pid)
         all += waypointCommands()
         all += installedApps(excluding: Set(running.map(\.entry.id)))
-        guard !all.isEmpty else { Tones.edge(); return }
-        Log.io("anywhere: \(all.count) results")
-        present(all)
+        return all
     }
 
     // MARK: The list
 
-    private static func present(_ all: [Candidate]) {
+    private static func present(_ all: [Candidate], asking: ((String, [Candidate]) -> Void)?) {
         let entries = all.map(\.entry)
         pending = nil
         func items(_ order: [Int]) -> [MenuItem] { order.map { item(all[$0]) } }
-        let title = String(localized: "Anywhere", comment: "Waypoint's list of apps, menu commands and commands that you search by typing")
+        let title = asking == nil ? String(localized: "Anywhere", comment: "Waypoint's list of apps, menu commands and commands that you search by typing")
+            : String(localized: "Command bar", comment: "Waypoint's list that finds apps and commands as you type, and can ask a language model on this Mac")
         TurnOverMenu.shared.openChooser(verbatim: title, items: items(AnywhereRanking.rank(query: "", entries: entries, recents: recents)))
-        TurnOverMenu.shared.filterMatcher = { text in items(AnywhereRanking.rank(query: text, entries: entries, recents: recents)) }
+        TurnOverMenu.shared.filterMatcher = { text in
+            var found = items(AnywhereRanking.rank(query: text, entries: entries, recents: recents))
+            if let asking {
+                found.append(MenuItem(verbatim: String(localized: "Ask the model: \(text)", comment: "Command bar: the last result, which asks the language model on this Mac to plan what was typed"),
+                                      .action { asking(text, all) },
+                                      hint: String(localized: "The model on this Mac plans it from the commands Waypoint knows. Nothing leaves the Mac", comment: "Command bar: what the Ask the model result does")))
+            }
+            return found
+        }
     }
 
     private static func item(_ c: Candidate) -> MenuItem {
@@ -54,7 +71,7 @@ enum Anywhere {
         return MenuItem(verbatim: spoken, .action { run(c) }, hint: c.entry.place)
     }
 
-    private static func run(_ c: Candidate) {
+    static func run(_ c: Candidate) {
         pending = nil
         UserDefaults.standard.set(AnywhereRanking.recordRecent(c.entry.id, in: recents), forKey: recentKey)
         Log.io("anywhere: ran a \(c.entry.kind.spoken) \"\(Log.words(c.entry.name))\"")

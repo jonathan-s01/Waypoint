@@ -8,6 +8,12 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 
 ### New to try
 
+- The command bar: VO-H, then C, opens the Anywhere list titled Command bar. Type, and the matches narrow as before, with no
+  model. The last row, Ask the model, sends your words to a language model on this Mac (Apple's, else Ollama on 127.0.0.1;
+  nothing leaves the Mac and your words are not logged). It answers with steps chosen only from the apps, menu commands,
+  actions and window parts Anywhere already lists; anything else is refused. You hear the plan in one sentence; Return
+  runs it, Escape cancels, and a plan that sends, deletes, buys, quits or changes system settings needs a second Return.
+  Not tried by ear yet, and not tried with a real model.
 - Keys for this app: VO-H, then K, lists the keys of the app in front (Outlook's calendar keys, for one). Return on a
   command opens Run it now, Give it a key, and Take a key away; a plain letter in the list runs the command it starts
   (shared letters do not jump). Give it a key accepts a plain letter only for a command that answers just where it applies,
