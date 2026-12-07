@@ -663,9 +663,12 @@ public final class GlobalCommands: ScriptableObject {
         TurnOverObject.contextMenuRequestedAt = Date()
         let src = CGEventSource(stateID: .hidSystemState)
         let before = CGEvent(source: nil)?.location
-        CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .right)?.post(tap: .cghidEventTap)
-        for type in [CGEventType.rightMouseDown, .rightMouseUp] {
-            CGEvent(mouseEventSource: src, mouseType: type, mouseCursorPosition: p, mouseButton: .right)?.post(tap: .cghidEventTap)
+        // No modifiers on the click: the VO keys are still held when a command asks for it, and an app builds its
+        // menu from them (Option shows the alternate items, Control another menu).
+        for type in [CGEventType.mouseMoved, .rightMouseDown, .rightMouseUp] {
+            let e = CGEvent(mouseEventSource: src, mouseType: type, mouseCursorPosition: p, mouseButton: .right)
+            e?.flags = []
+            e?.post(tap: .cghidEventTap)
         }
         if let before { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { CGWarpMouseCursorPosition(before) } }
     }

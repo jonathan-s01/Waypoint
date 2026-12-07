@@ -104,6 +104,14 @@ public enum ItemActions {
             }
         }
         guard var e = nav.reviewElement ?? API.focusObject?.element, e.role != "?" else { return nil }
+        // The review cursor does not follow arrowing in a list (the selection changes, the focus does not), so it may
+        // sit on a row or text that is no longer the item. When the focus is in a list with a selected row and the
+        // cursor is in that list but outside the selected row, the selected row is the item (Finder, 7 Dec 2026: the
+        // menu came up for a text left by VO-Command-M, not the row arrowed to).
+        if let f = API.focusObject?.element, let selected = selectedRow(inListOf: f), !within(e, selected), enclosingList(of: e)?.isSame(enclosingList(of: selected) ?? e) == true {
+            Log.io("actions: the review cursor is outside the selected row; the selected row is used")
+            e = selected
+        }
         // In a list, outline or table the item is the selected row, not the list (Finder, arrowed through).
         if listRoles.contains(e.role),
            let row = e.elements(kAXSelectedRowsAttribute).first ?? e.elements(kAXSelectedChildrenAttribute).first { e = row }
@@ -115,6 +123,26 @@ public enum ItemActions {
     }
 
     private static let listRoles: Set<String> = ["AXOutline", "AXTable", "AXList", "AXBrowser"]
+
+    private static func selectedRow(inListOf e: AXUIElement) -> AXUIElement? {
+        guard let list = listRoles.contains(e.role) ? e : enclosingList(of: e) else { return nil }
+        return list.elements(kAXSelectedRowsAttribute).first ?? list.elements(kAXSelectedChildrenAttribute).first
+    }
+
+    private static func enclosingList(of e: AXUIElement) -> AXUIElement? {
+        var p: AXUIElement? = e; var hops = 0
+        while let x = p, hops < 8, x.role != "AXWindow" {
+            if listRoles.contains(x.role) { return x }
+            p = x.element(kAXParentAttribute); hops += 1
+        }
+        return nil
+    }
+
+    private static func within(_ e: AXUIElement, _ root: AXUIElement) -> Bool {
+        var p: AXUIElement? = e; var hops = 0
+        while let x = p, hops < 8 { if x.isSame(root) { return true }; p = x.element(kAXParentAttribute); hops += 1 }
+        return false
+    }
 
     /// The list, outline or table the item is in, when it has a menu of its own: Finder's icon view (an
     /// AXCollectionList) takes AXShowMenu for the folder's menu (probed 9 Nov 2026, macOS 27).

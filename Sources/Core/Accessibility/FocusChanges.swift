@@ -792,6 +792,9 @@ extension AXHandler {
         if ownFocusMove { Log.io("focus: automatic focus mode's own move to the \(target.role) it named; groups entered not said") }
         for a in ancestors.reversed() where a.isPresentableFocusAncestor {
             if ownFocusMove { continue }
+            // A context menu hangs off the list, toolbar or window it was opened on (Finder's, 7 Dec 2026): going into
+            // it is not entering that list or toolbar, which would be said again at each first arrow.
+            if ["AXMenu", "AXMenuItem"].contains(obj.axRole), ["AXOutline", "AXTable", "AXList", "AXBrowser", "AXToolbar", "AXScrollArea", "AXSplitGroup"].contains(a.axRole) { continue }
             if known.contains(where: { $0.isSameElement(as: a) }) || old?.isSameElement(as: a) == true { continue }
             if let w = focusWindow, a.isSameElement(as: w) { continue }   // the window was presented as the foreground
             if let (el, at) = lastEntered, el.isSame(a.element), Date().timeIntervalSince(at) < 1.5 { continue }   // a sheet announced on creation
