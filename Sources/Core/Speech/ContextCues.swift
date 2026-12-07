@@ -33,6 +33,14 @@ public enum ContextCues {
 
     private static var last: Kind?
     private static var lastPlayedAt = Date.distantPast
+    private static var lastPlayedKind: Kind?
+    private static var heldUntil = Date.distantPast
+
+    /// This kind of cue played in the last moments (QuickNavPlaces says the same thing and keeps quiet then).
+    static func playedRecently(_ kind: Kind) -> Bool { lastPlayedKind == kind && Date().timeIntervalSince(lastPlayedAt) < 0.6 }
+
+    /// Another sound has said where the keyboard is: no cue for a moment, though the place is still noted.
+    static func hold(for seconds: TimeInterval) { heldUntil = Date().addingTimeInterval(seconds) }
 
     /// Cues are on, and Waypoint's own sounds are the ones chosen (VoiceOver's set plays none of Waypoint's inventions).
     static var active: Bool { config.general.contextCues && Tones.chosen }
@@ -53,7 +61,9 @@ public enum ContextCues {
         if kind == .menu || kind == .dialog, config.general.effectiveSounds == "hybrid" { last = kind; return false }
         guard last != kind else { return true }
         last = kind
+        if Date() < heldUntil { return true }
         lastPlayedAt = Date()
+        lastPlayedKind = kind
         Tones.contextCue(kind)
         return true
     }

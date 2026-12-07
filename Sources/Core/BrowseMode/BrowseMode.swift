@@ -353,6 +353,7 @@ public final class BrowseModeDocument: ScriptableObject {
             setPassThrough(false, announce: true)
             disableAutoPassThrough = false
         }
+        QuickNavPlaces.contextMayHaveChanged()
         let saved = BrowseModeHandler.cameBackByHistory ? BrowseModeHandler.shared.savedPosition(for: now) : nil
         let at = resumeOffset(saved)
         position = at

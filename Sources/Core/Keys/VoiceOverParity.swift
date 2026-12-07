@@ -619,7 +619,7 @@ public enum ArrowQuickNav {
     nonisolated public static let applies = Locked(false)
     private static var timer: Timer?
     /// The Quick Nav rotor's kind on pages: nil is item by item.
-    private static var kind: Int?
+    static var kind: Int?
     static let kinds = ["Heading", "Link", "Control", "Table", "List", "Landmark", "Graphic", "Button"]
     static var kindNames: [String] {
         [String(localized: "Headings", comment: "A rotor kind"), String(localized: "Links", comment: "A rotor kind"), String(localized: "Form controls", comment: "A rotor kind"),
@@ -664,14 +664,9 @@ public enum ArrowQuickNav {
 
     static func toggle(_ reason: String = "key") {
         set(!on, sound: true, reason: reason)
-        // In a document the chord is also the way between browse mode and focus mode (VoiceOver has no focus mode:
-        // Quick Nav off is when the arrows go to the page). Quick Nav off: focus mode, kept until the focus leaves, as
-        // NVDA's by-hand switch is; on: browse mode. The VoiceOver keys had no deliberate way into focus mode, since
-        // TurnOver Space is VO-Space there (a contributor, 21 Oct 2026). The Quick Nav sound is kept alongside the mode words (14 Nov 2026).
-        if config.general.macKeys, let d = API.focusTreeInterceptor {
-            d.disableAutoPassThrough = !on
-            d.setPassThrough(!on, announce: true, playSound: false, manual: true)
-        }
+        // The arrows alone: browse and focus mode are VO-Q's and VO-Space's, so the page keeps its mode (7 Dec 2026, the
+        // owner: "just arrow keys doesn't instantly turn on browse mode").
+        QuickNavPlaces.remember(.arrows(on))
         // VoiceOver's follows: its own chord, posted where VoiceOver hears it. Only when it differs, so two out of step
         // come back into step. (Tried on 17 Oct 2026 and undone, because VoiceOver's Quick Nav then took the arrows
         // TurnOver passed to its apps; those now go to the app alone, so it can be on.)
@@ -697,6 +692,17 @@ public enum ArrowQuickNav {
         applies.value = isActiveHere
         guard sound else { return }
         if !VoiceOverSounds.play(on ? "QuickNavArrowKeyOn.wav" : "QuickNavArrowKeyOff.wav") { Speech.speakMessage(on ? String(localized: "Quick Nav on", comment: "Spoken message") : String(localized: "Quick Nav off", comment: "Spoken message")) }
+    }
+
+    /// A place's remembered state taken (QuickNavPlaces): quietly, and without a chord to VoiceOver.
+    static func restore(on value: Bool, kind newKind: Int?) {
+        kind = newKind
+        if value != on { set(value, sound: false, reason: "remembered for this place") }
+    }
+
+    /// Browse mode switched by hand (VO-Q, VO-Space): it takes the arrows with it, as VoiceOver's Quick Nav does.
+    static func followMode(browse: Bool) {
+        if browse != on { set(browse, sound: false, reason: "browse mode chosen by hand") }
     }
 
     /// Left and Right together with Quick Nav off (the keyboard handler): on, as VoiceOver's chord does. The first
@@ -752,6 +758,7 @@ public enum ArrowQuickNav {
             let at = (kind.map { $0 + 1 } ?? 0)
             let next = (at + (forward ? 1 : n - 1)) % n
             kind = next == 0 ? nil : next - 1
+            QuickNavPlaces.remember(.kind(kind))
             Speech.speakMessage(kind.map { kindNames[$0] } ?? String(localized: "Items", comment: "Spoken message"))
         case ["leftArrow", "rightArrow"]: toggle()
         default: break

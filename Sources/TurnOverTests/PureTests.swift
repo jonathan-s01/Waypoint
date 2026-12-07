@@ -1950,6 +1950,29 @@ func browseTextNavTests() {
         let grown = LetterJumpPlaces.toggled(page, in: big, now: now).table
         check(grown.count == LetterJumpPlaces.limit && grown["k0"] == nil && grown[page[0].key] != nil, "the oldest choice is dropped")
     }
+    test("quick nav places: each setting follows the most specific place that has it, a choice also seeds the app, the sound says on, off or nothing") {
+        let now = Date()
+        let page = QuickNavPlaces.places(bundle: "b", url: "https://x.org/a#top")
+        check(page == ["page|b|https://x.org/a", "app|b"], "the page, then the app")
+        check(QuickNavPlaces.resolve(page, in: [:]) == .init(arrows: false, focusMode: false, kind: nil), "a fresh place: arrows off, browse mode, items")
+        let on = QuickNavPlaces.setting(.arrows(true), at: page, in: [:], now: now)
+        check(on.count == 2 && QuickNavPlaces.resolve(["page|b|https://x.org/other", "app|b"], in: on).arrows, "one page on makes the app on")
+        let off = QuickNavPlaces.setting(.arrows(false), at: page, in: on, now: now)
+        check(!QuickNavPlaces.resolve(page, in: off).arrows && QuickNavPlaces.resolve(["page|b|https://x.org/other", "app|b"], in: off).arrows, "a page turned off is the exception")
+        let focus = QuickNavPlaces.setting(.focusMode(true), at: QuickNavPlaces.places(bundle: "c", url: nil), in: off, now: now)
+        check(QuickNavPlaces.resolve(QuickNavPlaces.places(bundle: "c", url: nil), in: focus) == .init(arrows: false, focusMode: true, kind: nil) && QuickNavPlaces.resolve(["page|b|https://x.org/other", "app|b"], in: focus).arrows, "settings are kept apart, and so are apps")
+        let kind = QuickNavPlaces.setting(.kind(2), at: page, in: [:], now: now)
+        check(QuickNavPlaces.resolve(page, in: kind).kind == 2 && QuickNavPlaces.resolve(page, in: QuickNavPlaces.setting(.kind(nil), at: page, in: kind, now: now)).kind == nil, "the rotor kind, and item by item")
+        var big: [String: QuickNavPlaces.Place] = [:]
+        for i in 0..<QuickNavPlaces.limit { big["k\(i)"] = .init(arrows: true, at: Date(timeIntervalSince1970: Double(i))) }
+        let grown = QuickNavPlaces.setting(.arrows(true), at: page, in: big, now: now)
+        check(grown.count == QuickNavPlaces.limit && grown["k0"] == nil, "the oldest choice is dropped")
+        check(QuickNavPlaces.cue(before: (true, true), after: (false, false), appChanged: true) == .off(browse: true), "browse mode lost: its off sound")
+        check(QuickNavPlaces.cue(before: (false, false), after: (false, false), appChanged: true) == .none, "off to off: silent")
+        check(QuickNavPlaces.cue(before: (true, true), after: (true, true), appChanged: true) == .on(browse: true), "on in another app: the on sound")
+        check(QuickNavPlaces.cue(before: (true, true), after: (true, true), appChanged: false) == .none, "on in another page of the same app: silent")
+        check(QuickNavPlaces.cue(before: (true, true), after: (true, false), appChanged: true) == .on(browse: false), "arrows only: the arrow sound")
+    }
     let t = "Home News Sport\nThe big story\nA lot happened today, and here it is.\nMore Next Previous\nThat was the news.\n" as NSString
     func r(_ s: String) -> NSRange { t.range(of: s) }
     let nav = AXReplay.element(11), h = AXReplay.element(12), p1 = AXReplay.element(13), more = AXReplay.element(14), p2 = AXReplay.element(15)

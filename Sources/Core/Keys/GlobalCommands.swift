@@ -368,6 +368,8 @@ public final class GlobalCommands: ScriptableObject {
             let browse = d.passThrough
             let sounded = VoiceOverSounds.play(browse ? "QuickNavOn.wav" : "QuickNavOff.wav")
             d.setPassThrough(!d.passThrough, announce: true, playSound: !sounded, manual: true)
+            ArrowQuickNav.followMode(browse: !d.passThrough)
+            QuickNavPlaces.remember(.focusMode(d.passThrough), .arrows(ArrowQuickNav.on))
         }
         // Object navigation: everything in the window, whether or not the keyboard reaches it. TurnOver Left and Right
         // step through every item in reading order, going in and out of groups by themselves, as Narrator's Caps Lock

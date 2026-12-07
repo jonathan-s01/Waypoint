@@ -43,6 +43,7 @@ public enum API {
         (obj as? EditableText)?.tookTheFocus()
         if let interceptor, interceptor.buffer.status == .cancelled { interceptor.buffer.build() }
         if let interceptor, previous !== interceptor { ReviewLayer.prepare(for: interceptor) }
+        QuickNavPlaces.contextMayHaveChanged()
     }
     nonisolated private static let focusedPidValue = Locked<pid_t>(0)
     /// The focused element's process, for the keyboard thread (0: none known). The Dock, a status menu or Spotlight

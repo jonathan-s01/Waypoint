@@ -6,6 +6,7 @@ import PluginTestKit
 import TurnOverSpeech
 
 setvbuf(stdout, nil, _IONBF, 0)
+QuickNavPlaces.enabled = false   // a test run keeps no place and restores none
 AudioOutput.muted = true   // first thing: no sound, tone, bell or spoken warning reaches the speakers in a test run
 // The replay shim must be loaded by dyld at launch: start again with it inserted, once.
 if !AXReplay.isAvailable, ProcessInfo.processInfo.environment["TURNOVER_TESTS_RELAUNCHED"] == nil {
