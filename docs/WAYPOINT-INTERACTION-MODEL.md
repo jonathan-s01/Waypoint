@@ -1,7 +1,7 @@
 # Waypoint's interaction model
 
 How Waypoint is meant to be used, and how much of it exists. Checked against the code on 13 Nov 2026; the hub rows were added on 4 Dec 2026. The original
-plan (v0.3, then v0.6 of 9 to 10 Nov 2026) was a written document kept outside the repository; this file replaces it
+plan (v0.3, then v0.6 of 9 to 10 Nov 2026) is kept as [WAYPOINT-PROJECT-PLAN.md](WAYPOINT-PROJECT-PLAN.md) (v0.3); this file replaces it
 as the record of what is built. Where the two disagree, the code and this file win.
 
 Related: [AREAS.md](AREAS.md) (areas and the second reader in detail), [the guides](../Guides/index.md) (what a user
