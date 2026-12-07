@@ -53,6 +53,28 @@ public enum ItemActions {
         let gen = generation
         let started = Date()
         Log.io("actions: \(target.element.role), \(target.ownActions.count) own, \(target.buttons.count) buttons, \(target.menuSources.count) menu sources, \(target.containerSources.count) for its list")
+        // An item with only a menu: a native menu is left open and moved in by the menu keys (arrows, Right into a
+        // submenu, letters), as the right click's own. Opening, reading and closing it, then opening it again to
+        // press an item, took about a second, put Open With's submenu out of reach, and clicked twice (7 Dec 2026,
+        // Finder, macOS 27). A page's own menu, which ignores the arrows, still goes through the list below.
+        if target.ownActions.isEmpty, target.buttons.isEmpty, let first = target.menuSources.first, closedMenu(of: first) == nil {
+            trigger(first)
+            waitForMenu(pid: target.pid, limit: 0.8) { menu in
+                guard gen == generation else { return }
+                if let menu, !MenuNavigationPlugin.isWebMenu(menu) {
+                    Log.io("actions: native menu left open after \(Int(Date().timeIntervalSince(started) * 1000)) ms")
+                    return
+                }
+                Log.io("actions: \(menu == nil ? "no menu opened" : "a page's own menu"); reading it for the list")
+                guard let menu else { listFrom(target, gen: gen, started: started); return }
+                close(menu, pid: target.pid) { listFrom(target, gen: gen, started: started) }
+            }
+            return
+        }
+        listFrom(target, gen: gen, started: started)
+    }
+
+    private static func listFrom(_ target: Target, gen: Int, started: Date) {
         harvest(target.menuSources, pid: target.pid) { found, source in
             guard gen == generation else { return }
             harvest(target.containerSources, pid: target.pid) { general, generalSource in
@@ -318,7 +340,7 @@ public enum ItemActions {
                 if sources.count > 1 { harvest(Array(sources.dropFirst()), pid: pid, done) } else { endQuiet(); done([], nil) }
                 return
             }
-            let found = menuItems(menu).map(\.item)
+            let found = menuItems(menu, readSubmenus: true).map(\.item)
             Log.io("actions: the menu has \(found.count) items")
             close(menu, pid: pid) { endQuiet(); done(found, first) }
         }
