@@ -87,6 +87,7 @@ final class MenuNavigationPlugin: GlobalPlugin {
         for letter in "abcdefghijklmnopqrstuvwxyz" {
             script("menu_type_\(letter)", String(localized: "Jumps to the item starting with the letter", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:\(letter)"], category: cat) { [weak self] g in self?.move(g) }
         }
+        script("menu_search", String(localized: "In an open menu: searches its items and submenus (VO-F)", comment: "A command, as the key list and keyboard help say it"), gestures: [], category: cat) { _ in OpenMenuSearch.open() }
         for key in ["upArrow", "downArrow", "home", "end", "rightArrow", "enter", "space"] {
             script("webMenu_\(key)", String(localized: "In a page's own menu: moves through its items or presses one", comment: "A command, as the key list and keyboard help say it"), gestures: [], category: cat) { [weak self] g in self?.webMenu(g) }
         }
@@ -107,6 +108,8 @@ final class MenuNavigationPlugin: GlobalPlugin {
         if Self.heldBar != nil, let s = super.script(for: gesture), s.name.hasPrefix("menuBar_") { return s }
         let key = gesture.keyName
         if key == "f2", gesture.modifiers.contains(.control), !gesture.modifiers.contains(.turnover) { return script(named: "menuBar_activate") }
+        // VO-F in an open native menu: a search over its items and submenus (OpenMenuSearch).
+        if AXHandler.shared.isMenuOpen, !AXHandler.shared.topMenuIsWeb, gesture.modifiers == [.turnover], key.lowercased() == "f" { return script(named: "menu_search") }
         guard AXHandler.shared.isMenuOpen, gesture.modifiers.subtracting(.shift).isEmpty else { return nil }
         // A page's own menu (a web page's role="menu"): TurnOver moves through it itself (see webMenu).
         if AXHandler.shared.topMenuIsWeb, gesture.modifiers.isEmpty,

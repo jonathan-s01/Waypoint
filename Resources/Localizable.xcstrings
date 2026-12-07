@@ -11970,6 +11970,9 @@
     "In an event's window: reads the invitation's text" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
+    "In an open menu: searches its items and submenus (VO-F)" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "In edit fields" : {
       "localizations" : {
         "ru" : {
@@ -23136,6 +23139,9 @@
     },
     "Search NVDA's add-ons" : {
 
+    },
+    "Search menu" : {
+      "comment" : "Waypoint's search of the open menu's items"
     },
     "Search menus" : {
       "comment" : "Waypoint's search of every menu item"
