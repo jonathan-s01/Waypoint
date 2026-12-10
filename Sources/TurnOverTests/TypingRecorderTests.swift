@@ -48,6 +48,11 @@ func typingRecorderTests() {
         expect(StaleFocus.actsOnField(typedCharacter: nil, keyName: "backspace"), true)
         expect(StaleFocus.actsOnField(typedCharacter: nil, keyName: "escape"), false)
     }
+    test("stale focus: a focus held in a background app gives way to the front app's field that has the keys") {
+        expect(StaleFocus.heldIsInBackground(heldInFront: false, fieldInFront: true), true)
+        expect(StaleFocus.heldIsInBackground(heldInFront: true, fieldInFront: true), false)
+        expect(StaleFocus.heldIsInBackground(heldInFront: false, fieldInFront: false), false)
+    }
     test("typed word: after a miss the field is waited for briefly, until the miss is old") {
         expect(TurnOverObject.fieldWaitAttempts(sinceMiss: 1), 3)
         expect(TurnOverObject.fieldWaitAttempts(sinceMiss: 60), 10)
