@@ -61,4 +61,12 @@ func menuWrapTests() {
         expect(A.focusPastWebMenu(targetIsWeb: true, webMenuOpen: true, otherMenuOpen: true, targetInWebMenu: false), .hold,
                "the application's own menu open as well: held")
     }
+
+    test("menu bar list: Left and Right move along the menus and wrap") {
+        expect(TurnOverMenu.sidewaysTarget(index: 0, count: 5, forward: true), 1, "Right goes to the next menu")
+        expect(TurnOverMenu.sidewaysTarget(index: 4, count: 5, forward: true), 0, "Right from the last wraps to the first")
+        expect(TurnOverMenu.sidewaysTarget(index: 0, count: 5, forward: false), 4, "Left from the first wraps to the last")
+        expect(TurnOverMenu.sidewaysTarget(index: 3, count: 5, forward: false), 2, "Left goes to the one before")
+        expect(TurnOverMenu.sidewaysTarget(index: 0, count: 1, forward: true), 0, "one menu stays")
+    }
 }

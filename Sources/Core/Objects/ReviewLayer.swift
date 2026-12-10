@@ -8,9 +8,8 @@ import ApplicationServices
 // scripts and the same keys, so changing one changes both. Left Shift reverses a letter; with an arrow it is passed
 // to the field as Shift, so the chord selects text in the field as usual (and with Right Option, by word).
 //
-// Without the chord nothing here runs: the cost to any other key is one flag test. A tap of the arm command (VO-Option-R)
-// makes the next key a layer key, two taps latch the layer on until the command is pressed again. All the chord keys
-// can be changed: "review layer hold keys" and its two companions take the keys held at the next key press.
+// VO-Option-R and a double tap of Left Option + Left Control toggle the same latch. The hold chord and its two
+// companion modifiers can be changed: the key-list commands take the keys held at the next key press.
 
 /// The decisions, pure: which keys the layer takes and what each means.
 nonisolated public enum ReviewLayerLogic {
@@ -143,7 +142,7 @@ nonisolated public enum ReviewLayerArrows {
 
 /// The layer itself.
 @MainActor
-enum ReviewLayer {
+public enum ReviewLayer {
     static let enabledKey = "waypoint.reviewLayer"
     static let holdKey = "waypoint.reviewLayer.hold", reverseKey = "waypoint.reviewLayer.reverse", wordKey = "waypoint.reviewLayer.word"
 
@@ -250,6 +249,12 @@ enum ReviewLayer {
     }
 
     // MARK: Arming
+
+    public static func toggleFromModifierTaps() {
+        guard enabled, !AXHandler.anyMenuOpen.value, !TurnOverMenu.anyOpen.value else { return }
+        _ = isArmedOrLatched // Clear an expired latch before deciding which way to toggle.
+        armCommand()
+    }
 
     /// The arm command: the layer stays on until it is pressed again (or Escape).
     static func armCommand() {

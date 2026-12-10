@@ -399,6 +399,7 @@ public enum StatusMenus {
         let fromWindows = extras.filter { $0.identifier == nil && $0.overflow == nil && $0.pid == systemHostPID(extras) }.count
         Log.io("status menus: \(extras.count) items, \(fromWindows) from the menu bar agent's windows")
         TurnOverMenu.shared.openList("Status menus", items: listItems(extras))
+        TurnOverMenu.shared.sidewaysAtTop = true
     }
 
     private static func systemHostPID(_ extras: [Extra]) -> pid_t? { extras.first { $0.overflow != nil }?.pid }

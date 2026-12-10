@@ -89,8 +89,10 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
     private var arrowDownWhileOff = QuickNavChord()
     /// Bumped on the main thread when the app in front changes; the keyboard thread drops a waiting first arrow
     /// when it sees a new value (15 Nov 2026).
-    nonisolated(unsafe) static var frontAppEpoch: Int = 0
+    static let frontAppEpoch = Locked(0)
     private var chordEpochSeen = 0
+    private var reviewTapEpoch = 0
+    private var reviewTapChord = ReviewLayerTapChord()
 
     private static let arrowNames: [Int64: String] = [123: "leftArrow", 124: "rightArrow", 125: "downArrow", 126: "upArrow"]
     /// The same for the review layer's arrows (its own Quick Nav, apart from the base layer's above).
@@ -245,6 +247,7 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
         // (a review, 26 Nov 2026).
         settleKeysSentAsOthers()
         arrowDownWhileOff.clear()
+        reviewTapChord.cancel()
         Self.capsHeld.value = false
         controlAlone = false; loneShift.cancel(); loneOption.cancel(); loneCommand.cancel()
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching(kIOHIDSystemClass))
@@ -339,6 +342,7 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
               IOHIDElementGetUsage(element) == UInt32(kHIDUsage_KeyboardCapsLock) else { return }
         // Caps Lock is an ordinary key when the TurnOver key is Control+Option alone.
         guard KeySettings.current.capsIsTurnOver else { capsDown = false; return }
+        reviewTapChord.cancel()
         let pressed = IOHIDValueGetIntegerValue(value) != 0
         let stamp = IOHIDValueGetTimeStamp(value)
         if pressed {
@@ -428,6 +432,12 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
         return nil
     }
 
+    private static var reviewTapAllowed: Bool {
+        ReviewLayerArrows.snapshot.value.enabled && !InputManager.isInputHelpActive && !InputManager.isCapturing
+            && !InputManager.passNextKey && InputManager.directPid == nil && !InputManager.isAsleep(bundle: WindowsRemap.front)
+            && !AXHandler.anyMenuOpen.value && !TurnOverMenu.anyOpen.value
+    }
+
     private func tapEvent(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         // The person's own press of VoiceOver's toggle, heard whatever else the tap is doing: the change of VoiceOver
         // after it is theirs, never TurnOver's (VoiceOverChangeOrigin; Codex's second review, 18 Nov 2026).
@@ -440,11 +450,13 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             return Unmanaged.passUnretained(event)
         }
         if Self.bypass, type != .tapDisabledByTimeout, type != .tapDisabledByUserInput {
+            reviewTapChord.cancel()
             if !quarantined.isEmpty { quarantined.removeAll() }   // their key-ups pass now; none must be swallowed later
             if let r = keySentAsAnother(type, event, routed: false) { return r }
             return Unmanaged.passUnretained(event)
         }
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            reviewTapChord.cancel()
             Log.warning("keyboard: tap disabled (\(type.rawValue)), re-enabling")
             onMain { Launcher.stopRepeating("the keyboard tap was switched off by the system") }   // a held launcher key may have been let go unseen
             HandOver.personToggle.listening(true)   // keys while it was off were not heard: listening starts afresh
@@ -467,15 +479,17 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             }
             return Unmanaged.passUnretained(event)
         }
+        let source = event.getIntegerValueField(.eventSourceUserData)
+        if type != .flagsChanged, source != Self.marker, source != Self.orderedMarker { reviewTapChord.cancel() }
         // A key that went to the application as another key: its repeats and its release, before anything else has them
         // (the keypad's commands took numpad Enter's release with Shift held, and Space stayed down: a review, 26 Nov 2026).
         if let r = keySentAsAnother(type, event, routed: true) { return r }
         // Our own re-posted keys (gesture.send) pass untouched.
-        if event.getIntegerValueField(.eventSourceUserData) == Self.marker { return Unmanaged.passUnretained(event) }
+        if source == Self.marker { return Unmanaged.passUnretained(event) }
         // A key sent on in order: the keys typed after it may go now. Routed as the key typed would have been (an arrow
         // to the app in front while coexisting, every key to a game TurnOver leads), since it was posted unrouted so as
         // to come through here in its place.
-        if event.getIntegerValueField(.eventSourceUserData) == Self.orderedMarker {
+        if source == Self.orderedMarker {
             if type == .keyDown {
                 if event.getIntegerValueField(.keyboardEventKeycode) == 48, event.flags.contains(.maskCommand) {
                     clearLeftoverModifiers(before: "Command Tab")
@@ -499,12 +513,33 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
         // Not while TurnOver's layer waits for its letter (D, to leave) or its menu is open.
         if let direct = InputManager.directPid, type == .keyDown || type == .keyUp || type == .flagsChanged,
            !event.flags.contains(.maskCommand), code != 54, code != 55, !InputManager.isCapturing, !TurnOverMenu.anyOpen.value {
+            reviewTapChord.cancel()
             event.setIntegerValueField(.eventSourceUserData, value: Self.marker)
             event.postToPid(direct)
             return nil
         }
         let settings = KeySettings.current   // a snapshot: never `config` itself on this thread
         if type == .flagsChanged {
+            let secure = IsSecureEventInputEnabled()
+            let rawFlags = UInt(event.flags.rawValue)
+            let canTapReview = (code == 58 || code == 59) && !capsDown && !secure
+                && !event.flags.contains(.maskSecondaryFn) && Self.reviewTapAllowed
+            if canTapReview {
+                let epoch = Self.frontAppEpoch.value
+                if reviewTapEpoch != epoch {
+                    reviewTapEpoch = epoch
+                    reviewTapChord.cancel()
+                }
+                if reviewTapChord.modifierChanged(keyCode: code, flags: rawFlags, timestamp: event.timestamp) {
+                    onMain { [weak self] in
+                        guard self?.isRequested(generation) == true, !Self.bypass, Self.frontAppEpoch.value == epoch,
+                              Self.reviewTapAllowed, !IsSecureEventInputEnabled() else { return }
+                        ReviewLayer.toggleFromModifierTaps()
+                    }
+                }
+            } else {
+                reviewTapChord.cancel()
+            }
             // Keyboard help names a modifier key pressed on its own, as NVDA's input help does: it heard only keys
             // that type or run something (12 Oct 2026: "it isn't reading command, control, option").
             if InputManager.isInputHelpActive { announceModifier(code: code, flags: event.flags, capsIsTurnOver: settings.capsIsTurnOver) }
@@ -519,7 +554,9 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             let ctrl = event.flags.contains(.maskControl)
             if !settings.capsIsTurnOver, ctrl, event.flags.contains(.maskAlternate) { onMain { LetterJump.reset() } }
             if code == 59 || code == 62 {
-                if ctrl { controlAlone = true }
+                if ctrl {
+                    controlAlone = !canTapReview || rawFlags & ReviewLayerLogic.Device.all != ReviewLayerTapChord.modifiers
+                }
                 else if controlAlone {
                     // In keyboard help, Control is only named. Mac style: VoiceOver's pause and resume. Windows style:
                     // NVDA's stop (Shift pauses there, below) (12 Oct 2026).
@@ -536,7 +573,6 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             // While secure input is on no key between is heard, so Shift, Command and Option are not pressed alone then
             // (LoneModifier). Control, above, is left as it was: it is all there is to quiet speech then, and left out as
             // well it couldn't, while Chrome held secure input (1 Nov 2026).
-            let secure = IsSecureEventInputEnabled()
             // Shift pressed and released alone, Windows style: NVDA's pause and resume.
             if code == 56 || code == 60 {
                 if event.flags.contains(.maskShift) {
@@ -840,10 +876,13 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             return .some(nil)
         }
         let bare = !capsDown && event.flags.intersection([.maskShift, .maskControl, .maskAlternate, .maskCommand]).isEmpty
+        // An open menu always has its own arrows (10 Dec 2026): Quick Nav on, they went to the cursor and the menu sat still.
+        if AXHandler.anyMenuOpen.value { return nil }
         // Quick Nav off: arrows go to the app as always; Left and Right together turn Quick Nav on (Mac style).
         if !ArrowQuickNav.applies.value {
             guard bare, !settings.windowsKeys, event.getIntegerValueField(.keyboardEventAutorepeat) == 0 else { return nil }
-            if chordEpochSeen != Self.frontAppEpoch { chordEpochSeen = Self.frontAppEpoch; arrowDownWhileOff.clear() }
+            let epoch = Self.frontAppEpoch.value
+            if chordEpochSeen != epoch { chordEpochSeen = epoch; arrowDownWhileOff.clear() }
             switch arrowDownWhileOff.down(code: code) {
             case .chord(let gap):
                 quarantined.insert(code)
@@ -870,13 +909,25 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
         FindPrompt.shared.close(because: "a Quick Nav arrow", arrowAt: UInt64(Double(event.timestamp) / Self.machToNs))
         // Nor does it reach InputManager's key time: it ends a pressed link's evidence for Safari's page host (19 Nov 2026).
         onMain { BrowseModeDocument.keyBypassedInputManager() }
+        let repeating = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
         if let first = arrowHeld, first != code, let firstName = Self.arrowNames[first] {
+            // The second arrow of a chord, held, repeats: that is not another chord (10 Dec 2026; Up and Down held
+            // together ran the default action again at every repeat).
+            if repeating { return .some(nil) }
+            // Left and Right turn Quick Nav off only as they turn it on, within the chord's window (10 Dec 2026): a
+            // Left held a while and then a Right is two moves, not the chord, which flipped it back off at random.
+            if Set([first, code]) == Set<Int64>([123, 124]), Date().timeIntervalSince(arrowDownAt) > QuickNavChord.window, !arrowChorded {
+                quarantined.insert(first)
+                if !arrowRepeated { onMain { ArrowQuickNav.single(firstName) } }
+                arrowHeld = code; arrowDownAt = Date(); arrowChorded = false; arrowRepeated = false
+                return .some(nil)
+            }
             arrowChorded = true
             quarantined.insert(code)
             onMain { Log.io("input chord \(firstName)+\(name)"); ArrowQuickNav.chord(firstName, name) }
             return .some(nil)
         }
-        if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {
+        if repeating {
             guard !arrowChorded else { return .some(nil) }
             arrowRepeated = true
             onMain { ArrowQuickNav.single(name) }

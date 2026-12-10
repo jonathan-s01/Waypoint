@@ -1,7 +1,7 @@
 # Reading tools
 
-These Waypoint features help you move through busy apps quickly. Each can be switched off, and every key can be changed in
-the key list. "VO" below means the Waypoint key (Caps Lock or whichever you chose).
+These Waypoint features help you move through busy apps quickly. Each can be switched off, and command shortcuts can be
+changed in the key list. "VO" below means the Waypoint key (Caps Lock or whichever you chose).
 
 ## Skim: hear a list quickly
 
@@ -22,7 +22,10 @@ In a text field, such as a chat box, you can read the page or window without lea
 anything. The layer is on by default.
 
 1. Hold **Left Option + Right Shift** and press a key. Each press is one step and the field keeps the keyboard.
-   Or tap **VO-Option-R** to keep the layer on until you tap it again. **Escape** ends it.
+   To switch without holding anything, press and release **Left Option + Left Control** together twice quickly.
+   Waypoint says "review layer on." Repeat the double tap, or press **Escape**, to return to the first layer.
+   **VO-Option-R** also toggles the layer. The layer turns off when you switch apps, open a menu, or leave it idle
+   for five minutes.
 2. Keys: letters are browse-mode quick keys (**H** next heading, with **Left Shift** added, previous); **Up** and **Down**
    read by line, **Left** and **Right** by character, **Right Option** with them by word; **Home**, **End** and the
    **Page** keys jump; **Tab** goes to the next link or control (**Left Shift** for the previous), in the review only,

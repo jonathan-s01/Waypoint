@@ -1,9 +1,9 @@
 import AppKit
 import ApplicationServices
 
-/// Waypoint's menu bar (VO-M): the front app's menus in TurnOver's own list, read through accessibility. Right or
-/// Enter opens a menu, Left goes back, a letter jumps to the next item starting with it at every level, and
-/// VO-F searches every item in every menu. Choosing an item presses it and the list closes. VO-M again (quickly)
+/// Waypoint's menu bar (VO-M): the front app's menus in TurnOver's own list, read through accessibility. Left and
+/// Right move between the menus, as they sit on screen; Down or Enter opens one, Left goes back up from inside, a
+/// letter jumps to the next item starting with it at every level, and VO-F searches every item in every menu. Choosing an item presses it and the list closes. VO-M again (quickly)
 /// gives the status menus, and a third time the app's real menu bar.
 @MainActor
 public enum MenuBarList {
@@ -34,7 +34,8 @@ public enum MenuBarList {
         guard let pid = API.focusPid, let items = barItems(pid: pid) else { Tones.edge(); return }
         TurnOverMenu.shared.openList(verbatim: barListTitle, items: items)
         TurnOverMenu.shared.keyHook = { g in key(g, pid: pid) }
-        Hints.schedule(String(localized: "Right opens a menu, letters jump, VO F searches every menu.", comment: "Spoken message"))
+        TurnOverMenu.shared.sidewaysAtTop = true
+        Hints.schedule(String(localized: "Left and Right move between menus, Down opens one, letters jump, VO F searches every menu.", comment: "Spoken message"))
     }
 
     /// Keys the list does not have: VO-F (in the search results, TurnOverMenu's own VO-F switches between typing and
@@ -224,5 +225,6 @@ public enum MenuBarList {
         levels.append((title, entries(of: menu), 0))
         Log.io("menu bar: search opened the \"\(Log.words(title))\" submenu")
         TurnOverMenu.shared.revealPath(levels)
+        TurnOverMenu.shared.sidewaysAtTop = true
     }
 }

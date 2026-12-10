@@ -14,6 +14,55 @@ func readWhileTypingTests() {
         Layer.decide(flags: (hold ?? held) | extra, keyName: key, chord: std, armed: false, turnOverKey: turnover)
     }
 
+    let option = Layer.Device.leftOption | Layer.Generic.option
+    let control = Layer.Device.leftControl | Layer.Generic.control
+    func tap(_ detector: inout ReviewLayerTapChord, at milliseconds: UInt64, optionFirst: Bool = true, releaseFirst: Bool = true,
+             duration: UInt64 = 120) -> Bool {
+        let first: (Int64, UInt) = optionFirst ? (58, option) : (59, control)
+        let second: (Int64, UInt) = optionFirst ? (59, control) : (58, option)
+        let release = releaseFirst ? first : second
+        let last = releaseFirst ? second : first
+        let presses: [(Int64, UInt, UInt64)] = [(first.0, first.1, 0), (second.0, option | control, 30), (release.0, last.1, 80)]
+        for (code, flags, offset) in presses {
+            check(!detector.modifierChanged(keyCode: code, flags: flags, timestamp: (milliseconds + offset) * 1_000_000),
+                  "do not toggle until both modifiers have been released")
+        }
+        return detector.modifierChanged(keyCode: last.0, flags: 0, timestamp: (milliseconds + duration) * 1_000_000)
+    }
+
+    test("review layer toggle: two complete left-side taps in either order, once per pair") {
+        var detector = ReviewLayerTapChord()
+        check(!tap(&detector, at: 0), "the first tap only arms the detector")
+        check(tap(&detector, at: 620, optionFirst: false, releaseFirst: false), "500 ms between taps")
+        check(!tap(&detector, at: 800, releaseFirst: false), "a third tap is not another double tap")
+        check(tap(&detector, at: 1000, optionFirst: false), "a second pair toggles back")
+    }
+
+    test("review layer toggle: slow taps or intervening input do not count") {
+        var detector = ReviewLayerTapChord()
+        check(!tap(&detector, at: 0), "the first tap only arms the detector")
+        check(!tap(&detector, at: 621), "501 ms between taps")
+        check(!tap(&detector, at: 800, duration: 601), "a held chord is not a tap")
+        check(!tap(&detector, at: 1500), "the slow tap did not start a new pair")
+        detector.cancel()
+        check(!tap(&detector, at: 1700), "unrelated input cancels the first tap")
+        _ = detector.modifierChanged(keyCode: 58, flags: option, timestamp: 1_900_000_000)
+        _ = detector.modifierChanged(keyCode: 60, flags: option | Layer.Device.rightShift, timestamp: 1_920_000_000)
+        check(!tap(&detector, at: 2100), "the hold shortcut cancels the double tap")
+    }
+
+    test("review layer toggle: right Control or alternating single modifiers do not form the chord") {
+        var detector = ReviewLayerTapChord()
+        check(!tap(&detector, at: 0), "the first tap only arms the detector")
+        let events: [(Int64, UInt)] = [(58, option), (62, option | Layer.Device.rightControl | Layer.Generic.control),
+                                      (62, option), (58, 0), (58, option), (58, 0), (59, control), (59, 0)]
+        for (i, event) in events.enumerated() {
+            check(!detector.modifierChanged(keyCode: event.0, flags: event.1, timestamp: UInt64(200 + i * 30) * 1_000_000),
+                  "unrelated modifier event \(i) must not toggle")
+        }
+        check(!tap(&detector, at: 500), "the invalid taps did not start a new pair")
+    }
+
     test("review layer: without the chord no key is taken") {
         for key in ["h", "a", "leftArrow", "home", "enter", "escape", "tab", "space", ","] {
             check(Layer.decide(flags: 0, keyName: key, chord: std, armed: false, turnOverKey: false) == nil, "\(key), no keys held")

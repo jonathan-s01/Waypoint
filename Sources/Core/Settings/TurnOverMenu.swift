@@ -125,6 +125,7 @@ public final class TurnOverMenu {
     public func openList(verbatim title: String, items: [MenuItem]) {
         guard !items.isEmpty else { Speech.speakMessage(Self.none(title)); return }
         keyHook = nil
+        sidewaysAtTop = false
         listGeneration += 1
         stack = [(title, items, 0)]
         if !isOpen { Tones.listOpened() }
@@ -151,12 +152,24 @@ public final class TurnOverMenu {
     package func restoreList(_ levels: [(title: String, items: [MenuItem], index: Int)]) {
         guard let last = levels.last, !last.items.isEmpty else { return }
         keyHook = nil
+        sidewaysAtTop = false
         filterSource = nil; filterMatcher = nil; filter = ""; browsingResults = false
         listGeneration += 1
         stack = levels
         isOpen = true
         countPending = false
         announce()
+    }
+
+    /// The list at the top is laid out side by side, as the menu bar is on screen: Left and Right move along it (wrapping),
+    /// Down opens the one it is on (VO-M and the status menus, the owner's choice, 9 Dec 2026). A list that opens or closes
+    /// clears it, so the list that wants it sets it after opening.
+    public var sidewaysAtTop = false
+
+    /// Where Left or Right goes in a row of `count` items, wrapping at both ends.
+    nonisolated public static func sidewaysTarget(index: Int, count: Int, forward: Bool) -> Int {
+        guard count > 0 else { return 0 }
+        return (index + (forward ? 1 : count - 1)) % count
     }
 
     /// Run when the menu or list closes, however it closes (the elements list restores Word's sidebar).
@@ -171,6 +184,7 @@ public final class TurnOverMenu {
         if isOpen { Tones.listClosed() }
         isOpen = false
         keyHook = nil
+        sidewaysAtTop = false
         filterMatcher = nil
         listGeneration += 1
         stack.removeAll()
@@ -213,6 +227,7 @@ public final class TurnOverMenu {
     public func openChooser(verbatim title: String, items: [MenuItem], partial: Bool = false) {
         guard !items.isEmpty else { Speech.speakMessage(Self.none(title)); return }
         keyHook = nil
+        sidewaysAtTop = false
         filterMatcher = nil
         filterSource = items; filter = ""; browsingResults = false
         listGeneration += 1
@@ -414,6 +429,13 @@ public final class TurnOverMenu {
         // Turnover with Right or Left act as plain Down and Up do here: next and previous item, as VoiceOver's own
         // VO-Right and VO-Left move along items (the owner's decision, 17 Nov 2026). Plain Right and Left keep their meanings.
         let turnoverOnly = g.modifiers == [.turnover]
+        if sidewaysAtTop, stack.count == 1, filterSource == nil, rotor == nil, g.modifiers.isEmpty || turnoverOnly,
+           g.keyName == "leftArrow" || g.keyName == "rightArrow", var top = stack.last {
+            top.index = Self.sidewaysTarget(index: top.index, count: top.items.count, forward: g.keyName == "rightArrow")
+            stack[0] = top
+            announce()
+            return
+        }
         if turnoverOnly, g.keyName == "rightArrow", let down = KeyboardGesture(identifier: "kb:downArrow") { handle(down); return }
         if turnoverOnly, g.keyName == "leftArrow", let up = KeyboardGesture(identifier: "kb:upArrow") { handle(up); return }
         if let r = rotor, stack.count == 1, g.modifiers.isEmpty, g.keyName == "leftArrow" || g.keyName == "rightArrow" {
@@ -427,6 +449,10 @@ public final class TurnOverMenu {
         guard var top = stack.last else { return }
         let n = top.items.count
         switch g.keyName {
+        case "downArrow" where sidewaysAtTop && stack.count == 1 && filterSource == nil && !g.modifiers.contains(.shift):
+            activate(top.items[top.index], forward: true)
+        case "upArrow" where sidewaysAtTop && stack.count == 1 && filterSource == nil && !g.modifiers.contains(.shift):
+            Tones.edge()
         case "downArrow" where !g.modifiers.contains(.shift): top.index = (top.index + 1) % n; stack[stack.count - 1] = top; announce()
         case "upArrow" where !g.modifiers.contains(.shift): top.index = (top.index - 1 + n) % n; stack[stack.count - 1] = top; announce()
         case "home": top.index = 0; stack[stack.count - 1] = top; announce()
