@@ -665,6 +665,9 @@
         }
       }
     },
+    "%@ did not change" : {
+      "comment" : "Spoken message"
+    },
     "%@ did not respond" : {
       "comment" : "Spoken message: a press had no effect"
     },
@@ -5471,23 +5474,6 @@
         }
       }
     },
-    "In a document switches browse and focus mode; elsewhere activates the item under the VoiceOver cursor (VO-Space)" : {
-      "comment" : "A command, as the key list and keyboard help say it",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Активирует элемент под курсором VoiceOver (VO-пробел)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VoiceOver imlecinin altındaki öğeyi etkinleştirir (VO-Boşluk)"
-          }
-        }
-      }
-    },
     "Activities: sets of speech, verbosity, web and braille settings, by hand or for an app (VO-X)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -7910,7 +7896,7 @@
       }
     },
     "Control Centre" : {
-      "comment" : "The Mac's Control Centre",
+      "comment" : "A list's title\nThe Mac's Control Centre",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -7925,6 +7911,9 @@
           }
         }
       }
+    },
+    "Control Centre did not open; press again" : {
+      "comment" : "Spoken message"
     },
     "Control Option" : {
       "localizations" : {
@@ -11616,6 +11605,23 @@
         }
       }
     },
+    "In a document switches browse and focus mode; elsewhere activates the item under the VoiceOver cursor (VO-Space)" : {
+      "comment" : "A command, as the key list and keyboard help say it",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активирует элемент под курсором VoiceOver (VO-пробел)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver imlecinin altındaki öğeyi etkinleştirir (VO-Boşluk)"
+          }
+        }
+      }
+    },
     "In a list TurnOver is holding: back to the keyboard focus" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "extractionState" : "stale",
@@ -11977,6 +11983,9 @@
       "comment" : "A command, as the key list and keyboard help say it"
     },
     "In an event's window: reads the invitation's text" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
+    "In an open menu: chooses the alternate item the cursor is on, after the last item" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
     "In an open menu: searches its items and submenus (VO-F)" : {
@@ -17869,8 +17878,12 @@
         }
       }
     },
+    "Opens Control Centre as a list of its controls; again closes it (VO-Shift-O)" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Opens Notification Centre and goes to its first notification; again closes it (VO-O)" : {
       "comment" : "A command, as the key list and keyboard help say it",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -17885,6 +17898,9 @@
           }
         }
       }
+    },
+    "Opens Notification Centre as a list of its notifications; again closes it (VO-O)" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "Opens TurnOver's %@ (NVDA+Control+%@: %@ settings)" : {
       "comment" : "A command: %1$@ is a section of TurnOver's Settings, %2$@ a letter, %3$@ NVDA's own name for the dialog",
@@ -17960,6 +17976,7 @@
     },
     "Opens or closes Control Centre (VO-Shift-O)" : {
       "comment" : "A command, as the key list and keyboard help say it",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -18315,6 +18332,9 @@
           }
         }
       }
+    },
+    "Options" : {
+      "comment" : "A notification's menu of more actions: mute, turn off, dismiss"
     },
     "Other" : {
       "comment" : "A group of controls in the tools panel: the ones that belong to no cluster"
@@ -21225,6 +21245,12 @@
         }
       }
     },
+    "Reply" : {
+      "comment" : "Asking for the words of a reply to a notification\nReplies to a notification: asks for the words"
+    },
+    "Reply sent" : {
+      "comment" : "Spoken message"
+    },
     "Report a problem with this plugin" : {
 
     },
@@ -22373,6 +22399,9 @@
           }
         }
       }
+    },
+    "Right for details" : {
+      "comment" : "Said after a Control Centre tile that has more inside it"
     },
     "Routing key %@: moves the cursor to this character; on a link or button, presses it" : {
       "comment" : "Braille help: %@ is the key's number",
@@ -25824,6 +25853,9 @@
     "That command's message was too large to send." : {
       "comment" : "A plugin command could not be sent to its script"
     },
+    "That did not work" : {
+      "comment" : "Spoken message"
+    },
     "That is more than %lld requests in a second, which is the most a script may make." : {
       "comment" : "Said to a plugin author"
     },
@@ -27479,6 +27511,9 @@
         }
       }
     },
+    "The reply was not sent" : {
+      "comment" : "Spoken message"
+    },
     "The rotor's next kind: headings, links, form controls, tables… (VO-Command-Right)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -28071,6 +28106,9 @@
           }
         }
       }
+    },
+    "This notification has no place to reply" : {
+      "comment" : "Spoken message"
     },
     "This plugin can act on %@: %@. To install it anyway, choose the same Install again within 20 seconds." : {
       "comment" : "A plugin's warnings: the app, then the warnings (in English)",
@@ -32763,6 +32801,9 @@
         }
       }
     },
+    "alternate of %@" : {
+      "comment" : "A menu item shown only while Option is held: %@ is the item it replaces"
+    },
     "always" : {
       "comment" : "When typed characters or words are spoken",
       "localizations" : {
@@ -35326,6 +35367,9 @@
           }
         }
       }
+    },
+    "details" : {
+      "comment" : "A Control Centre row that goes into a tile's details"
     },
     "dialog" : {
       "comment" : "A kind of window\nA role, spoken after an item's name",
@@ -40145,6 +40189,9 @@
           }
         }
       }
+    },
+    "no details" : {
+      "comment" : "Spoken message"
     },
     "no disclosure triangle" : {
       "comment" : "Spoken message",

@@ -11,16 +11,18 @@ func notificationBannerTests() {
             .init(id: 1, attrs: ["AXRole": .string("AXWindow"), "AXChildren": .elements([2, 3, 4])]),
             .init(id: 2, attrs: ["AXRole": .string("AXGroup"), "AXSubrole": .string("AXNotificationCenterAlert"),
                                 "AXIdentifier": .string("public-alert")]),
-            .init(id: 3, attrs: ["AXRole": .string("AXScrollArea"), "AXChildren": .elements([5])]),
+            .init(id: 3, attrs: ["AXRole": .string("AXScrollArea"), "AXChildren": .elements([5, 6])]),
             .init(id: 4, attrs: ["AXRole": .string("AXGroup"), "AXIdentifier": .string("unrelated-group")]),
             .init(id: 5, attrs: ["AXRole": .string("AXGroup"), "AXSubrole": .string("AXNotificationCenterBanner"),
                                 "AXIdentifier": .string("public-banner")]),
+            .init(id: 6, attrs: ["AXRole": .string("AXGroup"), "AXSubrole": .string("AXNotificationCenterBannerStack"),
+                                "AXIdentifier": .string("public-stack")]),
         ])
         AXReplay.load(fixture)
         defer { AXReplay.unload() }
 
         let elements = AXHandler.notificationElements(in: [AXReplay.element(1)])
-        expect(elements.compactMap { $0.string("AXIdentifier") }, ["public-banner", "public-alert"])
+        expect(elements.compactMap { $0.string("AXIdentifier") }, ["public-stack", "public-banner", "public-alert"])
     }
 
     test("Notification Centre: list rows come from custom action names, standard ones and repeats dropped") {

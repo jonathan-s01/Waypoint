@@ -531,7 +531,7 @@ could expose what a person reads or types is best reported privately, through th
 
 VOICEOVER KEYS: EVERY KEY
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 3 Dec 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 10 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The VoiceOver keys style (the Mac style): VoiceOver's own keys, doing what they do in VoiceOver. Waypoint in a key means the Waypoint key: Control and Option together (VO), or Caps Lock. Keys VoiceOver has that aren't listed here go to VoiceOver as usual where VoiceOver reads, and do nothing special where Waypoint reads. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -595,7 +595,7 @@ VoiceOver keys
   Waypoint L: Reads the line (VO-L)
   Waypoint M: The application's menus (VO-M); pressed twice, the status menus (VO-M-M)
   Waypoint N: The notifications heard lately (VO-N)
-  Waypoint O: Opens Notification Centre and goes to its first notification; again closes it (VO-O)
+  Waypoint O: Opens Notification Centre as a list of its notifications; again closes it (VO-O)
   Waypoint P: Reads the paragraph (VO-P)
   Waypoint Q: Browse mode on or off: single-letter navigation (VO-Q)
   Waypoint R: Reads the row header; twice, the row from here to its end (VO-R, VO-R-R)
@@ -699,7 +699,7 @@ VoiceOver keys
   Waypoint Shift L: Letter jump on or off for this page, part of the window or app, remembered: in a list, a letter selects the next item that starts with it (VO-Shift-L, Waypoint's own)
   Waypoint Shift M: The shortcut menu for the item (VO-Shift-M)
   Waypoint Shift N: Reads the hint for the item (VO-Shift-N)
-  Waypoint Shift O: Opens or closes Control Centre (VO-Shift-O)
+  Waypoint Shift O: Opens Control Centre as a list of its controls; again closes it (VO-Shift-O)
   Waypoint Shift Q: Arrow-key Quick Nav on or off: Left and Right move the VoiceOver cursor, Up and Down the item above and below (VO-Shift-Q; Left and Right Arrow together)
   Waypoint Shift S: Scrolls the area the VoiceOver cursor is in: arrows, Page Up and Page Down, Shift Page Up and Down to the top and bottom; Escape stops (VO-Shift-S)
   Waypoint Shift Slash: Opens the Waypoint guide (VO-Shift-Slash)
@@ -1392,7 +1392,7 @@ Zoom.us
 
 NVDA KEYS: EVERY KEY
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 3 Dec 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 10 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The NVDA keys style (the Windows style): NVDA's own keys, doing what they do in NVDA. Waypoint in a key means the NVDA key: Caps Lock, or Control and Option together. NVDA's Alt is the Mac's Command key, by position. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -2178,7 +2178,7 @@ Zoom.us
 
 JAWS KEYS: EVERY KEY
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 3 Dec 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 10 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The JAWS keys style: JAWS's laptop layout. Waypoint in a key means the JAWS key: Caps Lock, or Control and Option together. Only the keys that differ from NVDA's are JAWS's own; every other key is NVDA's, so the NVDA keys page lists the rest. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 

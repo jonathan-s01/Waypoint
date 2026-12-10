@@ -297,6 +297,9 @@ public final class TurnOverMenu {
         replaceShownItems(items)
     }
 
+    /// Which list is showing, for `refreshList`.
+    package var currentGeneration: Int { listGeneration }
+
     /// Replace a spoken list after an action which changes its items in place.
     package func refreshList(generation: Int, items: [MenuItem], selection: (Int) -> Int) {
         guard isOpen, generation == listGeneration, stack.count == 1, !items.isEmpty else { return }

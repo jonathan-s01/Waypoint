@@ -25,6 +25,8 @@ public enum NotificationCentrePanel {
     /// True from the press until the review cursor has landed or the wait gave up: a second press meanwhile is a
     /// close, not a second opening.
     private static var opening = false
+    /// True once something was chosen from the list: Escape from it (nothing chosen) closes the panel too.
+    static var acted = false
 
     /// The list of notifications: the group is in the tree whether the panel shows or not (measured 23 Oct 2026,
     /// after the first build took its presence for the panel being open and closed it instead).
@@ -147,7 +149,7 @@ public enum NotificationCentrePanel {
     /// The open panel as a list: one item per notification, found anywhere under the list (a stack or a group of
     /// groups holds them too), each opening to its actions. Until 3 Dec 2026 only the list's direct children were
     /// counted and the review cursor was moved onto the first one.
-    private static func enter(_ list: AXUIElement) {
+    static func enter(_ list: AXUIElement) {
         let alerts = AXHandler.notificationElements(in: [list])
         Log.io("notification centre: open, \(alerts.count) notifications")
         guard !alerts.isEmpty else {
@@ -157,7 +159,13 @@ public enum NotificationCentrePanel {
         let items = alerts.map { alert in
             MenuItem(verbatim: summary(of: alert), .submenu { actions(of: alert) })
         }
+        acted = false
         TurnOverMenu.shared.openList(verbatim: String(localized: "Notifications", comment: "A list's title"), items: items)
+        // Escape leaves the panel as well, as in VoiceOver: left up it keeps the keyboard from the app under it (the
+        // log, 10 Dec 2026). The check waits a turn so that a row's action, which closes the list first, can say it ran.
+        TurnOverMenu.shared.onClose = {
+            DispatchQueue.main.async { if !acted, isOpen { close() } }
+        }
     }
 
     private static func summary(of alert: AXUIElement) -> String {
@@ -174,43 +182,6 @@ public enum NotificationCentrePanel {
         let text = parts.joined(separator: ", ")
         if !text.isEmpty { return text }
         return alert.string(kAXDescriptionAttribute) ?? String(localized: "notification", comment: "An item in the notification list with no words")
-    }
-
-    /// Open first, then the alert's own actions (Show Details, Close, a reply), then its buttons.
-    private static func actions(of alert: AXUIElement) -> [MenuItem] {
-        var items = [MenuItem(verbatim: String(localized: "Open", comment: "Opens a notification"), .action {
-            _ = AXUIElementPerformAction(alert, kAXPressAction as CFString)
-        })]
-        var names: CFArray?
-        AXUIElementCopyActionNames(alert, &names)
-        let raw = ((names as? [String]) ?? []).filter { $0 != kAXPressAction as String }
-        for (action, title) in zip(raw, actionTitles(raw)) {
-            guard let title else { continue }
-            items.append(MenuItem(verbatim: title, .action { _ = AXUIElementPerformAction(alert, action as CFString) }))
-        }
-        var stack = alert.elements(kAXChildrenAttribute), visited = 0
-        while let element = stack.popLast(), visited < 40 {
-            visited += 1
-            if element.role == "AXButton",
-               let title = [kAXTitleAttribute, kAXDescriptionAttribute].lazy.compactMap({ element.string($0) }).first(where: { !$0.isEmpty }),
-               !items.contains(where: { $0.title == title }) {
-                items.append(MenuItem(verbatim: title, .action { _ = AXUIElementPerformAction(element, kAXPressAction as CFString) }))
-            }
-            stack.append(contentsOf: element.elements(kAXChildrenAttribute))
-        }
-        return items
-    }
-
-    /// An alert's custom actions come as "Name:Show Details\nTarget:0x0\nSelector:(null)"; a standard one is its own
-    /// name. Nil for the ones that are not worth a row (the standard AX actions), and for a title already listed.
-    nonisolated public static func actionTitles(_ raw: [String]) -> [String?] {
-        var seen = Set<String>()
-        return raw.map { name in
-            guard name.hasPrefix("Name:") else { return nil }
-            let line = name.split(separator: "\n", omittingEmptySubsequences: false).first.map { String($0.dropFirst(5)) } ?? ""
-            let title = line.trimmingCharacters(in: .whitespaces)
-            return title.isEmpty || !seen.insert(title).inserted ? nil : title
-        }
     }
 
     /// Called when the foreground window changes and on every layout change in Notification Centre, whether or not

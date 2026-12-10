@@ -64,7 +64,7 @@ extension AXHandler {
                 visited += 1
                 // A live banner on macOS 26.6.2 has its own subrole (7 Nov 2026).
                 let subrole = element.string(kAXSubroleAttribute)
-                if subrole == NotificationCentrePanel.alertSubrole || subrole == "AXNotificationCenterBanner" {
+                if subrole == NotificationCentrePanel.alertSubrole || subrole == "AXNotificationCenterBanner" || subrole == "AXNotificationCenterBannerStack" {
                     alerts.append(element)
                     continue
                 }

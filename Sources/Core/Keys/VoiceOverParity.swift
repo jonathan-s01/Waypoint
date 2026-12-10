@@ -155,8 +155,8 @@ extension VoiceOverKeysPlugin {
 
         // MARK: Places: the desktop, Notification Centre, Control Centre, the parent folder, scroll bars, groups
         add("desktop", String(localized: "Moves to the desktop (VO-Shift-D)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+d"]) { _ in Self.goToDesktop() }
-        add("notificationCentre", String(localized: "Opens Notification Centre and goes to its first notification; again closes it (VO-O)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+o"]) { _ in NotificationCentrePanel.toggle() }
-        add("controlCentre", String(localized: "Opens or closes Control Centre (VO-Shift-O)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+o"]) { _ in _ = Self.pressMenuExtra("com.apple.menuextra.controlcenter", String(localized: "Control Centre", comment: "The Mac's Control Centre")) }
+        add("notificationCentre", String(localized: "Opens Notification Centre as a list of its notifications; again closes it (VO-O)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+o"]) { _ in NotificationCentrePanel.toggle() }
+        add("controlCentre", String(localized: "Opens Control Centre as a list of its controls; again closes it (VO-Shift-O)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+o"]) { _ in ControlCentrePanel.toggle() }
         add("parentFolder", String(localized: "Jumps back to the parent folder (VO-Command-Backslash)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+command+\\"]) { _ in KeyboardGesture(identifier: "kb:command+upArrow")?.send() }
         add("scrollBars", String(localized: "Scrolls the area the VoiceOver cursor is in: arrows, Page Up and Page Down, Shift Page Up and Down to the top and bottom; Escape stops (VO-Shift-S)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+s"]) { _ in
             var p = Self.cursorElement(); var hops = 0
