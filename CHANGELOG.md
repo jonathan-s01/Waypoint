@@ -102,7 +102,9 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 - Braille: the cursor no longer blinks by default (Braille, Blink turns it back on). A saved choice is kept.
 - Mouse tracking: a text or image inside a conversation row or table cell that was just said is silent, so the row is
   not broken up line by line as the pointer crosses it. A named group around a page does not silence what is in it.
-
+- Typing: letters stopped being spoken in a text field (GitHub Copilot's message box) when a background app (Siri AI,
+  Notification Centre) held the focus while the keys went to the app in front. The field that is moving after each key
+  now takes the focus, as it already did when the held element was in the same app. Not yet tried by ear.
 ## 2.0, build 25.3
 
 ### New to try

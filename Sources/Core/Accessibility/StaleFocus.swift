@@ -35,13 +35,31 @@ public enum StaleFocus {
     /// The field whose caret or value moved just after a key, while something else without text held the focus.
     private static var behind: (field: AXUIElement, held: AXUIElement, at: Date)?
 
+    /// Whether the held focus is in a process other than the one in front while the field with news is in the one in
+    /// front: a background app holds the focus and the keys go to the front app.
+    static func heldIsInBackground(heldInFront: Bool, fieldInFront: Bool) -> Bool { !heldInFront && fieldInFront }
+
+    /// The application in front, or a helper process of it: Teams' page lives in "com.microsoft.teams2.helper", and the
+    /// focus held there is never the pid of the app in front (16 Nov 2026), so the check never passed for it.
+    static func isInFront(pid: pid_t) -> Bool {
+        guard let front = NSWorkspace.shared.frontmostApplication else { return false }
+        if front.processIdentifier == pid { return true }
+        guard let helper = NSRunningApplication(processIdentifier: pid) else { return false }
+        guard let f = front.bundleIdentifier, let b = helper.bundleIdentifier else { return false }
+        return b.hasPrefix(f + ".")
+    }
+
     /// Teams' suggestion list (the focus goes to its group, 16 Nov 2026) takes the focus while the text area goes on
-    /// receiving the keys, and says so only by its news: its caret and value moved after each key.
+    /// receiving the keys, and says so only by its news: its caret and value moved after each key. The same when the
+    /// held focus is in another app altogether: Siri AI took it on a nameless element while Copilot's text area had
+    /// the keys, and Notification Centre kept it after its panel closed; typed letters were then asked of an element
+    /// with no text and not spoken (marks of 10 Dec 2026, 14:52 and 14:53).
     static func noteFieldNews(_ event: Event) {
         guard event.kind == .caret || event.kind == .valueChange,
               RebuiltField.editable.contains(event.obj.role),
               Date().timeIntervalSince(InputManager.lastKeyDownAt) < 0.5,
-              let held = API.focusObject, held.pid == event.obj.pid, !held.isSameElement(as: event.obj),
+              let held = API.focusObject, !held.isSameElement(as: event.obj),
+              { let heldInFront = isInFront(pid: held.pid); return heldInFront ? held.pid == event.obj.pid : heldIsInBackground(heldInFront: false, fieldInFront: isInFront(pid: event.obj.pid)) }(),
               !RebuiltField.editable.contains(held.role), !held.hasNavigableText else { return }
         if behind == nil || !(behind!.held.isSame(held.element)) { Log.io("focus: news from the \(event.obj.axRole) after a key while the \(held.axRole) holds the focus") }
         behind = (event.obj.element, held.element, Date())
@@ -70,8 +88,8 @@ extension AXHandler {
         if StaleFocus.actsOnFieldBehindPopup(typedCharacter: gesture.typedCharacter, keyName: gesture.keyName),
            let held = API.focusObject, !RebuiltField.editable.contains(held.role), !held.hasNavigableText,
            API.focusTreeInterceptor?.passThrough ?? true, MenuNavigationPlugin.heldBar == nil, MenuNavigationPlugin.heldStatus == nil,
-           isInFront(pid: held.pid),
-           let field = StaleFocus.fieldBehind(held: held.element) {
+           let field = StaleFocus.fieldBehind(held: held.element),
+           isInFront(pid: held.pid) || isInFront(pid: field.pid) {
             Log.io("focus: the \(held.axRole) holds the focus, but the keys go to the field behind it; the field is the focus now, without a word")
             takeFocusQuietly(field)
             return
@@ -92,15 +110,7 @@ extension AXHandler {
         takeFocusQuietly(named, as: obj)
     }
 
-    /// The application in front, or a helper process of it: Teams' page lives in "com.microsoft.teams2.helper", and the
-    /// focus held there is never the pid of the app in front (16 Nov 2026), so the check never passed for it.
-    private func isInFront(pid: pid_t) -> Bool {
-        guard let front = NSWorkspace.shared.frontmostApplication else { return false }
-        if front.processIdentifier == pid { return true }
-        guard let helper = NSRunningApplication(processIdentifier: pid) else { return false }
-        guard let f = front.bundleIdentifier, let b = helper.bundleIdentifier else { return false }
-        return b.hasPrefix(f + ".")
-    }
+    private func isInFront(pid: pid_t) -> Bool { StaleFocus.isInFront(pid: pid) }
 
     private func takeFocusQuietly(_ element: AXUIElement, as made: TurnOverObject? = nil) {
         let obj = made ?? ObjectFactory.make(element)
