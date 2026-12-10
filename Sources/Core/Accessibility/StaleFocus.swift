@@ -37,7 +37,7 @@ public enum StaleFocus {
 
     /// Whether the held focus is in a process other than the one in front while the field with news is in the one in
     /// front: a background app holds the focus and the keys go to the front app.
-    static func heldIsInBackground(heldInFront: Bool, fieldInFront: Bool) -> Bool { !heldInFront && fieldInFront }
+    public static func heldIsInBackground(heldInFront: Bool, fieldInFront: Bool) -> Bool { !heldInFront && fieldInFront }
 
     /// The application in front, or a helper process of it: Teams' page lives in "com.microsoft.teams2.helper", and the
     /// focus held there is never the pid of the app in front (16 Nov 2026), so the check never passed for it.
