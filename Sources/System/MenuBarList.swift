@@ -85,15 +85,17 @@ public enum MenuBarList {
     }
 
     private static let itemAttributes = [kAXRoleAttribute, kAXTitleAttribute, kAXEnabledAttribute, kAXChildrenAttribute,
-                                         "AXMenuItemMarkChar", "AXMenuItemCmdChar", "AXMenuItemCmdModifiers"]
+                                         "AXMenuItemMarkChar", "AXMenuItemCmdChar", "AXMenuItemCmdModifiers", "AXMenuItemPrimaryUIElement"]
 
-    /// The items of a menu with a title; separators and empty items left out.
+    /// The items of a menu with a title; separators and empty items left out. In a menu that is open the Option-key
+    /// alternates are left out too (MenuAlternates lists them); a closed menu does not tell them from the rest.
     static func infos(of menu: AXUIElement) -> [Info] {
         menu.elements(kAXChildrenAttribute).compactMap { c -> Info? in
             let a = c.attrs(itemAttributes)
             guard (a[kAXRoleAttribute] as? String) == "AXMenuItem" else { return nil }
             let title = ((a[kAXTitleAttribute] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !title.isEmpty else { return nil }
+            if let p = a["AXMenuItemPrimaryUIElement"], CFGetTypeID(p) == AXUIElementGetTypeID(), !CFEqual(p, c) { return nil }
             let enabled = (a[kAXEnabledAttribute] as? Bool) != false
             let sub = ((a[kAXChildrenAttribute] as? [AXUIElement]) ?? []).first { $0.role == "AXMenu" }
             let keys = shortcut(char: a["AXMenuItemCmdChar"] as? String, modifiers: (a["AXMenuItemCmdModifiers"] as? NSNumber)?.intValue)

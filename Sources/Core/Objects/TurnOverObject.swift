@@ -393,6 +393,20 @@ open class TurnOverObject: ScriptableObject {
         return parts.joined(separator: " ")
     }()
 
+    /// For a menu item that is an alternate (the Option-key one: Finder's "Move Item Here" for Paste), the item it
+    /// stands in for, else nil. While its menu is open an alternate names a different item as its primary and every
+    /// other item names itself; Finder's Edit menu, probed 10 Dec 2026, macOS 27.2.1. A closed menu names itself for all.
+    /// Hidden until Option is held, yet in the menu's children at the primary's own place and size.
+    public static func alternatePrimary(of e: AXUIElement) -> AXUIElement? {
+        guard let p = e.element("AXMenuItemPrimaryUIElement"), !CFEqual(p, e) else { return nil }
+        return p
+    }
+
+    private static func isAlternate(_ e: AXUIElement, primary: AnyObject?) -> Bool {
+        guard let p = primary, CFGetTypeID(p) == AXUIElementGetTypeID() else { return false }
+        return !CFEqual(p, e)
+    }
+
     public struct PositionInfo { public var index: Int?; public var count: Int?; public var level: Int? }
     open var positionInfo: PositionInfo? { _positionInfo }
     private lazy var _positionInfo: PositionInfo? = {
@@ -411,8 +425,11 @@ open class TurnOverObject: ScriptableObject {
                     // Only siblings of the same role count, and a menu's separators (untitled, disabled items) don't.
                     let same = siblings.filter { s in
                         guard s.role == axRole else { return false }
-                        if axRole == "AXMenuItem", (s.string(kAXTitleAttribute) ?? "").isEmpty { return false }
-                        return true
+                        guard axRole == "AXMenuItem" else { return true }
+                        // The hidden Option-key alternates are not in the count the person sees and arrows through.
+                        let a = s.attrs([kAXTitleAttribute, "AXMenuItemPrimaryUIElement"])
+                        if ((a[kAXTitleAttribute] as? String) ?? "").isEmpty { return false }
+                        return !Self.isAlternate(s, primary: a["AXMenuItemPrimaryUIElement"])
                     }
                     if let i = same.firstIndex(where: { CFEqual($0, element) }) { p.index = i + 1; p.count = same.count }
                     // Elements that don't compare equal (a tester's desktop icons read as the last of the last, issue

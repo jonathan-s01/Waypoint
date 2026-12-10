@@ -1898,6 +1898,10 @@ func browseTextNavTests() {
         expect(MenuBarList.shortcut(char: "s", modifiers: 0), "command S")
         expect(MenuBarList.shortcut(char: "f", modifiers: 4 | 2), "control option command F")
         expect(MenuBarList.shortcut(char: "", modifiers: 0), nil, "no command character: no shortcut")
+        expect(MenuAlternates.spoken(title: "Move Item Here", primaryTitle: "Paste Item", shortcut: "option command V", enabled: true),
+               "Move Item Here, alternate of Paste Item, option command V", "an Option-key alternate names the item it replaces")
+        expect(MenuAlternates.spoken(title: "Deselect All", primaryTitle: "Select All", shortcut: nil, enabled: false),
+               "Deselect All, alternate of Select All, dimmed", "a dimmed alternate with no shortcut")
         expect(MenuBarList.markWord("✓"), "checked", "a ticked menu item")
         expect(MenuBarList.markWord("•"), "selected", "the chosen item of a group")
         expect(MenuBarList.markWord("-"), "mixed", "a mixed menu item")

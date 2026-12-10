@@ -87,6 +87,7 @@ final class MenuNavigationPlugin: GlobalPlugin {
         for letter in "abcdefghijklmnopqrstuvwxyz" {
             script("menu_type_\(letter)", String(localized: "Jumps to the item starting with the letter", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:\(letter)"], category: cat) { [weak self] g in self?.move(g) }
         }
+        script("menu_alternate_choose", String(localized: "In an open menu: chooses the alternate item the cursor is on, after the last item", comment: "A command, as the key list and keyboard help say it"), gestures: [], category: cat) { [weak self] _ in self?.chooseAlternate() }
         script("menu_search", String(localized: "In an open menu: searches its items and submenus (VO-F)", comment: "A command, as the key list and keyboard help say it"), gestures: [], category: cat) { _ in OpenMenuSearch.open() }
         for key in ["upArrow", "downArrow", "home", "end", "rightArrow", "enter", "space"] {
             script("webMenu_\(key)", String(localized: "In a page's own menu: moves through its items or presses one", comment: "A command, as the key list and keyboard help say it"), gestures: [], category: cat) { [weak self] g in self?.webMenu(g) }
@@ -114,6 +115,9 @@ final class MenuNavigationPlugin: GlobalPlugin {
         // A page's own menu (a web page's role="menu"): TurnOver moves through it itself (see webMenu).
         if AXHandler.shared.topMenuIsWeb, gesture.modifiers.isEmpty,
            let s = script(named: "webMenu_\(key == "numpadEnter" ? "enter" : key)") { return s }
+        // Return or Space on an alternate of the group after the last item: Waypoint chooses it (the menu's own highlight
+        // is still on the last item, and would run that).
+        if gesture.modifiers.isEmpty, ["enter", "numpadEnter", "space"].contains(key), currentAlternate() != nil { return script(named: "menu_alternate_choose") }
         if key == "enter" || key == "numpadEnter" || key == "space" || key == "escape" { return nil }   // the real key, untouched
         if key.count == 1, key.first!.isLetter { return script(named: "menu_type_\(key)") }
         return script(named: "menu_\(key)")
@@ -382,6 +386,7 @@ final class MenuNavigationPlugin: GlobalPlugin {
         // the key is let go (19 Nov 2026: it sounded several times over, as if buffering).
         if !gesture.isRepeat { heldAtEnd = false }
         else if heldAtEnd, ["upArrow", "downArrow"].contains(gesture.keyName) { return }
+        if moveInAlternates(gesture) { return }
         let menusBefore = AXHandler.shared.openMenus.count
         // What is highlighted now, asked before the key goes: the new item is whatever differs from it. (Comparing
         // with what TurnOver last said fell one behind in a VPN app's menus, and Right then opened the wrong submenu.)
@@ -566,13 +571,83 @@ final class MenuNavigationPlugin: GlobalPlugin {
         speak(item, obj)
     }
 
+    // MARK: The Option-key alternates, after the last item (MenuAlternates)
+
+    /// The group after the last item that the cursor is in: the menu, and the alternate it is on.
+    private var alternateGroup: (menu: AXUIElement, index: Int, openedAt: Date)?
+
+    /// The alternate the cursor is on, nil when it is not in the group or the menu it belonged to has gone.
+    private func currentAlternate() -> (alt: MenuAlternates.Alternate, menu: AXUIElement)? {
+        guard let g = alternateGroup else { return nil }
+        guard AXHandler.shared.isMenuOpen, AXHandler.shared.menuOpenedAt == g.openedAt, let h = AXHandler.shared.highlightedMenuItem(), let m = h.element(kAXParentAttribute), m.isSame(g.menu),
+              Self.isEndItem(h, down: true) else { alternateGroup = nil; return nil }
+        let alts = MenuAlternates.of(menu: m)
+        guard g.index < alts.count else { alternateGroup = nil; return nil }
+        return (alts[g.index], m)
+    }
+
+    private func chooseAlternate() {
+        guard let c = currentAlternate() else { return }
+        alternateGroup = nil
+        MenuAlternates.choose(c.alt, menu: c.menu)
+    }
+
+    private func speakAlternate(_ alts: [MenuAlternates.Alternate], _ i: Int) {
+        Speech.cancel()
+        Speech.speakMessage(Speech.joined([alts[i].spoken, Phrases.position(i + 1, of: alts.count)]))
+    }
+
+    /// Down on the last item of a menu with alternates enters their group; in it Down and Up move along them, Up from
+    /// the first goes back to the last item and Down from the last goes on to the top, as the menu wraps. Every other
+    /// key leaves the group. True when the key was handled here.
+    private func moveInAlternates(_ gesture: KeyboardGesture) -> Bool {
+        let key = gesture.keyName
+        guard gesture.modifiers.isEmpty, key == "upArrow" || key == "downArrow", !AXHandler.shared.topMenuIsWeb else { alternateGroup = nil; return false }
+        guard let h = AXHandler.shared.highlightedMenuItem(), let menu = h.element(kAXParentAttribute) else { alternateGroup = nil; return false }
+        if let g = alternateGroup, g.menu.isSame(menu), g.openedAt == AXHandler.shared.menuOpenedAt, Self.isEndItem(h, down: true) {
+            let alts = MenuAlternates.of(menu: menu)
+            guard !alts.isEmpty else { alternateGroup = nil; return false }
+            if key == "downArrow" {
+                if g.index + 1 < alts.count {
+                    alternateGroup = (menu, g.index + 1, g.openedAt)
+                    speakAlternate(alts, g.index + 1)
+                } else if !Self.inMenuBar(h), let landed = wrapRound(down: true, before: h) {
+                    alternateGroup = nil
+                    lastItem = landed
+                    let obj = ObjectFactory.make(landed)
+                    API.setFocusObject(obj, ancestors: API.focusAncestors)
+                    lastSpoken = (landed, Date())
+                    speak(landed, obj)
+                } else {
+                    Tones.edge()
+                }
+            } else if g.index > 0 {
+                alternateGroup = (menu, g.index - 1, g.openedAt)
+                speakAlternate(alts, g.index - 1)
+            } else {
+                alternateGroup = nil
+                lastSpoken = (h, Date())
+                speak(h, ObjectFactory.make(h))
+            }
+            return true
+        }
+        alternateGroup = nil
+        guard key == "downArrow", !gesture.isRepeat, Self.isEndItem(h, down: true) else { return false }
+        let alts = MenuAlternates.of(menu: menu)
+        guard !alts.isEmpty else { return false }
+        alternateGroup = (menu, 0, AXHandler.shared.menuOpenedAt)
+        Log.io("menu alternates: \(alts.count) after the last item")
+        speakAlternate(alts, 0)
+        return true
+    }
+
     /// Whether an item is the last (Down) or first (Up) one in its menu that can be stopped on: an AXMenuItem that is
     /// enabled and showing. Looks from the end only as far as the first such item.
     static func isEndItem(_ item: AXUIElement, down: Bool) -> Bool {
         guard let menu = item.element(kAXParentAttribute) else { return false }
         let kids = menu.elements(kAXChildrenAttribute)
         for k in down ? Array(kids.reversed()) : kids {
-            guard k.role == "AXMenuItem", (k.attr(kAXEnabledAttribute) as? Bool) ?? true, isShowing(k) else { continue }
+            guard k.role == "AXMenuItem", (k.attr(kAXEnabledAttribute) as? Bool) ?? true, isShowing(k), !MenuAlternates.isAlternate(k) else { continue }
             return sameItem(k, item)
         }
         return false
@@ -590,7 +665,7 @@ final class MenuNavigationPlugin: GlobalPlugin {
     private func wrapRound(down: Bool, before: AXUIElement) -> AXUIElement? {
         guard !Self.inMenuBar(before), let menu = before.element(kAXParentAttribute) else { return nil }
         let items = menu.elements(kAXChildrenAttribute).filter { $0.role == "AXMenuItem" }
-        let flags = items.map { ((($0.attr(kAXEnabledAttribute) as? Bool) ?? true) && Self.isShowing($0)) }
+        let flags = items.map { ((($0.attr(kAXEnabledAttribute) as? Bool) ?? true) && Self.isShowing($0) && !MenuAlternates.isAlternate($0)) }
         let stoppable = flags.filter { $0 }.count
         guard MenuWrap.shouldWrap(isRepeat: false, hasBefore: true, inMenuBar: false, stoppableCount: stoppable),
               let ti = MenuWrap.target(enabledShowing: flags, down: down) else {

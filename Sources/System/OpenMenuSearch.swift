@@ -33,6 +33,13 @@ public enum OpenMenuSearch {
                                                       .action { press(chain + [i.element], enabled: i.enabled, dimmed: dimmed) }, hint: item.hint) }
                 found.append(item)
             }
+            for alt in MenuAlternates.of(menu: menu) {
+                guard found.count < 2000, Date() < deadline else { return }
+                found.append(MenuItem(verbatim: alt.spoken, .action {
+                    if !chain.isEmpty { press(chain, enabled: true, dimmed: dimmed) }
+                    MenuAlternates.choose(alt, menu: menu)
+                }, hint: path.isEmpty ? nil : path.joined(separator: ", ")))
+            }
         }
         walk(root, path: [], chain: [], depth: 1)
         Log.io("menu search: \(found.count) items in the open menu")
