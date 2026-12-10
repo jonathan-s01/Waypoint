@@ -601,6 +601,12 @@ extension VoiceOverKeysPlugin {
                 ArrowQuickNav.run(key)
             }.isAvailable = { ArrowQuickNav.isActiveHere }
         }
+        // Enter presses the item Elements is on, where the keyboard's own focus did not follow it (a page's list: Teams'
+        // chats). Only until the focus moves again, so a field's Enter is never taken (10 Dec 2026, the owner).
+        script("vo_quickNav_enter", String(localized: "Quick Nav: presses the item the VoiceOver cursor is on", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:enter", "kb:numpadEnter"], category: "VoiceOver keys") { _ in
+            ArrowQuickNav.elementsMoved = false
+            ObjectNavigator.shared.activate()
+        }.isAvailable = { ArrowQuickNav.pressesCursorItem }
     }
 
     static var arrowQuickNav: Bool { ArrowQuickNav.on }
@@ -629,7 +635,7 @@ public enum ArrowQuickNav {
 
     /// On is on everywhere, as VoiceOver's: in a text field too the arrows are Quick Nav's until it is turned off
     /// (it stood aside in text, so Quick Nav "didn't work" in Claude's prompt, 17 Oct 2026).
-    static var isActiveHere: Bool { on && config.general.macKeys }
+    static var isActiveHere: Bool { on && config.general.macKeys && !AXHandler.anyMenuOpen.value }
 
     /// VoiceOver's own arrow Quick Nav, as far as TurnOver knows (nil: not known). Coexisting, VoiceOver runs all the
     /// time and its Quick Nav took the arrows TurnOver passed to its apps: every list in TurnOver's apps went dead,
@@ -662,7 +668,71 @@ public enum ArrowQuickNav {
         if vo != on { set(vo, sound: false, reason: "VoiceOver's own chord seen") }
     }
 
+    /// Elements moved the cursor to an item since the focus last changed, and the focus did not go with it.
+    nonisolated(unsafe) static var elementsMoved = false   // main thread only
+    static var pressesCursorItem: Bool {
+        guard elementsMoved, isActiveHere else { return false }
+        if let d = API.focusTreeInterceptor, !d.passThrough { return false }   // browse mode presses its own item
+        return true
+    }
+
+    /// What Elements was before the focus went into a page's menu, to be put back when it leaves (nil: not in one).
+    static var elementsReturn: Bool?
+    private static var menuLeftGeneration = 0
+    /// Moves of Elements wait out this long on a text field before focus mode takes it: a form is skimmed, not typed in.
+    static let skimDelay: TimeInterval = 0.7
+    private static var skimGeneration = 0
+
+    /// The focus moved (API.setFocusObject). A page's own menu (Copilot's right-click menu) turns Elements on, as the
+    /// arrows must move through its items; it is put back when the focus leaves the menu (10 Dec 2026, the owner).
+    static func focusMoved(to obj: TurnOverObject?) {
+        elementsMoved = false
+        guard QuickNavPlaces.enabled else { return }   // off in the test run, where focus events are replayed
+        let role = obj?.axRole
+        let inMenu = (role == "AXMenu" || role == "AXMenuItem") && !AXHandler.anyMenuOpen.value && (obj?.element.isWebContent ?? false)
+        menuLeftGeneration += 1
+        if inMenu {
+            if elementsReturn == nil, !on {
+                elementsReturn = false
+                set(true, sound: true, reason: "the focus is in a page's menu")
+            }
+        } else if elementsReturn != nil {
+            // The focus bounces between the button, the menu and its items as one opens: leaving counts once it stays.
+            let mine = menuLeftGeneration
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                MainActor.assumeIsolated {
+                    guard mine == menuLeftGeneration, let was = elementsReturn else { return }
+                    elementsReturn = nil
+                    if on != was { set(was, sound: false, reason: "the focus left the page's menu") }
+                }
+            }
+        }
+    }
+
+    /// A text field took focus mode by itself: its keys are the field's, so Elements goes off with it, quietly (the
+    /// mode's own announcement speaks) and without being remembered for the place.
+    static func fieldTookFocusMode() {
+        guard on else { return }
+        set(false, sound: false, reason: "a text field took focus mode")
+    }
+
+    /// Elements has landed on a text field in a page in browse mode: the field's focus mode waits (returns true, and
+    /// calls `fire` if nothing has moved by then), so the form can be skimmed. False: no wait, go in now.
+    static func skimmingField(position: Int, in document: AnyObject, fire: @escaping () -> Void) -> Bool {
+        guard on, isActiveHere else { return false }
+        skimGeneration += 1
+        let mine = skimGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + skimDelay) {
+            MainActor.assumeIsolated {
+                guard mine == skimGeneration, on, API.focusTreeInterceptor === document else { return }
+                fire()
+            }
+        }
+        return true
+    }
+
     static func toggle(_ reason: String = "key") {
+        elementsReturn = nil
         set(!on, sound: true, reason: reason)
         // The arrows alone: browse and focus mode are VO-Q's and VO-Space's, so the page keeps its mode (7 Dec 2026, the
         // owner: "just arrow keys doesn't instantly turn on browse mode").
@@ -691,7 +761,23 @@ public enum ArrowQuickNav {
         }
         applies.value = isActiveHere
         guard sound else { return }
-        if !VoiceOverSounds.play(on ? "QuickNavArrowKeyOn.wav" : "QuickNavArrowKeyOff.wav") { Speech.speakMessage(on ? String(localized: "Quick Nav on", comment: "Spoken message") : String(localized: "Quick Nav off", comment: "Spoken message")) }
+        VoiceOverSounds.play(on ? "QuickNavArrowKeyOn.wav" : "QuickNavArrowKeyOff.wav")
+        // Elements on is the sound alone; off says where the keys went back to, browse or focus mode (10 Dec 2026, the owner).
+        guard !on else { return }
+        let doc = API.focusTreeInterceptor
+        Speech.speakMessage(stateName(document: doc != nil, focus: doc?.passThrough ?? true, elements: false))
+    }
+
+    /// The state the keys are in, in words: browse or focus mode (outside a document, the keys going to the app is focus
+    /// mode), and whether the arrows are Elements (Quick Nav) or the mode's own: characters and lines in browse mode.
+    /// Only the off names are spoken (set); the elements names are for the log and the tests.
+    nonisolated public static func stateName(document: Bool, focus: Bool, elements: Bool) -> String {
+        switch (document && !focus, elements) {
+        case (true, true): String(localized: "Browse mode, elements", comment: "Spoken message: arrow keys move by element in a document")
+        case (true, false): String(localized: "Browse mode", comment: "Spoken message: arrow keys move by character and line in a document")
+        case (false, true): String(localized: "Focus mode, elements", comment: "Spoken message: arrow keys move by element, the app keeping its other keys")
+        case (false, false): String(localized: "Focus mode", comment: "Spoken message: keys go to the app")
+        }
     }
 
     /// A place's remembered state taken (QuickNavPlaces): quietly, and without a chord to VoiceOver.
@@ -700,9 +786,12 @@ public enum ArrowQuickNav {
         if value != on { set(value, sound: false, reason: "remembered for this place") }
     }
 
-    /// Browse mode switched by hand (VO-Q, VO-Space): it takes the arrows with it, as VoiceOver's Quick Nav does.
-    static func followMode(browse: Bool) {
-        if browse != on { set(browse, sound: false, reason: "browse mode chosen by hand") }
+    /// Browse or focus mode switched by hand (VO-Q, VO-Space): the arrows go back to the mode's own, Elements off, so
+    /// the arrows are never left Elements by the other mode (10 Dec 2026, the owner). The mode's announcement speaks.
+    static func resetForModeSwitch() {
+        guard on else { return }
+        set(false, sound: false, reason: "browse or focus mode chosen by hand")
+        elementsReturn = nil
     }
 
     /// Left and Right together with Quick Nav off (the keyboard handler): on, as VoiceOver's chord does. The first
@@ -721,6 +810,7 @@ public enum ArrowQuickNav {
     }
 
     static func run(_ key: String) {
+        skimGeneration += 1
         if let d = API.focusTreeInterceptor, !d.passThrough {
             switch key {
             // A paragraph a press, as VoiceOver reads an element; a line at a time was too little to read (25 Nov 2026).
@@ -739,6 +829,7 @@ public enum ArrowQuickNav {
         case "upArrow": ObjectNavigator.shared.verticalStep(down: false)
         default: ObjectNavigator.shared.verticalStep(down: true)
         }
+        elementsMoved = true
     }
 
     /// Two arrows pressed together, in either order.

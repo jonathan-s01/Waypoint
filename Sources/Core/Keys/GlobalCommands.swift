@@ -368,7 +368,7 @@ public final class GlobalCommands: ScriptableObject {
             let browse = d.passThrough
             let sounded = VoiceOverSounds.play(browse ? "QuickNavOn.wav" : "QuickNavOff.wav")
             d.setPassThrough(!d.passThrough, announce: true, playSound: !sounded, manual: true)
-            ArrowQuickNav.followMode(browse: !d.passThrough)
+            ArrowQuickNav.resetForModeSwitch()
             QuickNavPlaces.remember(.focusMode(d.passThrough), .arrows(ArrowQuickNav.on))
         }
         // Object navigation: everything in the window, whether or not the keyboard reaches it. TurnOver Left and Right

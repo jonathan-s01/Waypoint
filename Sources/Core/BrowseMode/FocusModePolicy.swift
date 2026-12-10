@@ -120,7 +120,7 @@ extension BrowseModeDocument {
 
     /// NVDA separates CARET from FOCUS settings and honours a manual mode override. Quick navigation
     /// uses this same arrival policy here so a field is ready for typing after its words (14 Nov 2026).
-    func caretArrived(_ object: TurnOverObject) {
+    func caretArrived(_ object: TurnOverObject, skimmed: Bool = false) {
         // A new caret move ends the older request; keys held for it run as they would have (16 Nov 2026).
         Self.releaseCaretHold(because: "a newer caret move replaced the request for the field")
         if let older = caretFocusRequest { Log.io("browse mode: caret focus on \(older.element.role) replaced by a newer caret move") }
@@ -132,8 +132,22 @@ extension BrowseModeDocument {
         guard config.virtualBuffers.autoPassThroughOnCaretMove, !disableAutoPassThrough,
               API.focusTreeInterceptor === self, AXHandler.shared.activePid == webArea.pid else { return }
         guard shouldPassThrough(object, caret: true) else { setPassThrough(false, announce: true); return }
+        // Elements stopping on a text field is skimming a form: focus mode waits a moment for the next move, and goes in
+        // only if there is none (10 Dec 2026, the owner: NVDA's switch at every field is "SO ANNOYING").
+        if !skimmed, !passThrough, Self.isTextEntry(object) {
+            let at = position
+            let waiting = ArrowQuickNav.skimmingField(position: at, in: self) { [weak self] in
+                guard let self, !passThrough, position == at else { return }
+                ModeAnnouncement.begin()
+                caretArrived(object, skimmed: true)
+                ModeAnnouncement.end()
+            }
+            if waiting { Log.io("browse mode: Elements on a text field; focus mode waits \(ArrowQuickNav.skimDelay) s for another move"); return }
+        }
         if API.focusObject?.isSameElement(as: object.element) == true {
+            let was = passThrough
             setPassThrough(true, announce: true)
+            if !was, passThrough, Self.isTextEntry(object) { ArrowQuickNav.fieldTookFocusMode() }
             return
         }
         // The quick navigation key is the last key pressed (the page's own copy may be read after it, but any key in
@@ -176,7 +190,9 @@ extension BrowseModeDocument {
                 caretFocusRequest = nil
                 return
             }
+            let was = passThrough
             setPassThrough(true, announce: true)
+            if !was, passThrough, Self.isTextEntry(object) { ArrowQuickNav.fieldTookFocusMode() }
             ModeAnnouncement.readingReported(self)
             if passThrough {
                 Self.deliverCaretHold(request.id)

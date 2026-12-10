@@ -5471,7 +5471,7 @@
         }
       }
     },
-    "Activates the item under the VoiceOver cursor (VO-Space)" : {
+    "In a document switches browse and focus mode; elsewhere activates the item under the VoiceOver cursor (VO-Space)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
         "ru" : {
@@ -6700,7 +6700,7 @@
       }
     },
     "Browse mode" : {
-      "comment" : "A group of commands in the key list",
+      "comment" : "A group of commands in the key list\nSpoken message: arrow keys move by character and line in a document",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -6732,6 +6732,9 @@
           }
         }
       }
+    },
+    "Browse mode, elements" : {
+      "comment" : "Spoken message: arrow keys move by element in a document"
     },
     "Build it myself" : {
       "localizations" : {
@@ -10214,6 +10217,12 @@
         }
       }
     },
+    "Focus mode" : {
+      "comment" : "Spoken message: keys go to the app"
+    },
+    "Focus mode, elements" : {
+      "comment" : "Spoken message: arrow keys move by element, the app keeping its other keys"
+    },
     "Font name" : {
       "localizations" : {
         "ru" : {
@@ -13356,6 +13365,9 @@
           }
         }
       }
+    },
+    "Left and Right move between menus, Down opens one, letters jump, VO F searches every menu." : {
+      "comment" : "Spoken message"
     },
     "Left and Right move between shelves; Tab moves to the sidebar and player." : {
       "comment" : "A hint in Music, Podcasts or TV",
@@ -19451,6 +19463,7 @@
     },
     "Quick Nav off" : {
       "comment" : "Spoken message",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -19468,6 +19481,7 @@
     },
     "Quick Nav on" : {
       "comment" : "Spoken message",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -19482,6 +19496,9 @@
           }
         }
       }
+    },
+    "Quick Nav: presses the item the VoiceOver cursor is on" : {
+      "comment" : "A command, as the key list and keyboard help say it"
     },
     "Quick Nav: the VoiceOver cursor (%@)" : {
       "comment" : "A command: %@ is an arrow key's name",
@@ -22356,9 +22373,6 @@
           }
         }
       }
-    },
-    "Right opens a menu, letters jump, VO F searches every menu." : {
-      "comment" : "Spoken message"
     },
     "Routing key %@: moves the cursor to this character; on a link or button, presses it" : {
       "comment" : "Braille help: %@ is the key's number",

@@ -202,7 +202,9 @@ extension BrowseModeDocument {
             Log.io("browse mode: focus on \(event.obj.axRole) wants \(wanted ? "focus" : "browse") mode (editable \(event.obj.states.contains(.editable)), manual \(disableAutoPassThrough))")
             // Said (or its sound) whenever TurnOver switches by itself, as NVDA: a silent switch on a list or table left
             // H and K doing nothing (8 Oct 2026).
+            let wasFocusMode = passThrough
             setPassThrough(wanted, announce: true)
+            if wanted, !wasFocusMode, passThrough, Self.isTextEntry(event.obj) { ArrowQuickNav.fieldTookFocusMode() }
             // Follow the focus with the virtual caret.
             if !event.obj.isSameElement(as: webArea) {
                 lastFocusElement = event.obj.element

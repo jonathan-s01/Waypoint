@@ -38,12 +38,13 @@ predictable behaviour from saved rules rather than AI guesses.
 | Item actions menu: an item with only a menu leaves the native menu open and moved in with the menu keys; a page's own menu, or an item with its own actions, is read into a list | Built; not yet tried by ear. VO-F in an open native menu searches its items and submenus (built; not yet tried by ear; whether Finder fills closed submenus in the tree is unknown) | `ItemActions.swift`, `OpenMenuSearch.swift` |
 | First-letter jump in any list; the typed letters start over after any key that is not a letter, digit or space (so opening a folder and typing again starts fresh) | Built; not yet tried by ear | `LetterJump.swift` |
 | Arrow Quick Nav reads a paragraph or element at a time on a page (Left and Right, and Up and Down with no rotor kind); the review layer's Quick Nav does the same | Built; not yet tried by ear | `VoiceOverParity.swift`, `ReviewLayer.swift` |
-| Arrow Quick Nav, browse or focus mode (by hand) and the Quick Nav rotor kind are remembered per page, with the app as the fallback, each on its own; Left and Right together no longer switch browse mode, VO-Q does (and turns arrows on with browse mode). Entering a place plays the browse-mode or arrow sound if it is on, the off sound only if it was on and is not now | Built; not yet tried by ear | `QuickNavPlaces.swift`, `VoiceOverParity.swift` |
+| Arrow keys as three states (Elements, Text, App), remembered per page, part and app; see "Arrow keys: three states" below. Replaces the earlier VO-Q-then-arrows two-step | Built 10 Dec 2026; Copilot tried by ear, the rest not yet | `QuickNavPlaces.swift`, `VoiceOverParity.swift`, `FocusModePolicy.swift` |
 | Terminal and iTerm2: Waypoint is quiet in the shell to begin with (for TDSR), menus and review keys still speak; VO-S in a terminal turns the shell's speech on or off for that app | Built; not yet tried by ear | `Apps/Terminal/TerminalAppModule.swift` |
 | Letter jump on or off for the exact page, part of a window or app, remembered (VO-Shift-L; describe image moved to VO-Shift-I). A recipe default is not built | Built; not yet tried by ear | `LetterJumpPlaces.swift` |
 | The hub (VO-H): one letter for each of your own places, from any app; O is Outlook's calendar, with its own keys on the grid | Built; not yet tried by ear | `Core/Objects/Hub.swift`, `Apps/Outlook/` |
 | Hub bookmarks, and any window as a list (VO-H W): the window's controls found on the fly, editable ones typed into, date and time typed as day, month, year; the hub reuses an open window before opening a new one | Built; not yet tried by ear | `Core/Objects/Hub.swift`, `Views/` |
 | Keys for this app (VO-H K): the front app's keys listed, run, given another key, taken away, or added (a menu item, or a keystroke sent); kept in `app-keys.json`, applied when the app's module starts | Built; not yet tried by ear | `Core/Objects/AppKeys.swift` |
+| Menu bar and status menus lists (VO-M, VO-M-M): the menus sit side by side; Left and Right move between them (wrapping), Down or Enter opens one, Left goes back up from inside | Built; not yet tried by ear | `System/MenuBarList.swift`, `System/StatusMenus.swift`, `Core/Settings/TurnOverMenu.swift` |
 | Notification Centre as a list (VO-O): each notification with Open, its own actions and its buttons | Built; not yet tried by ear | `System/NotificationCentrePanel.swift` |
 | Places: bookmarks and recent places | Built | `Places*.swift` |
 | Anywhere: apps, menus, item actions, window parts, Waypoint commands | Built, no language model | `System/Anywhere*.swift`, `System/MenuBarList.swift` |
@@ -70,7 +71,7 @@ predictable behaviour from saved rules rather than AI guesses.
 | Right Option 1 to 9 | Jump to a pane or band of the window, in layout order; the side panel is last |
 | Right Option 0 | The Global area: the app's bars and every toolbar button, as a list |
 | VO-Option-O, M, A, F | Tools of this area; main content; first list (navigation); the window's search field |
-| Left Option + Right Shift, then a key | Second reader: read around the field. VO-Option-R latches it on and off; VO-Option-S, Q, I, Y then say, quote, insert or copy |
+| Left Option + Right Shift, then a key | Second reader: read around the field. Double tap Left Option + Left Control together, or press VO-Option-R, to toggle it without holding keys. VO-Option-S, Q, I, Y then say, quote, insert or copy |
 | VO-Option-N | Skim on or off in a list; Return reads the item in full |
 | VO-Option-B, G, P | Bookmark here; open bookmarks; recent places |
 | VO-Command-Space | The item's actions |
@@ -89,6 +90,41 @@ another way: Right Option for areas, VO-Option letters for the reading tools, VO
 Control-Command for what changed and describe, Right Command for the launcher. The table above is the scheme in use,
 and the plan's keys are not used. The features the plan gave keys to that are still not built (customize, latest
 message) have no key yet.
+
+## Arrow keys: three states
+
+Seen from the arrow keys there are three states, not four (10 Dec 2026, the owner):
+
+| State | Arrows do | Reached by |
+| --- | --- | --- |
+| **Elements** | Left and Right move item by item (Up and Down by the rotor kind, or by item with none); Enter activates the item | Left and Right together (sound only, nothing spoken) |
+| **Text** | In a page in browse mode, read the page as if it were a text area | Elements off, with browse mode |
+| **App** | The app gets them | Elements off, with focus mode |
+
+Elements is the same in browse and focus mode. Left and Right together turn it off and speak the mode it leaves you in ("Browse mode" or "Focus mode"); turning it on only plays the sound. VO-Space (in a document) switches browse and
+focus mode, as in NVDA, and always puts Elements off; VO-Q does the same. VO-Space only activates outside a document,
+where there is no mode; Enter activates in Elements (`vo_quickNav_enter`, only after Elements moved the cursor to an
+item the focus did not follow).
+
+Defaults and memory:
+
+- Elements is off by default everywhere and is remembered per place (page, part, app); a hand choice beats a default.
+- A part of an app's recipe is a place of its own. A part is focus mode unless the recipe reads it as a document
+  (`"read": "document"`), which is browse mode. For GitHub Copilot: Quick links, Projects, Sessions and the message
+  box are focus mode, the conversation is browse mode.
+- A page's own menu (Copilot's right-click menu) turns Elements on while the focus is in it and puts it back 0.4 s after
+  the focus leaves. Native menus have their own handling.
+- A mouse click is looked at: a click into a text field is focus mode (and Elements off); a click into another part of
+  the window takes that part's mode; a right click re-checks for a page's menu.
+- Elements on a text field in a page waits 0.7 s before focus mode takes the field, so a form can be skimmed; any
+  further Elements move cancels the wait. Where focus mode does take a field, Elements goes off, quietly and not remembered.
+- Mode changes by themselves are announced; there is no key that reports the state.
+
+The browse and focus mode tones (the "ding" heard as focus moves) are NVDA's: they play whenever the mode switches by
+itself, for instance on arriving in a field. In focus mode, Escape goes back to browse mode, as in NVDA.
+
+Known limits: typing during the 0.7 s wait goes to letter jump, not the field; Tab arrivals are not delayed; native
+text fields have no skim wait; the Copilot conversation being a web document is assumed.
 
 ## Sounds
 

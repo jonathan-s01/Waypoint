@@ -208,7 +208,7 @@ func claudeTrialFollowupTests() {
               "a key but the focus is where it was: the press goes ahead as before")
     }
 
-    test("Claude trial: browse VO-Space routes a session menu item through confirmed native Return") {
+    test("Claude trial: browse activation routes a session menu item through confirmed native Return") {
         let savedFocus = API.focusObject, savedAncestors = API.focusAncestors, savedPage = API.focusTreeInterceptor
         let savedPoster = KeyboardGesture.poster
         AXReplay.load(.init(app: "Public browse menu", bundle: "test.claude-trial", recorded: "synthetic", root: 0, application: 1, focus: 2, nodes: [
@@ -235,8 +235,8 @@ func claudeTrialFollowupTests() {
             KeyboardGesture.poster = savedPoster
             AXReplay.unload()
         }
-        let plugin = VoiceOverKeysPlugin(), key = KeyboardGesture(identifier: "kb:turnover+space")!
-        plugin.script(for: key)?.handler(key)
+        let key = KeyboardGesture(identifier: "kb:turnover+space")!
+        page.activate(key, byAccessibility: true)   // VO-Space switches modes in a page now (10 Dec 2026); the activation it made is called directly
         RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         expect(sent.value, ["kb:enter"], "the real browse activation sends a single Return after confirming menu focus")
     }

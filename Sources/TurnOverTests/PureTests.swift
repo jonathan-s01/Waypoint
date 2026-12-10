@@ -1952,15 +1952,16 @@ func browseTextNavTests() {
     }
     test("quick nav places: each setting follows the most specific place that has it, a choice also seeds the app, the sound says on, off or nothing") {
         let now = Date()
-        let page = QuickNavPlaces.places(bundle: "b", url: "https://x.org/a#top")
-        check(page == ["page|b|https://x.org/a", "app|b"], "the page, then the app")
+        let page = QuickNavPlaces.places(bundle: "com.apple.Safari", url: "https://x.org/a#top")
+        check(page == ["page|com.apple.Safari|https://x.org/a", "app|com.apple.Safari"], "the page, then the app")
+        check(QuickNavPlaces.places(bundle: "com.example.chat", url: "https://x.org/chat/1") == ["app|com.example.chat"], "outside a browser a page is not a place: every chat shares the app's state")
         check(QuickNavPlaces.resolve(page, in: [:]) == .init(arrows: false, focusMode: false, kind: nil), "a fresh place: arrows off, browse mode, items")
         let on = QuickNavPlaces.setting(.arrows(true), at: page, in: [:], now: now)
-        check(on.count == 2 && QuickNavPlaces.resolve(["page|b|https://x.org/other", "app|b"], in: on).arrows, "one page on makes the app on")
+        check(on.count == 2 && QuickNavPlaces.resolve(["page|com.apple.Safari|https://x.org/other", "app|com.apple.Safari"], in: on).arrows, "one page on makes the app on")
         let off = QuickNavPlaces.setting(.arrows(false), at: page, in: on, now: now)
-        check(!QuickNavPlaces.resolve(page, in: off).arrows && QuickNavPlaces.resolve(["page|b|https://x.org/other", "app|b"], in: off).arrows, "a page turned off is the exception")
+        check(!QuickNavPlaces.resolve(page, in: off).arrows && QuickNavPlaces.resolve(["page|com.apple.Safari|https://x.org/other", "app|com.apple.Safari"], in: off).arrows, "a page turned off is the exception")
         let focus = QuickNavPlaces.setting(.focusMode(true), at: QuickNavPlaces.places(bundle: "c", url: nil), in: off, now: now)
-        check(QuickNavPlaces.resolve(QuickNavPlaces.places(bundle: "c", url: nil), in: focus) == .init(arrows: false, focusMode: true, kind: nil) && QuickNavPlaces.resolve(["page|b|https://x.org/other", "app|b"], in: focus).arrows, "settings are kept apart, and so are apps")
+        check(QuickNavPlaces.resolve(QuickNavPlaces.places(bundle: "c", url: nil), in: focus) == .init(arrows: false, focusMode: true, kind: nil) && QuickNavPlaces.resolve(["page|com.apple.Safari|https://x.org/other", "app|com.apple.Safari"], in: focus).arrows, "settings are kept apart, and so are apps")
         let kind = QuickNavPlaces.setting(.kind(2), at: page, in: [:], now: now)
         check(QuickNavPlaces.resolve(page, in: kind).kind == 2 && QuickNavPlaces.resolve(page, in: QuickNavPlaces.setting(.kind(nil), at: page, in: kind, now: now)).kind == nil, "the rotor kind, and item by item")
         var big: [String: QuickNavPlaces.Place] = [:]
@@ -1972,6 +1973,19 @@ func browseTextNavTests() {
         check(QuickNavPlaces.cue(before: (true, true), after: (true, true), appChanged: true) == .on(browse: true), "on in another app: the on sound")
         check(QuickNavPlaces.cue(before: (true, true), after: (true, true), appChanged: false) == .none, "on in another page of the same app: silent")
         check(QuickNavPlaces.cue(before: (true, true), after: (true, false), appChanged: true) == .on(browse: false), "arrows only: the arrow sound")
+    }
+    test("quick nav places: an app's part is a place of its own, and starts in focus mode unless it reads as a document") {
+        let now = Date()
+        let side = QuickNavPlaces.places(bundle: "com.github.githubapp", url: nil, part: "Sessions")
+        let chat = QuickNavPlaces.places(bundle: "com.github.githubapp", url: nil, part: "Conversation")
+        check(side == ["part|com.github.githubapp|Sessions"], "a part has no wider place, so one part's choice never leaks into another")
+        check(QuickNavPlaces.defaultFocus(partReads: nil) && QuickNavPlaces.defaultFocus(partReads: "list") && !QuickNavPlaces.defaultFocus(partReads: "document"), "only a document part starts in browse mode")
+        check(QuickNavPlaces.resolve(side, in: [:], defaultFocus: true) == .init(arrows: false, focusMode: true, kind: nil), "a sidebar: focus mode, Elements off")
+        check(QuickNavPlaces.resolve(chat, in: [:], defaultFocus: false) == .init(arrows: false, focusMode: false, kind: nil), "a conversation: browse mode, Elements off")
+        let elements = QuickNavPlaces.setting(.arrows(true), at: side, in: [:], now: now)
+        check(QuickNavPlaces.resolve(side, in: elements, defaultFocus: true).arrows && !QuickNavPlaces.resolve(chat, in: elements).arrows, "Elements chosen in the sidebar stays in the sidebar")
+        let browse = QuickNavPlaces.setting(.focusMode(false), at: side, in: [:], now: now)
+        check(!QuickNavPlaces.resolve(side, in: browse, defaultFocus: true).focusMode, "a choice made by hand beats the part's default")
     }
     let t = "Home News Sport\nThe big story\nA lot happened today, and here it is.\nMore Next Previous\nThat was the news.\n" as NSString
     func r(_ s: String) -> NSRange { t.range(of: s) }

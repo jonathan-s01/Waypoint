@@ -29,6 +29,12 @@ func quickNavChordTests() {
         _ = outside.down(code: 123, at: t0)
         check(outside.down(code: 124, at: t0.addingTimeInterval(0.151)) == .tooSlow(gapMilliseconds: 151), "151 ms does not")
     }
+    test("quick nav state: the states have their names") {
+        let names = [(true, false, true), (true, false, false), (true, true, true), (true, true, false), (false, true, true), (false, true, false)]
+            .map { ArrowQuickNav.stateName(document: $0.0, focus: $0.1, elements: $0.2) }
+        check(Set(names).count == 4, "browse+elements, browse, focus+elements and focus: four different words")
+        check(names[4] == names[2] && names[5] == names[3], "outside a document the keys going to the app is focus mode")
+    }
     test("quick nav chord: a stale first key after a clear does not fire") {
         var chord = QuickNavChord()
         _ = chord.down(code: 123, at: t0)

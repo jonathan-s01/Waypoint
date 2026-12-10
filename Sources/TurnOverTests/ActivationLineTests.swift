@@ -83,7 +83,8 @@ private func withLinePage(at: String, stale: Bool = false, textSurvives: Bool = 
 
 private func press(_ page: BrowseModeDocument, vo: Bool = true) {
     let key = KeyboardGesture(identifier: vo ? "kb:turnover+space" : "kb:enter")!
-    if vo { VoiceOverKeysPlugin().script(for: key)?.handler(key) } else { page.script(for: key)?.handler(key) }
+    // VO-Space switches browse and focus mode in a page now (10 Dec 2026): the press by accessibility it used to make is called directly.
+    if vo { page.activate(key, byAccessibility: true) } else { page.script(for: key)?.handler(key) }
 }
 
 private var pressed: [Int] { AXReplay.actions.filter { $0.action == "AXPress" }.map(\.id) }
@@ -97,6 +98,15 @@ private func awaitFailure(_ words: () -> [String]) {
 }
 
 func activationLineTests() {
+    test("VO-Space in a page switches browse and focus mode instead of activating") {
+        withLinePage(at: "To stop these") { page, _ in
+            let key = KeyboardGesture(identifier: "kb:turnover+space")!
+            let before = page.passThrough
+            VoiceOverKeysPlugin().script(for: key)?.handler(key)
+            check(page.passThrough != before, "the mode switched")
+            expect(pressed, [], "nothing was pressed")
+        }
+    }
     test("VO-Space on a line: Mail's one link in a line of text is pressed") {
         withLinePage(at: "To stop these") { page, words in
             press(page)

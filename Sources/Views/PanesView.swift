@@ -137,6 +137,12 @@ public final class PanesView {
         return nil
     }
 
+    /// Which part holds `target`, a clicked item for instance: the first part, in the recipe's order, that contains it.
+    public func index(containing target: AXUIElement) -> Int? {
+        for i in parts.indices { if let e = element(of: i), isInside(target, e) { return i } }
+        return nil
+    }
+
     private func isInside(_ x: AXUIElement, _ root: AXUIElement) -> Bool {
         var p: AXUIElement? = x; var hops = 0
         while let e = p, hops < 40 { if e.isSame(root) { return true }; p = e.element(kAXParentAttribute); hops += 1 }

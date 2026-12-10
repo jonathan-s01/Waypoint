@@ -73,7 +73,7 @@ private func withActivationPage(longDeadline: Bool = true, near: Bool = false, t
 
 private func pressDeadButton(_ page: BrowseModeDocument, vo: Bool = false) {
     let key = KeyboardGesture(identifier: vo ? "kb:turnover+space" : "kb:enter")!
-    if vo { VoiceOverKeysPlugin().script(for: key)?.handler(key) }
+    if vo { page.activate(key, byAccessibility: true) }   // VO-Space switches modes in a page now (10 Dec 2026)
     else { page.script(for: key)?.handler(key) }
 }
 

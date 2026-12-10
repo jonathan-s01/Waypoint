@@ -111,7 +111,7 @@ public final class VoiceOverKeysPlugin: GlobalPlugin {
             if API.focusTreeInterceptor != nil { run("toggleVirtualBufferPassThrough", g, otherwise: String(localized: "not in a document", comment: "Spoken message")) }
             else { ArrowQuickNav.toggle("VO-Q outside a document") }   // outside a document VoiceOver's Quick Nav toggles all the same (the code review, 17 Oct 2026)
         }
-        add("defaultAction", String(localized: "Activates the item under the VoiceOver cursor (VO-Space)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+space"]) { g in
+        add("defaultAction", String(localized: "In a document switches browse and focus mode; elsewhere activates the item under the VoiceOver cursor (VO-Space)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+space"]) { g in
             // 14 Nov 2026: this global binding wins before app scripts. Let an app's available
             // implementation of this command handle its own activation exception (Claude's menu).
             if let pid = API.focusPid,
@@ -120,10 +120,9 @@ public final class VoiceOverKeysPlugin: GlobalPlugin {
                 action.handler(g)
                 return
             }
-            // By accessibility's press, as VoiceOver's VO-Space is: a page that ignores the real key (Squarespace's
-            // switches are links styled as switches; Space scrolls, Enter and a click work, 25 Oct 2026) still answers
-            // the press. Enter and Space themselves go to the page as real keys (activatePosition).
-            if let d = API.focusTreeInterceptor, !d.passThrough { d.activate(g, byAccessibility: true); return }
+            // 10 Dec 2026, the owner: in a document VO-Space switches browse and focus mode, as in NVDA; Enter activates
+            // (the Elements script, or the page's own key). Outside a document there is no mode, so it still activates.
+            if API.focusTreeInterceptor != nil { run("toggleVirtualBufferPassThrough", g, otherwise: String(localized: "not in a document", comment: "Spoken message")); return }
             ObjectNavigator.shared.activate()
         }
         // The VoiceOver cursor: TurnOver's object navigation. In a page in browse mode, the next and previous line; in

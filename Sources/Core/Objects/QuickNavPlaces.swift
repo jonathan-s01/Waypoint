@@ -40,8 +40,8 @@ public enum QuickNavPlaces {
     // MARK: Pure parts (tested)
 
     /// Each setting from the most specific place that has a choice for it.
-    nonisolated public static func resolve(_ places: [String], in table: [String: Place]) -> Resolved {
-        var r = Resolved()
+    nonisolated public static func resolve(_ places: [String], in table: [String: Place], defaultFocus: Bool = false) -> Resolved {
+        var r = Resolved(focusMode: defaultFocus)
         if let v = places.lazy.compactMap({ table[$0]?.arrows }).first { r.arrows = v }
         if let v = places.lazy.compactMap({ table[$0]?.focusMode }).first { r.focusMode = v }
         if let v = places.lazy.compactMap({ table[$0]?.kind }).first { r.kind = v >= 0 ? v : nil }
@@ -79,9 +79,28 @@ public enum QuickNavPlaces {
         return before.on ? .off(browse: before.browse) : .none
     }
 
-    nonisolated public static func places(bundle: String, url: String?) -> [String] {
-        LetterJumpPlaces.candidates(bundle: bundle, url: url, part: nil).map(\.key)
+    nonisolated public static let browsers: Set<String> = [
+        "com.apple.Safari", "com.apple.SafariTechnologyPreview", "org.mozilla.firefox", "com.microsoft.edgemac",
+        "com.brave.Browser", "company.thebrowser.Browser", "com.operasoftware.Opera", "com.vivaldi.Vivaldi", "com.kagi.kagimacOS",
+    ]
+
+    /// A page is a place of its own only in a browser, where each page is a real document. In any other app the page is
+    /// a part of the app's own window (every chat in GitHub Copilot is a URL), and a place per URL had the arrows flip
+    /// on and off as the person moved between chats (10 Dec 2026, the owner: arrows "work half the time" in Copilot).
+    ///
+    /// An app's named part (its recipe's sidebar, conversation, message box) is a place that stands alone: it has no
+    /// wider place, so one part turned on does not turn the others on (10 Dec 2026, the owner: the sidebar and the
+    /// message box "focus mode, elements off", the conversation "browse mode, elements off", each remembered on its own).
+    nonisolated public static func places(bundle: String, url: String?, part: String? = nil) -> [String] {
+        let browser = browsers.contains(bundle) || bundle.hasPrefix("com.google.Chrome") || bundle.hasPrefix("org.chromium.")
+        let keys = LetterJumpPlaces.candidates(bundle: bundle, url: browser ? url : nil, part: part).map(\.key)
+        guard part?.isEmpty == false, let at = keys.firstIndex(where: { $0.hasPrefix("part|") }) else { return keys }
+        return Array(keys[...at])
     }
+
+    /// What a part is before any choice: a part the recipe reads as a document (a conversation) is browse mode; any
+    /// other (a sidebar's list, a message box) leaves the keys with the app. Arrows are Elements only by choice.
+    nonisolated public static func defaultFocus(partReads read: String?) -> Bool { read != "document" }
 
     // MARK: Storage
 
@@ -101,13 +120,19 @@ public enum QuickNavPlaces {
 
     // MARK: Where the keyboard is
 
-    private static func here() -> (bundle: String, places: [String])? {
+    private static func here(clickedPart: Int? = nil) -> (bundle: String, places: [String], defaultFocus: Bool)? {
         guard let front = NSWorkspace.shared.frontmostApplication, let bundle = front.bundleIdentifier else { return nil }
         let doc = API.focusTreeInterceptor
         // Spotlight, the Dock or a status menu can hold the focus while another app stays in front: not a change of place.
         if doc == nil, let pid = API.focusPid, pid != front.processIdentifier { return nil }
-        return (bundle, places(bundle: bundle, url: doc?.url))
+        var part: Part?
+        if let view = PanesView.current(pid: front.processIdentifier), let i = clickedPart ?? view.currentIndex(), view.parts.indices.contains(i) {
+            part = Part(name: view.parts[i].name, read: view.parts[i].read)
+        }
+        return (bundle, places(bundle: bundle, url: doc?.url, part: part?.name), part.map { defaultFocus(partReads: $0.read) } ?? false)
     }
+
+    private struct Part { var name: String; var read: String? }
 
     private static var currentKey: String?
     private static var currentBundle: String?
@@ -125,16 +150,21 @@ public enum QuickNavPlaces {
     /// steps), and its remembered state taken.
     static func contextMayHaveChanged() {
         guard enabled else { return }
+        watchClicks()
         generation += 1
         let mine = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { MainActor.assumeIsolated { if mine == generation { enter() } } }
     }
 
-    private static func enter() {
-        guard let h = here(), let key = h.places.first, key != currentKey else { return }
+    private static func enter(clickedPart: Int? = nil, keepMode: Bool = false) {
+        // Inside a page's own menu the place is the menu's, which has no memory: Elements stays on until it closes.
+        guard ArrowQuickNav.elementsReturn == nil else { return }
+        guard let h = here(clickedPart: clickedPart), let key = h.places.first, key != currentKey else { return }
+        // A click into a text field is going in to type: the place changes, and the mode is the field's.
+        if keepMode { currentKey = key; currentBundle = h.bundle; last = state(); return }
         let appChanged = h.bundle != currentBundle
         currentKey = key; currentBundle = h.bundle
-        let r = resolve(h.places, in: table)
+        let r = resolve(h.places, in: table, defaultFocus: h.defaultFocus)
         ArrowQuickNav.restore(on: r.arrows, kind: r.kind)
         if let d = API.focusTreeInterceptor {
             if r.focusMode, !d.passThrough {
@@ -148,6 +178,53 @@ public enum QuickNavPlaces {
         Log.io("quick nav places: \(key): arrows \(r.arrows ? "on" : "off"), \(r.focusMode ? "focus" : "browse") mode, kind \(r.kind.map { ArrowQuickNav.kinds[$0] } ?? "items")")
         play(cue(before: last, after: after, appChanged: appChanged))
         last = after
+    }
+
+    // MARK: Clicks
+
+    private static var clickMonitor: Any?
+
+    /// The mouse goes to a place without the keyboard focus always following (a click on text in a page leaves the focus
+    /// where it was), so a click is looked at itself: a field is focus mode, another part of the window is that part's
+    /// mode, and a right click may open a menu (10 Dec 2026, the owner). Passive; the click is not touched.
+    private static func watchClicks() {
+        guard clickMonitor == nil else { return }
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
+            let right = event.type == .rightMouseDown
+            let location = NSEvent.mouseLocation
+            onMain(after: right ? 0.5 : 0.3) { clicked(at: location, right: right) }
+        }
+    }
+
+    private static func clicked(at location: NSPoint, right: Bool) {
+        guard enabled else { return }
+        if right { ArrowQuickNav.focusMoved(to: API.focusObject); return }   // a page's menu has the focus by now
+        guard let screen = NSScreen.screens.first, let front = NSWorkspace.shared.frontmostApplication,
+              !AXHandler.anyMenuOpen.value, ArrowQuickNav.elementsReturn == nil else { return }
+        let point = CGPoint(x: location.x, y: screen.frame.height - location.y)
+        var found: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(point.x), Float(point.y), &found) == .success, let hit = found,
+              TurnOverObject(element: hit).pid == front.processIdentifier else { return }
+        var field: TurnOverObject?
+        var up: AXUIElement? = hit
+        for _ in 0..<4 {
+            guard let e = up else { break }
+            let o = TurnOverObject(element: e)
+            if BrowseModeDocument.isTextEntry(o) { field = o; break }
+            up = e.element(kAXParentAttribute)
+        }
+        let part = PanesView.current(pid: front.processIdentifier)?.index(containing: hit)
+        if field != nil {
+            if let d = API.focusTreeInterceptor, d.webArea.pid == front.processIdentifier, !d.passThrough {
+                Log.io("quick nav places: clicked in a text field; focus mode")
+                d.disableAutoPassThrough = false
+                d.setPassThrough(true, announce: true)
+            }
+            ArrowQuickNav.fieldTookFocusMode()
+            enter(clickedPart: part, keepMode: true)
+        } else {
+            enter(clickedPart: part)
+        }
     }
 
     private static func play(_ cue: Cue) {

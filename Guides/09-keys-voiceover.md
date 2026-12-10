@@ -73,7 +73,7 @@ Switch styles with Command Control Comma, then K. Waypoint's own commands behind
 | Waypoint S | Reads the sentence (VO-S) |
 | Waypoint Semicolon | Locks or unlocks the VO keys: every key is a VO key until unlocked (VO-Semicolon) |
 | Waypoint Slash | Labels the item, and more: the plugin maker (VO-Slash) |
-| Waypoint Space | Activates the item under the VoiceOver cursor (VO-Space) |
+| Waypoint Space | In a document switches browse and focus mode; elsewhere activates the item under the VoiceOver cursor (VO-Space) |
 | Waypoint T | Reads the text attributes (VO-T) |
 | Waypoint Tab | The next key goes to the application untouched (VO-Tab) |
 | Waypoint U | The rotor: headings, links, form controls, landmarks… Left and Right change kind (VO-U) |
