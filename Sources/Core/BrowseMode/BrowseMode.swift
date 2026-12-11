@@ -1335,6 +1335,9 @@ public final class BrowseModeDocument: ScriptableObject {
     public internal(set) var selectionAnchor: Int?
     /// Where the virtual caret was when the focus last moved (followed or set). Tab from there is the browser's own.
     var positionAtFocus = -1
+    /// The page's own focus and caret follow the reading position when focus mode starts (BrowseModeFocusSync.swift).
+    package var focusSync: FocusSyncRecord?
+    package var focusSyncQuietUntil = Date.distantPast
     /// The control the virtual caret last followed the focus to, and whether the focus now arriving comes from outside
     /// the document (set as the focus is presented). Returns keep the browse position unless automatic editing resumes.
     var lastFocusElement: AXUIElement?

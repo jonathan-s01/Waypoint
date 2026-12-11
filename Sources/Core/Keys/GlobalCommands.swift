@@ -368,6 +368,8 @@ public final class GlobalCommands: ScriptableObject {
             let browse = d.passThrough
             let sounded = VoiceOverSounds.play(browse ? "QuickNavOn.wav" : "QuickNavOff.wav")
             d.setPassThrough(!d.passThrough, announce: true, playSound: !sounded, manual: true)
+            // NVDA: the page's focus and caret go to the reading position, so focus mode starts from there.
+            if d.passThrough { d.syncPageToReadingPosition() }
             ArrowQuickNav.resetForModeSwitch()
             QuickNavPlaces.remember(.focusMode(d.passThrough), .arrows(ArrowQuickNav.on))
         }

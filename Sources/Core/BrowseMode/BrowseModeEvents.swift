@@ -26,6 +26,8 @@ extension BrowseModeDocument {
         switch event.kind {
         case .gainFocus:
             let navigated = refreshIfNavigated()
+            // The focus our own sync to the reading position brought: kept as it is, and the mode still reported.
+            if consumeFocusSyncEvent(event.obj) { return }
             if let accepted = acceptCaretFocus(event.obj) {
                 reportFocus = accepted
                 return
@@ -225,6 +227,10 @@ extension BrowseModeDocument {
             if let x = currentHiddenFocus?.control, x.isSame(event.obj.element), event.obj.name.isEmpty, ["AXGroup", "AXUnknown"].contains(x.role) {
                 Speech.speakMessage(Self.unlabelledControlWords, remember: false)
             }
+        case .caret:
+            // The selection our sync wrote is not a move of the person's caret: not read.
+            if isFocusSyncEcho { return }
+            next()
         default:
             next()
         }
