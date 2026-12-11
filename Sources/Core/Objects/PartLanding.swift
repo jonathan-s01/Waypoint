@@ -63,7 +63,9 @@ public enum PartLanding {
             let role = a[kAXRoleAttribute] as? String ?? "?"
             if lists.contains(role) {
                 if found == nil, let row = x.elements(kAXSelectedRowsAttribute).first(where: AreaMenu.canTakeFocus) { found = Current(element: row, isChoice: false) }
-                continue
+                // A web list has no rows: its items are groups holding buttons, and the page marks the current one with
+                // aria-current (plaintasks' sidebar, 11 Dec 2026), so it is entered.
+                if !x.elements(kAXRowsAttribute).isEmpty { continue }
             }
             let current = isCurrent(role: role, selected: a[kAXSelectedAttribute] as? Bool, value: (a[kAXValueAttribute] as? NSNumber)?.intValue,
                                     ariaCurrent: a["AXARIACurrent"] as? String)

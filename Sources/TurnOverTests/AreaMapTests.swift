@@ -176,6 +176,46 @@ func areaMapTests() {
         let areas = AreaMap.classify(t.els, window: win)
         expect(areas.map(\.name), ["Global", "Chats", "Message List"])
     }
+    test("areas: a web page's unnamed main landmark is a pane even when its list is short (plaintasks, 11 Dec 2026)") {
+        var t = Tree()
+        let win = CGRect(x: 410, y: 140, width: 1100, height: 800)
+        let w = t.add(-1, "AXWindow", "", 410, 140, 1100, 800)
+        let page = t.add(w, "AXWebArea", "plaintasks", 410, 172, 1100, 768)
+        let nav = t.add(page, "AXGroup", "Lists", 410, 378, 240, 562, sub: "AXLandmarkNavigation")
+        t.add(nav, "AXList", "", 410, 386, 223, 554)
+        let main = t.add(page, "AXGroup", "", 650, 378, 860, 562, sub: "AXLandmarkMain")
+        t.add(main, "AXHeading", "All open tasks", 662, 386, 836, 31)
+        t.add(main, "AXList", "All open tasks", 662, 479, 836, 73)
+        let areas = AreaMap.classify(t.els, window: win)
+        expect(areas.map(\.name), ["Global", "Lists", "All open tasks"])
+        var u = Tree()
+        let uw = u.add(-1, "AXWindow", "", 410, 140, 1100, 800)
+        let up = u.add(uw, "AXWebArea", "plaintasks", 410, 172, 1100, 768)
+        u.add(up, "AXGroup", "Lists", 410, 378, 240, 562, sub: "AXLandmarkNavigation")
+        u.add(up, "AXGroup", "", 650, 378, 860, 562, sub: "AXLandmarkMain")
+        expect(AreaMap.classify(u.els, window: win).map(\.name), ["Global", "Lists", "Main"])
+    }
+    test("areas: a web app's header and view tabs are areas of their own, ahead of its panes (plaintasks, 11 Dec 2026)") {
+        var t = Tree()
+        let win = CGRect(x: 410, y: 140, width: 1100, height: 800)
+        let w = t.add(-1, "AXWindow", "", 410, 140, 1100, 800)
+        let page = t.add(w, "AXWebArea", "plaintasks", 410, 172, 1100, 768)
+        let head = t.add(page, "AXGroup", "", 410, 172, 1100, 161, sub: "AXLandmarkBanner")
+        for (i, n) in ["Search", "Lists panel", "Details panel"].enumerated() { t.add(head, "AXButton", n, 420 + CGFloat(i) * 120, 230, 100, 40) }
+        let tabs = t.add(page, "AXGroup", "Views of My list", 410, 332, 1100, 47, sub: "AXLandmarkNavigation")
+        for (i, n) in ["Open", "By file", "Completed"].enumerated() { t.add(tabs, "AXButton", n, 420 + CGFloat(i) * 120, 335, 100, 40) }
+        let nav = t.add(page, "AXGroup", "Lists", 410, 378, 240, 562, sub: "AXLandmarkNavigation")
+        for i in 0..<3 { t.add(nav, "AXButton", "List \(i)", 410, CGFloat(390 + i * 40), 223, 30) }
+        let main = t.add(page, "AXGroup", "", 650, 378, 508, 562, sub: "AXLandmarkMain")
+        t.add(main, "AXList", "Tasks", 662, 479, 480, 300)
+        let side = t.add(page, "AXGroup", "Details", 1158, 378, 352, 562, sub: "AXLandmarkComplementary")
+        for i in 0..<4 { t.add(side, "AXTextField", "Field \(i)", 1172, CGFloat(420 + i * 50), 311, 40) }
+        let areas = AreaMap.classify(t.els, window: win)
+        expect(areas.map(\.name), ["Global", "Header", "Views of My list", "Lists", "Tasks", "Details"])
+        expect(areas[1].tools.count, 3)
+        expect(areas[2].tools.count, 3)
+        expect(areas[0].tools.count, 0)
+    }
     test("areas: a control is read with its kind and state") {
         expect(AreaMap.label(AreaElement(parent: 0, role: "AXCheckBox", name: "Wrap text", value: "1", frame: .zero)), "Wrap text, check box, on")
         expect(AreaMap.label(AreaElement(parent: 0, role: "AXButton", name: "Back", frame: .zero)), "Back, button")
