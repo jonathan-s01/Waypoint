@@ -45,6 +45,9 @@ nonisolated public enum AreaMap {
     /// a list under 100 points tall (0 or 1 task), was not found, so the page collapsed to one area (11 Dec 2026).
     static let landmarkNames: [String: String] = ["AXLandmarkMain": "Main", "AXLandmarkNavigation": "Navigation", "AXLandmarkComplementary": "Side"]
 
+    /// The landmarks that make a wide, short bar of a web app an area of its own, and its name when it has none.
+    static let bandLandmarks: [String: String] = ["AXLandmarkBanner": "Header", "AXLandmarkNavigation": "Navigation"]
+
     public static let maxTools = 80
     public static let maxBandTools = 150
 
@@ -218,6 +221,23 @@ nonisolated public enum AreaMap {
         let paneCount = columns.filter { areas[$0].kind == .pane }.count
 
         let soleWebPage = paneCount == 1 && columns.count == 1 && columns.first.flatMap { areas[$0].element }.map { els[$0].role == "AXWebArea" } == true
+
+        // A web app's header and its wide navigation strip (tabs, views) are areas of their own, not Global's: the page
+        // is then a layout of panes, so its landmarks say what the bars are (plaintasks, 11 Dec 2026: Right Option 0
+        // listed the header, the view tabs and more as one pile).
+        if !soleWebPage, !columns.isEmpty {
+            var bands = Set<Int>()
+            for i in 0..<n where bandLandmarks[els[i].subrole] != nil {
+                let f = els[i].frame.intersection(window)
+                guard count[i] >= 2, f.width >= W * 0.6, f.height > 0, f.height <= H * 0.25 else { continue }
+                var p = els[i].parent, inside = false
+                while p >= 0 { if isPane.contains(p) || bands.contains(p) { inside = true; break }; p = els[p].parent }
+                if inside { continue }
+                areas.append(Area(name: els[i].name.isEmpty ? bandLandmarks[els[i].subrole]! : els[i].name, kind: .band, frame: f, element: i, tools: []))
+                marks[i] = .band(areas.count - 1)
+                bands.insert(i)
+            }
+        }
 
         // Which area owns a control that sits in a strip, a toolbar or loose.
         func geometric(_ i: Int, loose: Bool) -> Int {

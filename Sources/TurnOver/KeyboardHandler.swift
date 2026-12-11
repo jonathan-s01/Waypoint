@@ -84,6 +84,29 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
     private var arrowDownAt = Date()
     private var arrowChorded = false
     private var arrowRepeated = false
+    /// The held arrow's move is made after `arrowWait` if no second arrow has joined by then (11 Dec 2026: it waited for
+    /// the release, so each move came the key's hold time late, 40 to 155 ms). Shared by the keyboard thread and the main
+    /// thread's timer, so only touched through `arrowWaiting`, under its lock: `token` names the press the timer is
+    /// for; `waiting` is true until the timer, a release or a second arrow takes it; `moved` says the timer made the move.
+    private struct ArrowWait { var token = 0; var waiting = false; var moved = false }
+    private let arrowWaitState = Locked(ArrowWait())
+    static let arrowWait: TimeInterval = 0.040
+    private func arrowWaiting<R>(_ body: (inout ArrowWait) -> R) -> R {
+        arrowWaitState.lock.lock(); defer { arrowWaitState.lock.unlock() }
+        return body(&arrowWaitState.unsafeValue)
+    }
+    /// A first arrow went down: after the wait, if it is still alone, it moves.
+    private func armArrowWait(_ name: String) {
+        let token = arrowWaiting { w -> Int in w.token += 1; w.waiting = true; w.moved = false; return w.token }
+        onMain(after: Self.arrowWait) { [self] in
+            let go = arrowWaiting { w -> Bool in
+                guard w.waiting, w.token == token else { return false }
+                w.waiting = false; w.moved = true
+                return true
+            }
+            if go { ArrowQuickNav.single(name) }
+        }
+    }
     /// With Quick Nav off: the bare arrow physically held (passed to the app as usual), so Left and Right pressed
     /// together can turn Quick Nav on, as VoiceOver's do (13 Oct 2026: they turned it off, never on).
     private var arrowDownWhileOff = QuickNavChord()
@@ -864,7 +887,8 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             arrowDownWhileOff.up(code: code)
             guard code == arrowHeld else { return nil }   // the chord's second arrow is let go through `quarantined`
             arrowHeld = nil
-            if !arrowChorded && !arrowRepeated {
+            let movedAlready = arrowWaiting { w -> Bool in let m = w.moved; w.waiting = false; w.moved = false; return m }
+            if !arrowChorded && !arrowRepeated && !movedAlready {
                 // Timed for the log: how long the key was held (the move waits for its release) and how long the move took.
                 let held = Int(Date().timeIntervalSince(arrowDownAt) * 1000), released = Date()
                 onMain {
@@ -911,6 +935,16 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
         onMain { BrowseModeDocument.keyBypassedInputManager() }
         let repeating = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
         if let first = arrowHeld, first != code, let firstName = Self.arrowNames[first] {
+            // The first arrow's move was made after its wait: a second arrow now is a new press, not a chord.
+            let movedAlready = arrowWaiting { w -> Bool in let m = w.moved; w.waiting = false; w.moved = false; return m }
+            if movedAlready, !arrowChorded {
+                if !(event.getIntegerValueField(.keyboardEventAutorepeat) != 0) {
+                    quarantined.insert(first)
+                    arrowHeld = code; arrowDownAt = Date(); arrowChorded = false; arrowRepeated = false
+                    armArrowWait(name)
+                }
+                return .some(nil)
+            }
             // The second arrow of a chord, held, repeats: that is not another chord (10 Dec 2026; Up and Down held
             // together ran the default action again at every repeat).
             if repeating { return .some(nil) }
@@ -930,10 +964,13 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
         if repeating {
             guard !arrowChorded else { return .some(nil) }
             arrowRepeated = true
+            // The press's own move, if the wait did not make it first, is this repeat's.
+            arrowWaiting { w in w.waiting = false }
             onMain { ArrowQuickNav.single(name) }
             return .some(nil)
         }
         arrowHeld = code; arrowDownAt = Date(); arrowChorded = false; arrowRepeated = false
+        armArrowWait(name)
         return .some(nil)
     }
 
