@@ -43,6 +43,7 @@ first letter, TurnOver F searches, Escape closes and leaves the focus where it w
 - A band of 12 or more controls that is not a toolbar (Excel's ribbon, VS Code's status bar) is its own area. Narrow
   full-height rails go to Global. A column at the right edge (12 to 35% of the window, 3 or more controls) is the side panel.
 - A page and nothing else (a browser): everything outside the page is Global.
+- A web page's big landmarks (main, navigation, complementary) are panes even with no accessible name (11 Dec 2026: plaintasks' unnamed `<main>` with 0 or 1 task was not found, and the whole page became one area). Landing in a list takes the item the page marks `aria-current`, also in a web list that has no rows.
 
 ## The second reader (review layer)
 

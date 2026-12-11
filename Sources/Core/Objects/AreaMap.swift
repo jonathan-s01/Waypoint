@@ -41,6 +41,10 @@ nonisolated public enum AreaMap {
     static let excludedContainers: Set<String> = ["AXRow", "AXCell", "AXTable", "AXOutline", "AXList", "AXMenu", "AXMenuBar", "AXMenuItem", "AXColumn"]
     static let paneRoles: Set<String> = ["AXOutline", "AXTable", "AXList", "AXWebArea", "AXTextArea", "AXScrollArea", "AXLayoutArea", "AXGrid", "AXBrowser"]
 
+    /// A web page's big landmarks count as panes even without a name: plaintasks' `<main>` was unnamed and, holding
+    /// a list under 100 points tall (0 or 1 task), was not found, so the page collapsed to one area (11 Dec 2026).
+    static let landmarkNames: [String: String] = ["AXLandmarkMain": "Main", "AXLandmarkNavigation": "Navigation", "AXLandmarkComplementary": "Side"]
+
     public static let maxTools = 80
     public static let maxBandTools = 150
 
@@ -167,7 +171,7 @@ nonisolated public enum AreaMap {
             let f = e.frame.intersection(window)
             guard f.width >= 120, f.height >= 100 else { return false }
             if paneRoles.contains(e.role) { return true }
-            return e.role == "AXGroup" && !e.name.isEmpty && f.width >= W * 0.15 && f.height >= H * 0.4
+            return e.role == "AXGroup" && (!e.name.isEmpty || landmarkNames[e.subrole] != nil) && f.width >= W * 0.15 && f.height >= H * 0.4
         }
         let candidates = (0..<n).filter(isCandidate)
         var dropped = Set<Int>()
@@ -193,7 +197,7 @@ nonisolated public enum AreaMap {
         for c in panes {
             var name = els[c].name
             if name.isEmpty, let inner = (c + 1..<end[c]).first(where: { paneRoles.contains(els[$0].role) && !els[$0].name.isEmpty }) { name = els[inner].name }
-            if name.isEmpty { name = fallbackName(els[c].role) }
+            if name.isEmpty { name = landmarkNames[els[c].subrole] ?? fallbackName(els[c].role) }
             areas.append(Area(name: name, kind: .pane, frame: els[c].frame.intersection(window), element: c, tools: []))
             paneAreaIndex[c] = areas.count - 1
             marks[c] = .pane(areas.count - 1)
