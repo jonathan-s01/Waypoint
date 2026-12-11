@@ -44,6 +44,7 @@ extension AXHandler {
         ("blank frame", ruleBlankFrame),
         ("empty web area, no key pressed", ruleEmptyWebAreaUnbidden),
         ("field still has the keys", ruleFieldStillHasKeys),
+        ("page over a field inside it", ruleWebAreaOverField),
         ("reported twice", ruleReportedTwice),
         ("no role", ruleNoRole),
         ("nameless container", ruleNamelessContainer),
@@ -340,6 +341,23 @@ extension AXHandler {
             return .ignore
         }
         return .go(target)
+    }
+
+    /// The text field inside this page that the application itself names as its focus, if there is one. Waypoint: the
+    /// new Outlook reports its page as the focus, and the keyboard is in the message field inside it. With the page
+    /// as the focus every typed letter was read from the page, which has no text, and the field was never read
+    /// (11 Dec 2026, Outlook compose; the log had caret news from the field and no focus news after the page's).
+    static func fieldInPage(_ page: AXUIElement, pid: pid_t) -> AXUIElement? {
+        guard let focused = AXUIElementCreateApplication(pid).element(kAXFocusedUIElementAttribute), !focused.isSame(page),
+              ["AXTextArea", "AXTextField", "AXComboBox", "AXSearchField"].contains(focused.role), focused.isInside(page) else { return nil }
+        return focused
+    }
+
+    /// A page reported as the focus while the application's own focus is a field inside it: the field is the focus.
+    func ruleWebAreaOverField(_ target: AXUIElement, _ pid: pid_t, _ element: AXUIElement) -> FocusVerdict {
+        guard target.role == "AXWebArea", let field = Self.fieldInPage(target, pid: pid) else { return .go(target) }
+        Log.io("focus to the page while the application's focus is the \(field.role) inside it; the field taken instead")
+        return .follow(field)
     }
 
     /// Two references to one control: the same role, the same frame.

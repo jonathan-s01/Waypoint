@@ -941,6 +941,27 @@ func focusRuleTests() {
             check(focusIs(23), "the second reference to the switch is not a new focus")
         }
     }
+    /// New Outlook's compose window: a page (31) with the message field (32) inside it, the field the application's focus.
+    func composePage() -> AXFixture {
+        var f = AXFixture(app: "Outlook", bundle: "o", recorded: "", root: 30, application: 9, focus: 32, nodes: [])
+        f.nodes = [
+            .init(id: 30, attrs: ["AXRole": .string("AXWindow"), "AXSubrole": .string("AXStandardWindow"), "AXTitle": .string("New message"), "AXParent": .element(9),
+                                  "AXChildren": .elements([31]), "AXFocused": .bool(false)]),
+            .init(id: 31, attrs: ["AXRole": .string("AXWebArea"), "AXURL": .url("https://outlook.example/compose"), "AXParent": .element(30), "AXWindow": .element(30),
+                                  "AXChildren": .elements([32])]),
+            .init(id: 32, attrs: ["AXRole": .string("AXTextArea"), "AXParent": .element(31), "AXWindow": .element(30), "AXFocused": .bool(true), "AXValue": .string("Hello there"),
+                                  "AXSelectedTextRange": .range(11, 0), "AXNumberOfCharacters": .number(11)]),
+            .init(id: 9, attrs: ["AXRole": .string("AXApplication"), "AXTitle": .string("Outlook"), "AXChildren": .elements([30]), "AXWindows": .elements([30]),
+                                 "AXFocusedWindow": .element(30), "AXMainWindow": .element(30), "AXFocusedUIElement": .element(32)]),
+        ]
+        return f
+    }
+    test("focus rules: a page reported while the field inside it is the application's focus gives way to the field") {
+        playing(composePage()) {
+            AXHandler.shared.focusChanged(AXReplay.element(31), pid: 900_009)
+            check(focusIs(32), "the message field is the focus, not its page")
+        }
+    }
     test("focus rules: a text area reported again is set aside without its whole text read") {
         playing(standIn()) {
             AXHandler.shared.focusChanged(AXReplay.element(25), pid: 900_009)

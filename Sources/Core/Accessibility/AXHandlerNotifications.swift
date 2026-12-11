@@ -91,6 +91,13 @@ extension AXHandler {
                 self.focusChanged(f, pid: pid)
             }
         case kAXSelectedTextChangedNotification:
+            // Waypoint: the page is the reader's focus and the caret moves in a field inside it that the application
+            // names as its focus without saying so (new Outlook's compose field, 11 Dec 2026): the field is the focus.
+            if let f = API.focusObject, f.pid == pid, f.axRole == "AXWebArea", !f.isSameElement(as: element),
+               let field = Self.fieldInPage(f.element, pid: pid), field.isSame(element) {
+                Log.io("caret in the \(field.role) inside the page the reader holds, and the application's focus is that field; taken as the focus")
+                focusChanged(field, pid: pid)
+            }
             EventHandler.queue(Event(.caret, object(for: element)))
         case kAXValueChangedNotification:
             // Safari sends a thousand of these a second for dying elements while a page loads; only the focus's matter,
