@@ -238,7 +238,9 @@ public enum InputManager {
            let f = API.focusObject, f.role == .passwordEdit, let front = NSWorkspace.shared.frontmostApplication?.processIdentifier,
            front != f.element.pid {
             Log.io("input held back: TurnOver's focus is a password field in pid \(f.element.pid), the keyboard is with pid \(front)")
+            let isCurrent = SystemPrompts.shared.monitoringCheck()
             DispatchQueue.main.async {
+                guard isCurrent() else { return }
                 Tones.edge()
                 Speech.speakMessage(String(localized: "Not typed. The keyboard is not in this password field yet. Trying again; then type.", comment: "Spoken message"))
                 SystemPrompts.shared.giveKeyboard(to: f.element)
@@ -305,7 +307,14 @@ public enum InputManager {
         FormattingFeedback.shared.keyWillPassThrough(gesture)
         DispatchQueue.main.async { notePassedThrough(gesture) }
         // An unbound TurnOver chord does nothing; the letter must not reach the document.
-        if gesture.isTurnOverModifier { return true }
+        // 10 Dec 2026: the maintainer heard silence for TurnOver+O (NVDA keys, an app TurnOver reads; log "kb:turnover+o",
+        // nothing after). Here a chord with the TurnOver key that no script, keymap entry or module handles ends, in any
+        // keyboard style, so it makes the low tone VoiceOver-led reading makes, once per press (not on key repeat).
+        // Input help never comes this far: it describes every key above.
+        if gesture.isTurnOverModifier {
+            if !gesture.isRepeat { DispatchQueue.main.async { Tones.unmappedReaderChord() } }
+            return true
+        }
         // The key goes to the application. A system prompt's Return on a button that is not the default goes as Space
         // (SystemPrompts.returnGoesOn, asked by `handleKeyDown` or at the key's turn in the ordered lane); what follows
         // a passed key, above, is still told of the key that was pressed.

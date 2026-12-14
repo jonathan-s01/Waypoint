@@ -39,6 +39,16 @@ public enum Edition {
     /// TurnOver's issues on GitHub: Send feedback and app requests open its forms there, filled in.
     public static let issuesURL = "https://github.com/TurnOver-For-Mac/turnover/issues"
 
+    /// The apps TurnOver reads alongside VoiceOver from the start (CoExist, build 26, 10 Dec 2026): the maintainer's
+    /// list, by ear. The rest of the Mac stays with VoiceOver. An app is added here in the update that makes it work
+    /// well (the maintainer, 10 Dec 2026), and CoexistOnboarding.addNewApps gives it to existing CoExist users once.
+    /// Keep the welcome page "Which apps TurnOver reads" (main.swift) naming the same apps.
+    public static let coexistApps = [
+        "com.apple.mail", "com.apple.Safari", "com.microsoft.Word", "com.apple.MobileSMS", "net.whatsapp.WhatsApp",
+        "com.apple.Music", "com.apple.podcasts", "com.apple.TV", "com.apple.AppStore", Games.steamBundle,
+        "com.apple.Terminal",
+    ]
+
     public static let supportedApps: [(bundle: String, name: String)] = [
         ("com.apple.mail", "Mail"),
         ("com.apple.Safari", "Safari"),
@@ -49,6 +59,7 @@ public enum Edition {
         // Previews, off until turned on (6 Oct 2026).
         ("com.apple.finder", "Finder (preview, off until you turn it on)"),
         ("com.anthropic.claudefordesktop", "Claude (preview, off until you turn it on)"),
+        ("com.openai.codex", "Codex (preview, off until you turn it on)"),
         ("com.apple.TextEdit", "TextEdit (preview, off until you turn it on)"),
         ("com.apple.AppStore", "App Store (preview, off until you turn it on)"),
         ("com.apple.Music", "Music (preview, off until you turn it on)"),
@@ -64,10 +75,13 @@ public enum Edition {
     /// Apps added on one Mac only, for trying out before testers get them (TextEdit, 6 Oct 2026): the
     /// "devApps" default, a list of bundle identifiers. Testers' Macs have none.
     public static var devApps: [(bundle: String, name: String)] {
-        (UserDefaults.standard.stringArray(forKey: "devApps") ?? []).map { b in
+        devAppBundles.map { b in
             (b, NSWorkspace.shared.urlForApplication(withBundleIdentifier: b).map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } ?? b)
         }
     }
+
+    // 11 Dec 2026: foreground checks need only membership. Resolve display names for the app list on demand.
+    private static var devAppBundles: [String] { UserDefaults.standard.stringArray(forKey: "devApps") ?? [] }
 
     /// Whether TurnOver may lead in an application: the supported ones, this Mac's own extras, and any unverified
     /// app the user has given to TurnOver in Apps, Other apps on this Mac.
@@ -79,7 +93,7 @@ public enum Edition {
     public static func isVerified(_ bundle: String) -> Bool {
         // Steam and Steam Helper (Big Picture's process) are TurnOver's own: the menu offered "make a plugin" for
         // "Steam Helper", and a tester went looking for one (a tester, AppleVis, 16 Oct 2026).
-        supportedApps.contains { $0.bundle == bundle } || devApps.contains { $0.bundle == bundle } || Games.leads(bundle)
+        supportedApps.contains { $0.bundle == bundle } || devAppBundles.contains(bundle) || Games.leads(bundle)
     }
 
     /// Plugins are on unless the "plugins" default turns them off (`defaults write com.turnover.reader plugins -bool false`).

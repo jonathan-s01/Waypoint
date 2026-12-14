@@ -125,6 +125,7 @@ The letters
   T: Switches the app in front between Waypoint and VoiceOver, and remembers it (also straight away: Command Control Shift T)
   D: Direct: every key goes straight to the app in front and neither Waypoint nor VoiceOver says anything there, for a game or app that speaks for itself. Command shortcuts (Command Tab, Command Q) still work. D again to leave; remembered
   A: Who reads: Waypoint in its apps, Waypoint everywhere, or VoiceOver everywhere
+  W: Requests Waypoint support for the app in front
   V: Copies your VoiceOver settings: voice, speed, pitch, verbosity
   K: Goes round the keyboard styles: VoiceOver keys, NVDA keys, JAWS keys
   J: "That was wrong": marks this moment for your next feedback report
@@ -312,13 +313,15 @@ Every key, JAWS keys.
 
 On a Mac keyboard
 
-- Insert doesn't exist, so every Insert, NVDA or JAWS key chord becomes Caps Lock.
+- The reader key is usually Caps Lock. You can also configure Insert on a keyboard that has it. In Desktop layout, keypad 0 can act as the reader key in keypad command mode.
 - The Mac's own shortcuts win. Where a Windows reader's key collides with a Mac shortcut (Command Comma opens
   every app's settings, Command Period cancels), the reader's command sits on a second key, listed on its page.
 - Windows' Control is often the Mac's Command for app shortcuts: copy, find, new tab. In screen reader chords it
   stays Control.
 - Home, End, Page Up and Page Down are Fn with the arrows on a laptop keyboard. F1 to F12 need Fn unless the Mac
   is set to use them as standard function keys.
+
+For shortcuts that work while VoiceOver reads a CoExist app, see NVDA and JAWS keys where VoiceOver reads.
 
 In every style
 
@@ -366,10 +369,66 @@ CoExist (experimental)
 CoExist is an older way of working, kept as an experiment and off unless you turn it on (Settings, Screen reader
 behaviour, Experimental). With it, VoiceOver keeps running beside Waypoint and is silenced at the sound level wherever
 Waypoint reads; VoiceOver is heard in the apps you give it, in password fields and in macOS's own prompts. Waypoint's
-own braille is off while it's on, as VoiceOver keeps the display. Changing it restarts Waypoint.
+own braille is off while it's on, as VoiceOver keeps the display. Changing it restarts Waypoint. It needs macOS 14.2 or later; on earlier versions Waypoint works
+the usual way.
 
-It can leave a Mac silent if macOS asks for audio permission while VoiceOver is muted, and a macOS or VoiceOver update
-could change how it behaves. Please report anything odd.
+Who reads what
+
+With CoExist on, VoiceOver stays on all the time. TurnOver reads the apps given to it, and VoiceOver reads the rest.
+In an app TurnOver reads, VoiceOver is silenced at the sound level so you hear one voice; in every other app VoiceOver
+speaks as it always does. Which apps TurnOver reads depends on the mode you choose (see Keeping some apps with
+VoiceOver). Command Control Shift T changes the reader for the app in front.
+
+Braille
+
+VoiceOver keeps your braille display for as long as CoExist is on, in every app. TurnOver does not drive the display
+at all in that time, so there is no TurnOver braille, even in the apps it reads. If you need TurnOver's braille, turn
+CoExist off and use the swap above.
+
+Alerts, passwords and prompts
+
+In an app TurnOver reads, TurnOver reads that app's own alerts and its password fields. What you type into a password
+field is never spoken or logged. In an app VoiceOver reads, VoiceOver reads them. TurnOver's watcher for macOS's own
+prompts (passwords, Touch ID, "Allow" questions) keeps running while it has stepped back, so for a prompt of that
+kind you may hear TurnOver as well as VoiceOver, and a prompt that needs a real key press may need one. If macOS asks
+for audio permission while VoiceOver is muted, you may hear nothing.
+
+The TurnOver menu
+
+Where VoiceOver reads, press Command Control Comma and then M to open TurnOver's menu. The same layer has S
+for settings, T for the reader, D for Direct and A for the reading mode; any other key reads you the list. Some of
+its commands, such as the menu, borrow TurnOver for a moment and then hand back. An app's own plugin commands are not
+in the list where VoiceOver reads.
+
+NVDA and JAWS keys where VoiceOver reads
+
+In Settings, under Keyboard, turn on NVDA and JAWS keys where VoiceOver reads too. Use the reader key with N in NVDA style, or with Control Shift J in JAWS style, to open TurnOver’s menu. VoiceOver continues to speak in the app.
+
+- Switch apps. Option Tab opens the application chooser. With VoiceOver leading, choose an app in VoiceOver’s Application Chooser. For the Mac app switcher, hold Command, press Tab until you reach the app you want, then release Command. Add Shift while holding Command to go backwards.
+- Edit text. Control C copies, Control X cuts, Control V pastes, Control Z undoes, and Control A selects all in ordinary editors. Control with Left or Right moves by word. Your usual Command shortcuts also work. Terminal keeps its Control keys. Browsers and Excel keep their own Home and End behaviour.
+- Use Windows shortcuts. Left Option acts as the Windows key. Option-letter actions work only when TurnOver knows that focus is on a non-editable item; Option E opens Finder, Option R opens Spotlight, Option B reaches the status menus, and Option T reaches the Dock. Control Shift Escape opens Force Quit. Shift F10 and the Application key open a shortcut menu.
+- Browse a web page. Use H for the next heading, K for the next link, and Shift with either letter to go backwards. Ordinary letters type in an edit field. The reader key with Space switches between browse and focus mode. Escape returns to browsing when the document itself has focus. In JAWS style, the reader key with Z does this too. The reader key with Shift Space toggles single-letter navigation separately.
+- Use browser shortcuts. Use Control L for the address bar. The Windows Alt D shortcut for the address bar has been removed. While browsing, or when TurnOver confirms focus is on a noneditable control in the browser, F6 also goes to the address bar, F5 reloads, Control D bookmarks the page and Control H opens history. Command D is the browser’s usual bookmark shortcut.
+- Use VoiceOver menus. When a VoiceOver menu, the rotor or the application chooser opens, use the arrow keys, Return, Escape and letters in that menu. VoiceOver’s own shortcuts, including VO M, VO D and VO Shift M, still work.
+- Recognise an unavailable command. A low tone means the requested action is unavailable there. Some searches use VoiceOver’s AppleScript control setting. For example, with AppleScript control off, a numbered heading search goes to a heading of any level. Commands that need TurnOver’s own review position or document buffer work when TurnOver reads the app.
+
+With the NVDA Desktop layout, the NVDA key with Up Arrow reads the current line and Down Arrow reads from the
+VoiceOver cursor onwards. Add Shift to Up Arrow to hear selected text. Hold Control with the NVDA key and use the
+arrows to change VoiceOver’s current speech setting or choose another setting. The NVDA key with End reports the
+application’s status bar.
+
+With NVDA Desktop, press keypad Clear to switch between commands and numbers. In command mode, use 7, 8 and 9
+for lines, 4, 5 and 6 for words, and 1, 2 and 3 for characters. Hold keypad 0 as the reader key if Insert is
+unconfigured. The JAWS Desktop keypad uses its own layout. JAWS with keypad 7 or 9 reads from the start of the
+line to the caret or from the caret to the end. JAWS with Shift J or Shift L does the same in a supported editor.
+Press the same command again quickly to spell up to 500 characters while the editor and caret stay in place.
+
+In either Laptop layout the keypad starts by typing numbers. If Insert is configured as a reader key, press
+keypad Clear until you hear “keypad commands” to enable the NVDA keypad layout for this CoExist session.
+Clear switches back to numbers. Physical Control and Option together still invoke VoiceOver’s own commands.
+
+VoiceOver AppleScript control is needed for previous and next character, laptop speech rate changes, page
+review, mouse tracking, speech mute and audio ducking.
 
 
 TROUBLESHOOTING AND FEEDBACK
@@ -531,7 +590,7 @@ could expose what a person reads or types is best reported privately, through th
 
 VOICEOVER KEYS: EVERY KEY
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 10 Dec 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 14 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The VoiceOver keys style (the Mac style): VoiceOver's own keys, doing what they do in VoiceOver. Waypoint in a key means the Waypoint key: Control and Option together (VO), or Caps Lock. Keys VoiceOver has that aren't listed here go to VoiceOver as usual where VoiceOver reads, and do nothing special where Waypoint reads. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -897,6 +956,20 @@ Claude
   Up arrow: Reads the selected Claude command
   Waypoint Shift R: Reads Claude's latest reply
 
+Codex
+
+  Key: What it does
+  Control 1: Switches to a numbered Codex chat
+  Control 2: Switches to a numbered Codex chat
+  Control 3: Switches to a numbered Codex chat
+  Control 4: Switches to a numbered Codex chat
+  Control 5: Switches to a numbered Codex chat
+  Control 6: Switches to a numbered Codex chat
+  Control 7: Switches to a numbered Codex chat
+  Control 8: Switches to a numbered Codex chat
+  Control 9: Switches to a numbered Codex chat
+  Waypoint Shift R: Reads the latest Codex reply
+
 Contacts
 
   Key: What it does
@@ -927,16 +1000,13 @@ Discord
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
-Excel
-
-  Key: What it does
-  Waypoint Option C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
-
 Finder
 
   Key: What it does
+  Backspace: Goes to the enclosing folder (Windows: Backspace)
   Command Down arrow: Opens the selected item (Command Down); a folder is asked for again if Finder ignored it
   Command Up arrow: Goes to the enclosing folder (Command Up); asked for again if Finder ignored it
+  Delete: Moves the selection to the Bin (Windows: Delete)
   Down arrow: With Quick Look open, an arrow says the file the selection moved to
   Enter: Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down)
   F2: Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style)
@@ -981,23 +1051,7 @@ Keynote
   Space: While playing: the next or previous slide, read
   Up arrow: The previous or next slide, read (Keynote says nothing as it moves)
 
-Keynote
-
-  Key: What it does
-  Down arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  End: The previous or next slide, read (Keynote says nothing as it moves)
-  Enter: While playing: the next or previous slide, read
-  Home: The previous or next slide, read (Keynote says nothing as it moves)
-  Left arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  N: While playing: the next or previous slide, read
-  P: While playing: the next or previous slide, read
-  Page down: The previous or next slide, read (Keynote says nothing as it moves)
-  Page up: The previous or next slide, read (Keynote says nothing as it moves)
-  Right arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  Space: While playing: the next or previous slide, read
-  Up arrow: The previous or next slide, read (Keynote says nothing as it moves)
-
-Lassen
+Kindle
 
   Key: What it does
   Down arrow: Next line; on the page's last line, the next page
@@ -1052,6 +1106,39 @@ Messages
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
+Microsoft Excel
+
+  Key: What it does
+  Waypoint Option C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
+
+Microsoft Outlook
+
+  Key: What it does
+  A: In an event's window: lists who is invited
+  B: In an event's window: reads the invitation's text
+  C: Lists your calendars; Return shows or hides one
+  D: Day view
+  Down arrow: In an event's window: lists everything in it, to go through with Up and Down and change
+  Enter: In an event's window, on Delete: does not press it, and moves off it
+  Escape: In an event's window: closes it, back to the calendar
+  J: In an event's window: joins its Teams meeting
+  K: Work week view
+  Left arrow: The previous day, week or month
+  M: Month view
+  N: A new event, in its subject
+  Option Left arrow: A month back, in any view
+  Option Right arrow: A month forward, in any view
+  R: In an event's window: reads the event again
+  Right arrow: The next day, week or month
+  Shift Left arrow: A week back, in any view
+  Shift Right arrow: A week forward, in any view
+  Shift Slash: In an event's window: lists its keys
+  Slash: Goes to Outlook's search box
+  Space: In an event's window, on Delete: does not press it, and moves off it
+  T: Back to today
+  Up arrow: In an event's window: lists everything in it, from the end
+  W: Week view
+
 Microsoft Teams
 
   Key: What it does
@@ -1065,6 +1152,13 @@ Microsoft Teams
   Control Command 8: Straight to Message box
   Shift Tab: The previous part of the window
   Tab: The next part of the window: Search, Apps, Chat filters, Chat list, Chat tabs, Chat actions, Messages, Message box
+
+Microsoft Word
+
+  Key: What it does
+  Escape: In the ribbon, sidebar, status bar or toolbar: back to the document
+  Shift Tab: In a sheet: the previous control, its buttons included
+  Tab: In a sheet: the next control, its buttons included
 
 Music
 
@@ -1131,53 +1225,6 @@ Numbers
   Right arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
   Tab: Into the sheet's first table (Numbers selects nothing from the keyboard)
   Up arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-
-Numbers
-
-  Key: What it does
-  Down arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Enter: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Left arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Right arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Tab: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Up arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-
-Outlook
-
-  Key: What it does
-  A: In an event's window: lists who is invited
-  B: In an event's window: reads the invitation's text
-  C: Lists your calendars; Return shows or hides one
-  D: Day view
-  Down arrow: In an event's window: lists everything in it, to go through with Up and Down and change
-  Enter: In an event's window, on Delete: does not press it, and moves off it
-  Escape: In an event's window: closes it, back to the calendar
-  J: In an event's window: joins its Teams meeting
-  K: Work week view
-  Left arrow: The previous day, week or month
-  M: Month view
-  N: A new event, in its subject
-  Option Left arrow: A month back, in any view
-  Option Right arrow: A month forward, in any view
-  R: In an event's window: reads the event again
-  Right arrow: The next day, week or month
-  Shift Left arrow: A week back, in any view
-  Shift Right arrow: A week forward, in any view
-  Shift Slash: In an event's window: lists its keys
-  Slash: Goes to Outlook's search box
-  Space: In an event's window, on Delete: does not press it, and moves off it
-  T: Back to today
-  Up arrow: In an event's window: lists everything in it, from the end
-  W: Week view
-
-Pages
-
-  Key: What it does
-  Down arrow: In a table: the next cell that way
-  Escape: Out of the table, back to the text (Escape)
-  Left arrow: In a table: the next cell that way
-  Right arrow: In a table: the next cell that way
-  Up arrow: In a table: the next cell that way
 
 Pages
 
@@ -1274,12 +1321,6 @@ Shortcuts
   Key: What it does
   Escape: From the describe box to reading the folders and shortcuts, from the top
 
-Siri
-
-  Key: What it does
-  Shift Tab: In Spotlight: the previous control, the microphone included
-  Tab: In Spotlight: the next control, the microphone included
-
 Spotify
 
   Key: What it does
@@ -1287,6 +1328,12 @@ Spotify
   Command Left arrow: Sends Spotify's previous track shortcut and says previous track
   Command Right arrow: Sends Spotify's next track shortcut and says next track
   Command Up arrow: Sends Spotify's volume up shortcut and says louder
+
+Spotlight
+
+  Key: What it does
+  Shift Tab: In Spotlight: the previous control, the microphone included
+  Tab: In Spotlight: the next control, the microphone included
 
 System Settings
 
@@ -1368,14 +1415,7 @@ WhatsApp
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
-Word
-
-  Key: What it does
-  Escape: In the ribbon, sidebar, status bar or toolbar: back to the document
-  Shift Tab: In a sheet: the previous control, its buttons included
-  Tab: In a sheet: the next control, its buttons included
-
-Zoom.us
+Zoom
 
   Key: What it does
   Command Shift 2: Says who is speaking in the meeting
@@ -1392,11 +1432,13 @@ Zoom.us
 
 NVDA KEYS: EVERY KEY
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 10 Dec 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 14 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The NVDA keys style (the Windows style): NVDA's own keys, doing what they do in NVDA. Waypoint in a key means the NVDA key: Caps Lock, or Control and Option together. NVDA's Alt is the Mac's Command key, by position. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
 Switch styles with Command Control Comma, then K. Waypoint's own commands behind Command Control Comma are the same in every style: see The Waypoint layer.
+
+Option-letter Windows shortcuts work when Waypoint confirms that focus is on a noneditable item.
 
 Waypoint
 
@@ -1573,13 +1615,28 @@ Windows keys
 
   Key: What it does
   F10: Opens the application's menus; closes them if open (Windows: Alt or F10). Also Command on its own
+  Applications key: Opens the context menu, as Control+Return does (Windows: the Applications key, Shift+F10). Also right Option on its own
   Command F4: Quits the application (Windows: Alt+F4)
+  Control Escape: Moves to the Dock (Windows: the Windows key). Left Option on its own
   Control F4: Closes the window or tab (Windows: Control+F4)
+  Option A: Opens or closes Control Centre
   Option B: Status menus; lists the status menus at the right of the menu bar, Waypoint's own item last (Windows: Windows+B)
   Option D: Opens the Desktop folder in Finder, its items under the arrows (Windows: Windows+D)
+  Option E: Opens the home folder in Finder
+  Option I: Opens System Settings
+  Option M: Minimises all windows in the current app
+  Option N: Opens or closes Notification Centre
+  Option Period: Opens the emoji picker
+  Option R: Opens Spotlight
+  Option S: Opens Spotlight
+  Option T: Moves to the Dock (Windows: the Windows key). Left Option on its own
   Option Tab: Application chooser; lists every application with a window, system alerts too, to switch to (Windows: Windows+Tab, Task View)
   Shift F10: Opens the context menu, as Control+Return does (Windows: the Applications key, Shift+F10). Also right Option on its own
+  Control Command Backspace: Force quit, as Task Manager's key (Windows: Control+Shift+Escape)
+  Control Command Delete: Force quit, as Task Manager's key (Windows: Control+Shift+Escape)
   Control Shift Escape: Force quit, as Task Manager's key (Windows: Control+Shift+Escape)
+  Option Down arrow: Minimises the current window
+  Option Shift S: Starts a selection for a screenshot
 
 IN THE APPS
 
@@ -1673,6 +1730,20 @@ Claude
   Waypoint Shift R: Reads Claude's latest reply
   Waypoint Space: Activates Claude's focused menu item
 
+Codex
+
+  Key: What it does
+  Control 1: Switches to a numbered Codex chat
+  Control 2: Switches to a numbered Codex chat
+  Control 3: Switches to a numbered Codex chat
+  Control 4: Switches to a numbered Codex chat
+  Control 5: Switches to a numbered Codex chat
+  Control 6: Switches to a numbered Codex chat
+  Control 7: Switches to a numbered Codex chat
+  Control 8: Switches to a numbered Codex chat
+  Control 9: Switches to a numbered Codex chat
+  Waypoint Shift R: Reads the latest Codex reply
+
 Contacts
 
   Key: What it does
@@ -1703,19 +1774,13 @@ Discord
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
-Excel
-
-  Key: What it does
-  Waypoint Command C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
-  Waypoint F7: Elements list; lists the workbook's sheets and the cells with notes; Enter goes there (NVDA+F7)
-  Waypoint Option C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
-  Waypoint Space: Cell review; reads the cells around with the arrows, protected ones too; Escape stops (NVDA+Space in Excel)
-
 Finder
 
   Key: What it does
+  Backspace: Goes to the enclosing folder (Windows: Backspace)
   Command Down arrow: Opens the selected item (Command Down); a folder is asked for again if Finder ignored it
   Command Up arrow: Goes to the enclosing folder (Command Up); asked for again if Finder ignored it
+  Delete: Moves the selection to the Bin (Windows: Delete)
   Down arrow: With Quick Look open, an arrow says the file the selection moved to
   Enter: Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down)
   F2: Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style)
@@ -1760,23 +1825,7 @@ Keynote
   Space: While playing: the next or previous slide, read
   Up arrow: The previous or next slide, read (Keynote says nothing as it moves)
 
-Keynote
-
-  Key: What it does
-  Down arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  End: The previous or next slide, read (Keynote says nothing as it moves)
-  Enter: While playing: the next or previous slide, read
-  Home: The previous or next slide, read (Keynote says nothing as it moves)
-  Left arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  N: While playing: the next or previous slide, read
-  P: While playing: the next or previous slide, read
-  Page down: The previous or next slide, read (Keynote says nothing as it moves)
-  Page up: The previous or next slide, read (Keynote says nothing as it moves)
-  Right arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  Space: While playing: the next or previous slide, read
-  Up arrow: The previous or next slide, read (Keynote says nothing as it moves)
-
-Lassen
+Kindle
 
   Key: What it does
   Down arrow: Next line; on the page's last line, the next page
@@ -1831,6 +1880,42 @@ Messages
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
+Microsoft Excel
+
+  Key: What it does
+  Waypoint Command C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
+  Waypoint F7: Elements list; lists the workbook's sheets and the cells with notes; Enter goes there (NVDA+F7)
+  Waypoint Option C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
+  Waypoint Space: Cell review; reads the cells around with the arrows, protected ones too; Escape stops (NVDA+Space in Excel)
+
+Microsoft Outlook
+
+  Key: What it does
+  A: In an event's window: lists who is invited
+  B: In an event's window: reads the invitation's text
+  C: Lists your calendars; Return shows or hides one
+  D: Day view
+  Down arrow: In an event's window: lists everything in it, to go through with Up and Down and change
+  Enter: In an event's window, on Delete: does not press it, and moves off it
+  Escape: In an event's window: closes it, back to the calendar
+  J: In an event's window: joins its Teams meeting
+  K: Work week view
+  Left arrow: The previous day, week or month
+  M: Month view
+  N: A new event, in its subject
+  Option Left arrow: A month back, in any view
+  Option Right arrow: A month forward, in any view
+  R: In an event's window: reads the event again
+  Right arrow: The next day, week or month
+  Shift Left arrow: A week back, in any view
+  Shift Right arrow: A week forward, in any view
+  Shift Slash: In an event's window: lists its keys
+  Slash: Goes to Outlook's search box
+  Space: In an event's window, on Delete: does not press it, and moves off it
+  T: Back to today
+  Up arrow: In an event's window: lists everything in it, from the end
+  W: Week view
+
 Microsoft Teams
 
   Key: What it does
@@ -1844,6 +1929,17 @@ Microsoft Teams
   Control Command 8: Straight to Message box
   Shift Tab: The previous part of the window
   Tab: The next part of the window: Search, Apps, Chat filters, Chat list, Chat tabs, Chat actions, Messages, Message box
+
+Microsoft Word
+
+  Key: What it does
+  Escape: In the ribbon, sidebar, status bar or toolbar: back to the document
+  Shift Tab: In a sheet: the previous control, its buttons included
+  Tab: In a sheet: the next control, its buttons included
+  Waypoint Down arrow: In a table: the cell below, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
+  Waypoint Left arrow: In a table: the previous cell in the row, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
+  Waypoint Right arrow: In a table: the next cell in the row, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
+  Waypoint Up arrow: In a table: the cell above, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
 
 Music
 
@@ -1911,53 +2007,6 @@ Numbers
   Right arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
   Tab: Into the sheet's first table (Numbers selects nothing from the keyboard)
   Up arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-
-Numbers
-
-  Key: What it does
-  Down arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Enter: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Left arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Right arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Tab: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Up arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-
-Outlook
-
-  Key: What it does
-  A: In an event's window: lists who is invited
-  B: In an event's window: reads the invitation's text
-  C: Lists your calendars; Return shows or hides one
-  D: Day view
-  Down arrow: In an event's window: lists everything in it, to go through with Up and Down and change
-  Enter: In an event's window, on Delete: does not press it, and moves off it
-  Escape: In an event's window: closes it, back to the calendar
-  J: In an event's window: joins its Teams meeting
-  K: Work week view
-  Left arrow: The previous day, week or month
-  M: Month view
-  N: A new event, in its subject
-  Option Left arrow: A month back, in any view
-  Option Right arrow: A month forward, in any view
-  R: In an event's window: reads the event again
-  Right arrow: The next day, week or month
-  Shift Left arrow: A week back, in any view
-  Shift Right arrow: A week forward, in any view
-  Shift Slash: In an event's window: lists its keys
-  Slash: Goes to Outlook's search box
-  Space: In an event's window, on Delete: does not press it, and moves off it
-  T: Back to today
-  Up arrow: In an event's window: lists everything in it, from the end
-  W: Week view
-
-Pages
-
-  Key: What it does
-  Down arrow: In a table: the next cell that way
-  Escape: Out of the table, back to the text (Escape)
-  Left arrow: In a table: the next cell that way
-  Right arrow: In a table: the next cell that way
-  Up arrow: In a table: the next cell that way
 
 Pages
 
@@ -2055,12 +2104,6 @@ Shortcuts
   Key: What it does
   Escape: From the describe box to reading the folders and shortcuts, from the top
 
-Siri
-
-  Key: What it does
-  Shift Tab: In Spotlight: the previous control, the microphone included
-  Tab: In Spotlight: the next control, the microphone included
-
 Spotify
 
   Key: What it does
@@ -2068,6 +2111,12 @@ Spotify
   Command Left arrow: Sends Spotify's previous track shortcut and says previous track
   Command Right arrow: Sends Spotify's next track shortcut and says next track
   Command Up arrow: Sends Spotify's volume up shortcut and says louder
+
+Spotlight
+
+  Key: What it does
+  Shift Tab: In Spotlight: the previous control, the microphone included
+  Tab: In Spotlight: the next control, the microphone included
 
 System Settings
 
@@ -2150,18 +2199,7 @@ WhatsApp
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
-Word
-
-  Key: What it does
-  Escape: In the ribbon, sidebar, status bar or toolbar: back to the document
-  Shift Tab: In a sheet: the previous control, its buttons included
-  Tab: In a sheet: the next control, its buttons included
-  Waypoint Down arrow: In a table: the cell below, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
-  Waypoint Left arrow: In a table: the previous cell in the row, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
-  Waypoint Right arrow: In a table: the next cell in the row, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
-  Waypoint Up arrow: In a table: the cell above, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
-
-Zoom.us
+Zoom
 
   Key: What it does
   Command Shift 2: Says who is speaking in the meeting
@@ -2178,11 +2216,13 @@ Zoom.us
 
 JAWS KEYS: EVERY KEY
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 10 Dec 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 14 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The JAWS keys style: JAWS's laptop layout. Waypoint in a key means the JAWS key: Caps Lock, or Control and Option together. Only the keys that differ from NVDA's are JAWS's own; every other key is NVDA's, so the NVDA keys page lists the rest. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
 Switch styles with Command Control Comma, then K. Waypoint's own commands behind Command Control Comma are the same in every style: see The Waypoint layer.
+
+Option-letter Windows shortcuts work when Waypoint confirms that focus is on a noneditable item.
 
 JAWS keys
 
@@ -2394,13 +2434,28 @@ Windows keys
 
   Key: What it does
   F10: Opens the application's menus; closes them if open (Windows: Alt or F10). Also Command on its own
+  Applications key: Opens the context menu, as Control+Return does (Windows: the Applications key, Shift+F10). Also right Option on its own
   Command F4: Quits the application (Windows: Alt+F4)
+  Control Escape: Moves to the Dock (Windows: the Windows key). Left Option on its own
   Control F4: Closes the window or tab (Windows: Control+F4)
+  Option A: Opens or closes Control Centre
   Option B: Status menus; lists the status menus at the right of the menu bar, Waypoint's own item last (Windows: Windows+B)
   Option D: Opens the Desktop folder in Finder, its items under the arrows (Windows: Windows+D)
+  Option E: Opens the home folder in Finder
+  Option I: Opens System Settings
+  Option M: Minimises all windows in the current app
+  Option N: Opens or closes Notification Centre
+  Option Period: Opens the emoji picker
+  Option R: Opens Spotlight
+  Option S: Opens Spotlight
+  Option T: Moves to the Dock (Windows: the Windows key). Left Option on its own
   Option Tab: Application chooser; lists every application with a window, system alerts too, to switch to (Windows: Windows+Tab, Task View)
   Shift F10: Opens the context menu, as Control+Return does (Windows: the Applications key, Shift+F10). Also right Option on its own
+  Control Command Backspace: Force quit, as Task Manager's key (Windows: Control+Shift+Escape)
+  Control Command Delete: Force quit, as Task Manager's key (Windows: Control+Shift+Escape)
   Control Shift Escape: Force quit, as Task Manager's key (Windows: Control+Shift+Escape)
+  Option Down arrow: Minimises the current window
+  Option Shift S: Starts a selection for a screenshot
 
 During say all
 
@@ -2504,6 +2559,20 @@ Claude
   Waypoint Shift R: Reads Claude's latest reply
   Waypoint Space: Activates Claude's focused menu item
 
+Codex
+
+  Key: What it does
+  Control 1: Switches to a numbered Codex chat
+  Control 2: Switches to a numbered Codex chat
+  Control 3: Switches to a numbered Codex chat
+  Control 4: Switches to a numbered Codex chat
+  Control 5: Switches to a numbered Codex chat
+  Control 6: Switches to a numbered Codex chat
+  Control 7: Switches to a numbered Codex chat
+  Control 8: Switches to a numbered Codex chat
+  Control 9: Switches to a numbered Codex chat
+  Waypoint Shift R: Reads the latest Codex reply
+
 Contacts
 
   Key: What it does
@@ -2534,18 +2603,13 @@ Discord
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
-Excel
-
-  Key: What it does
-  Waypoint Command C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
-  Waypoint Option C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
-  Waypoint Space: Cell review; reads the cells around with the arrows, protected ones too; Escape stops (NVDA+Space in Excel)
-
 Finder
 
   Key: What it does
+  Backspace: Goes to the enclosing folder (Windows: Backspace)
   Command Down arrow: Opens the selected item (Command Down); a folder is asked for again if Finder ignored it
   Command Up arrow: Goes to the enclosing folder (Command Up); asked for again if Finder ignored it
+  Delete: Moves the selection to the Bin (Windows: Delete)
   Down arrow: With Quick Look open, an arrow says the file the selection moved to
   Enter: Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down)
   F2: Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style)
@@ -2590,23 +2654,7 @@ Keynote
   Space: While playing: the next or previous slide, read
   Up arrow: The previous or next slide, read (Keynote says nothing as it moves)
 
-Keynote
-
-  Key: What it does
-  Down arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  End: The previous or next slide, read (Keynote says nothing as it moves)
-  Enter: While playing: the next or previous slide, read
-  Home: The previous or next slide, read (Keynote says nothing as it moves)
-  Left arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  N: While playing: the next or previous slide, read
-  P: While playing: the next or previous slide, read
-  Page down: The previous or next slide, read (Keynote says nothing as it moves)
-  Page up: The previous or next slide, read (Keynote says nothing as it moves)
-  Right arrow: The previous or next slide, read (Keynote says nothing as it moves)
-  Space: While playing: the next or previous slide, read
-  Up arrow: The previous or next slide, read (Keynote says nothing as it moves)
-
-Lassen
+Kindle
 
   Key: What it does
   Down arrow: Next line; on the page's last line, the next page
@@ -2661,6 +2709,41 @@ Messages
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
+Microsoft Excel
+
+  Key: What it does
+  Waypoint Command C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
+  Waypoint Option C: Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C)
+  Waypoint Space: Cell review; reads the cells around with the arrows, protected ones too; Escape stops (NVDA+Space in Excel)
+
+Microsoft Outlook
+
+  Key: What it does
+  A: In an event's window: lists who is invited
+  B: In an event's window: reads the invitation's text
+  C: Lists your calendars; Return shows or hides one
+  D: Day view
+  Down arrow: In an event's window: lists everything in it, to go through with Up and Down and change
+  Enter: In an event's window, on Delete: does not press it, and moves off it
+  Escape: In an event's window: closes it, back to the calendar
+  J: In an event's window: joins its Teams meeting
+  K: Work week view
+  Left arrow: The previous day, week or month
+  M: Month view
+  N: A new event, in its subject
+  Option Left arrow: A month back, in any view
+  Option Right arrow: A month forward, in any view
+  R: In an event's window: reads the event again
+  Right arrow: The next day, week or month
+  Shift Left arrow: A week back, in any view
+  Shift Right arrow: A week forward, in any view
+  Shift Slash: In an event's window: lists its keys
+  Slash: Goes to Outlook's search box
+  Space: In an event's window, on Delete: does not press it, and moves off it
+  T: Back to today
+  Up arrow: In an event's window: lists everything in it, from the end
+  W: Week view
+
 Microsoft Teams
 
   Key: What it does
@@ -2674,6 +2757,15 @@ Microsoft Teams
   Control Command 8: Straight to Message box
   Shift Tab: The previous part of the window
   Tab: The next part of the window: Search, Apps, Chat filters, Chat list, Chat tabs, Chat actions, Messages, Message box
+
+Microsoft Word
+
+  Key: What it does
+  Escape: In the ribbon, sidebar, status bar or toolbar: back to the document
+  Shift Tab: In a sheet: the previous control, its buttons included
+  Tab: In a sheet: the next control, its buttons included
+  Waypoint Down arrow: In a table: the cell below, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
+  Waypoint Up arrow: In a table: the cell above, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
 
 Music
 
@@ -2740,53 +2832,6 @@ Numbers
   Right arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
   Tab: Into the sheet's first table (Numbers selects nothing from the keyboard)
   Up arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-
-Numbers
-
-  Key: What it does
-  Down arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Enter: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Left arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Right arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Tab: Into the sheet's first table (Numbers selects nothing from the keyboard)
-  Up arrow: Into the sheet's first table (Numbers selects nothing from the keyboard)
-
-Outlook
-
-  Key: What it does
-  A: In an event's window: lists who is invited
-  B: In an event's window: reads the invitation's text
-  C: Lists your calendars; Return shows or hides one
-  D: Day view
-  Down arrow: In an event's window: lists everything in it, to go through with Up and Down and change
-  Enter: In an event's window, on Delete: does not press it, and moves off it
-  Escape: In an event's window: closes it, back to the calendar
-  J: In an event's window: joins its Teams meeting
-  K: Work week view
-  Left arrow: The previous day, week or month
-  M: Month view
-  N: A new event, in its subject
-  Option Left arrow: A month back, in any view
-  Option Right arrow: A month forward, in any view
-  R: In an event's window: reads the event again
-  Right arrow: The next day, week or month
-  Shift Left arrow: A week back, in any view
-  Shift Right arrow: A week forward, in any view
-  Shift Slash: In an event's window: lists its keys
-  Slash: Goes to Outlook's search box
-  Space: In an event's window, on Delete: does not press it, and moves off it
-  T: Back to today
-  Up arrow: In an event's window: lists everything in it, from the end
-  W: Week view
-
-Pages
-
-  Key: What it does
-  Down arrow: In a table: the next cell that way
-  Escape: Out of the table, back to the text (Escape)
-  Left arrow: In a table: the next cell that way
-  Right arrow: In a table: the next cell that way
-  Up arrow: In a table: the next cell that way
 
 Pages
 
@@ -2883,12 +2928,6 @@ Shortcuts
   Key: What it does
   Escape: From the describe box to reading the folders and shortcuts, from the top
 
-Siri
-
-  Key: What it does
-  Shift Tab: In Spotlight: the previous control, the microphone included
-  Tab: In Spotlight: the next control, the microphone included
-
 Spotify
 
   Key: What it does
@@ -2896,6 +2935,12 @@ Spotify
   Command Left arrow: Sends Spotify's previous track shortcut and says previous track
   Command Right arrow: Sends Spotify's next track shortcut and says next track
   Command Up arrow: Sends Spotify's volume up shortcut and says louder
+
+Spotlight
+
+  Key: What it does
+  Shift Tab: In Spotlight: the previous control, the microphone included
+  Tab: In Spotlight: the next control, the microphone included
 
 System Settings
 
@@ -2977,16 +3022,7 @@ WhatsApp
   Tab: On to the next part, in the screen's order: sections, conversations, messages, the message box
   Up arrow: Previous message or conversation
 
-Word
-
-  Key: What it does
-  Escape: In the ribbon, sidebar, status bar or toolbar: back to the document
-  Shift Tab: In a sheet: the previous control, its buttons included
-  Tab: In a sheet: the next control, its buttons included
-  Waypoint Down arrow: In a table: the cell below, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
-  Waypoint Up arrow: In a table: the cell above, the caret at its start (NVDA's table keys; Waypoint plus the arrows)
-
-Zoom.us
+Zoom
 
   Key: What it does
   Command Shift 2: Says who is speaking in the meeting
@@ -3097,6 +3133,18 @@ Switch to your developer build and Switch to the published Waypoint, so you can 
 Command Control Period starts and stops whichever you used last.
 
 Build it myself opens the same description of the app, and the guide to writing a module.
+
+Request an app
+
+If an app is hard to use with VoiceOver and TurnOver doesn't read it yet, press Command Control Comma, then W
+while you're in it. The Request an app form opens in your browser with the app's name filled in. Say what's
+hard to do with VoiceOver and submit the form. If someone has already asked for the app, the maintainer adds yours to
+theirs. To check first, search the requests on GitHub
+and give one a thumbs up if it's there. The thumbs up show which apps matter to the most people.
+
+Each request is weighed against three questions: is the app hard to use with VoiceOver, can TurnOver do better with
+what the app reports, and is it used often enough to keep working. Not every app will be taken on, and you can
+always build its module yourself, as above.
 
 Ask for a building block
 

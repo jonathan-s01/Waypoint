@@ -1522,8 +1522,20 @@
         }
       }
     },
+    "%@ module, %@, %@, version %@" : {
+      "comment" : "NVDA+Control+F1: the module, the app, its identifier and version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ module, %2$@, %3$@, version %4$@"
+          }
+        }
+      }
+    },
     "%@ module, loaded for %@, %@, version %@" : {
       "comment" : "NVDA+Control+F1: the module, the app, its identifier and version",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2554,6 +2566,7 @@
       }
     },
     "%@, %@" : {
+      "comment" : "A command in a list and the key that runs it: Menu, M",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3547,6 +3560,9 @@
           }
         }
       }
+    },
+    "%@. Download progress unavailable." : {
+      "comment" : "Action taken in the App Store when this product cannot be watched"
     },
     "%@. Escape to cancel" : {
       "comment" : "Waiting for a key: %@ says which",
@@ -4918,28 +4934,14 @@
         }
       }
     },
-    "A Waypoint update has downloaded. It installs when Waypoint next quits, or now from the Waypoint menu, About and updates, Updates." : {
+    "A Waypoint update has downloaded. It installs when Waypoint next quits, or now from the Waypoint menu, Help, Updates." : {
       "comment" : "Spoken message"
     },
     "A Waypoint update is available: build %@. The update window is open." : {
       "comment" : "An update found: %@ is its build"
     },
-    "A ask for this app" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запрос для этого приложения"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A bu uygulama için iste"
-          }
-        }
-      }
+    "A Waypoint update is ready. Press Command Control M and choose Help, Updates, Check for updates to install it." : {
+      "comment" : "Spoken message: an update is waiting while VoiceOver leads"
     },
     "A braille display was found, but TurnOver couldn't open it." : {
       "comment" : "Spoken message",
@@ -4961,6 +4963,9 @@
     },
     "A braille display was found, but Waypoint couldn't open it." : {
       "comment" : "Spoken message"
+    },
+    "A change in how you use Waypoint" : {
+      "comment" : "The build 26 update page's title"
     },
     "A command as the key list names it, for example reviewLayerEnable or launcherList." : {
 
@@ -4985,7 +4990,6 @@
     },
     "A few short pages: what's new, and what to test.\nRead each page with the Up and Down arrows. Return goes to the next page, Escape skips the rest.\nThe details are in the TurnOver menu (Command Control Comma, then M), under What to test in build %@." : {
       "comment" : "A welcome page",
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -5000,9 +5004,6 @@
           }
         }
       }
-    },
-    "A few short pages: what's new, and what to test.\nRead each page with the Up and Down arrows. Return goes to the next page, Escape skips the rest.\nThe details are in the Waypoint menu (Command Control Comma, then M), under What to test in build %@." : {
-      "comment" : "A welcome page"
     },
     "A folder about %@ is open in Finder, and the guide to writing a module is open in your browser." : {
       "comment" : "Help improve this app: by hand; %@ is the app",
@@ -6651,6 +6652,9 @@
         }
       }
     },
+    "Bring your VoiceOver settings" : {
+      "comment" : "The welcome page about copying VoiceOver settings"
+    },
     "Brings object navigation back to the focus" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -6848,23 +6852,6 @@
         }
       }
     },
-    "C copy last spoken" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C — копировать последнее сказанное"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C son söyleneni kopyala"
-          }
-        }
-      }
-    },
     "Calculator" : {
       "comment" : "A group of commands in the key list",
       "localizations" : {
@@ -7002,6 +6989,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Büyük Harf Kilidi"
+          }
+        }
+      }
+    },
+    "Caps Lock is now the TurnOver key" : {
+      "comment" : "Insert is unavailable; recovery modifier",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь Caps Lock — клавиша TurnOver"
           }
         }
       }
@@ -7572,9 +7570,6 @@
         }
       }
     },
-    "Command Control Comma, then H, opens the guides.\nIf Waypoint ever stops responding, VoiceOver comes on within a few seconds and Waypoint starts again.\nTo report a problem: Send feedback, in the Waypoint menu.\nTo help Waypoint read an app better: This app, then Help improve this app, in the Waypoint menu." : {
-      "comment" : "The last welcome page"
-    },
     "Command Control Period starts TurnOver and quits it, from anywhere. If TurnOver ever stops responding, VoiceOver comes on within a few seconds and TurnOver starts again. Command Control Comma, then H, opens the guides. To report a problem, use Send feedback in the TurnOver menu." : {
       "comment" : "A welcome page",
       "extractionState" : "stale",
@@ -7647,11 +7642,11 @@
         }
       }
     },
+    "Command Control Period turns Waypoint off and on from anywhere." : {
+      "comment" : "The last welcome page"
+    },
     "Command Control Period turns Waypoint on and off, from anywhere.\nCommand Control Comma is the way in to everything: then M for the menu, S for Settings, K for your keyboard style, H for the guides.\nThe keys are VoiceOver's, NVDA's or JAWS's: Command Control Comma, then K, changes the style." : {
       "comment" : "The welcome page about keys after an update"
-    },
-    "Command Control Period turns Waypoint on and off, from anywhere. When it's off, VoiceOver reads as usual.\nCommand Control Comma is the way in to everything. Press it, hear Waypoint, then a letter:\nM, the Waypoint menu.\nS, the Settings window.\nK, your keyboard style.\nH, the guides.\nPress Command Control Comma twice to hear every letter.\nCommand Control M opens the menu in one press." : {
-      "comment" : "A welcome page: the two keys"
     },
     "Command Down opens the item, Return renames it." : {
       "comment" : "A hint, said after a pause on an item",
@@ -7895,6 +7890,9 @@
         }
       }
     },
+    "Continue" : {
+      "comment" : "A welcome page's button"
+    },
     "Control Centre" : {
       "comment" : "A list's title\nThe Mac's Control Centre",
       "localizations" : {
@@ -8117,6 +8115,9 @@
         }
       }
     },
+    "Copy Settings" : {
+      "comment" : "Starts the VoiceOver settings copy"
+    },
     "Copy VoiceOver settings" : {
       "localizations" : {
         "ru" : {
@@ -8271,6 +8272,9 @@
     },
     "Could not open the Claude app. The folder is %@." : {
       "comment" : "Claude could not be opened: %@ is the folder"
+    },
+    "Could not open the request in your browser." : {
+      "comment" : "Request this app: the browser could not be opened"
     },
     "Could not remove it" : {
       "comment" : "Spoken message",
@@ -8585,23 +8589,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Braille'in neyi izlediğini değiştirir: otomatik, odak ya da inceleme imleci (NVDA+Kontrol+T)"
-          }
-        }
-      }
-    },
-    "D direct" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "D — прямое управление"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "D doğrudan"
           }
         }
       }
@@ -9232,7 +9219,7 @@
       }
     },
     "Done" : {
-      "comment" : "A welcome page's button",
+      "comment" : "A welcome page's button\nCloses the build 26 onboarding",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -9538,23 +9525,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tümünü okurken: yalnızca bu okuma için daha yavaş (JAWS: Page Down)"
-          }
-        }
-      }
-    },
-    "E screen interface" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E — интерфейс экрана"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E ekran arayüzü"
           }
         }
       }
@@ -10742,23 +10712,6 @@
     "From the whole list's menu" : {
       "comment" : "Hint on a menu item from the list's menu, not the item's"
     },
-    "G gesture control" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "G — управление жестами"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "G hareket denetimi"
-          }
-        }
-      }
-    },
     "Game speech is off." : {
       "comment" : "Spoken message",
       "extractionState" : "stale",
@@ -10868,6 +10821,9 @@
     },
     "Gesture control: the trackpad drives TurnOver" : {
 
+    },
+    "Get Started" : {
+      "comment" : "Closes the welcome"
     },
     "Getting %@" : {
       "comment" : "A library plugin being downloaded",
@@ -11131,6 +11087,9 @@
         }
       }
     },
+    "Goes to the enclosing folder (Windows: Backspace)" : {
+      "comment" : "A keyboard command"
+    },
     "Goes to the new event already open, or starts one, in its subject" : {
       "comment" : "A Hub entry's hint"
     },
@@ -11150,6 +11109,9 @@
           }
         }
       }
+    },
+    "Going forward, my official advice is to use it that way, rather than as a complete screen reader replacement." : {
+      "comment" : "The build 26 update page"
     },
     "Good to know" : {
 
@@ -11202,23 +11164,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tabloda gruplama (VO-Komut-Eşittir)"
-          }
-        }
-      }
-    },
-    "H guide" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "H — руководства"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "H kılavuz"
           }
         }
       }
@@ -11366,6 +11311,7 @@
     },
     "Help, and helping" : {
       "comment" : "A welcome page's title",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -11416,6 +11362,9 @@
     },
     "Hold Command, Option or Control, with or without Shift; nothing changed" : {
       "comment" : "Spoken message: the launcher cannot be switched on by Shift alone"
+    },
+    "Hold number-pad 0 with another key to use TurnOver commands. In NVDA and JAWS styles, Clear switches the number pad between commands and numbers. A separate Insert key works too. Caps Lock is the TurnOver key until Insert or number-pad 0 is used on a connected keyboard. Caps Lock becomes the TurnOver key again if that keyboard disconnects, or if numbers mode leaves no separate Insert key." : {
+
     },
     "Hold the key that moves by word, then press any letter" : {
       "comment" : "Spoken message: waiting for a key"
@@ -11532,25 +11481,41 @@
     "I could not read %@ as a time" : {
       "comment" : "Spoken message"
     },
-    "I describe image" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I — описать изображение"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I resmi betimle"
-          }
-        }
-      }
+    "If VoiceOver uses a Siri voice, Waypoint will use another voice, because Apple only lets Siri and VoiceOver use those." : {
+      "comment" : "The welcome page about copying VoiceOver settings"
+    },
+    "If Waypoint stops responding, VoiceOver takes over within a few seconds, so you won't be left without speech." : {
+      "comment" : "The last welcome page"
+    },
+    "If it doesn't ask for Input Monitoring, Waypoint will take you to the right place in System Settings." : {
+      "comment" : "The welcome page about permissions"
+    },
+    "If something goes wrong" : {
+      "comment" : "The last welcome page's title"
+    },
+    "If you choose Use Waypoint Alongside VoiceOver, VoiceOver will stay on, ready to step in. If Waypoint led everywhere, it will now lead in its recommended apps. If you already chose apps for Waypoint, it keeps that list." : {
+      "comment" : "The build 26 update page"
+    },
+    "If you don't, VoiceOver keeps reading everywhere." : {
+      "comment" : "The welcome page about audio permission"
+    },
+    "If you know VoiceOver's keys, most of Waypoint's are the same." : {
+      "comment" : "The welcome page about keys"
+    },
+    "If you want to keep using Waypoint as a complete replacement, feel free, though mileage will vary, and you may find that some apps work better with VoiceOver than with Waypoint." : {
+      "comment" : "The build 26 update page"
+    },
+    "If you'd rather VoiceOver read one of these, press Command Control Shift T while you're in it." : {
+      "comment" : "The welcome page about apps"
+    },
+    "If you're coming from NVDA or JAWS on Windows, you can use those keys instead: press Command Control Comma, then K, to choose." : {
+      "comment" : "The welcome page about keys"
     },
     "If you've found Discord hard going, it reads better with Waypoint on the Mac." : {
       "comment" : "Help make Waypoint: Discord reads better with Waypoint"
+    },
+    "If you've set VoiceOver up the way you like it, Waypoint can copy your voice, speaking rate, pitch and verbosity, so the two screen readers sound the same." : {
+      "comment" : "The welcome page about copying VoiceOver settings"
     },
     "Ignore" : {
       "localizations" : {
@@ -11604,6 +11569,9 @@
           }
         }
       }
+    },
+    "In VoiceOver Utility, choose File, then Export Preferences. Save the file in Downloads, or quit VoiceOver Utility to go back to the welcome." : {
+      "comment" : "Instructions for copying VoiceOver settings before Accessibility is granted"
     },
     "In a document switches browse and focus mode; elsewhere activates the item under the VoiceOver cursor (VO-Space)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -12210,6 +12178,20 @@
     "Input Monitoring is on. Waypoint is ready." : {
       "comment" : "Spoken message"
     },
+    "Insert (number-pad 0)" : {
+
+    },
+    "Insert is available. Caps Lock is now a lock key" : {
+      "comment" : "Insert recovered; modifier fallback ended",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert доступна. Caps Lock снова переключает регистр"
+          }
+        }
+      }
+    },
     "Install %@" : {
       "localizations" : {
         "ru" : {
@@ -12480,23 +12462,6 @@
     "Items in this window" : {
       "comment" : "An entry in the overview list of an app: opens the list of every item in the window"
     },
-    "J that was wrong" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J — это было неверно"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J bu yanlıştı"
-          }
-        }
-      }
-    },
     "JAWS keys" : {
       "comment" : "A keyboard style",
       "localizations" : {
@@ -12700,23 +12665,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İki yana yaslar ve hizalamayı söyler"
-          }
-        }
-      }
-    },
-    "K keyboard style" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "K — стиль клавиатуры"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "K klavye stili"
           }
         }
       }
@@ -12999,7 +12947,7 @@
       }
     },
     "Keys" : {
-      "comment" : "A welcome page's title",
+      "comment" : "The welcome page about keys",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -13791,23 +13739,6 @@
     "Lowers the volume of the sound output device by one step" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
-    "M menu" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "M — меню"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "M menü"
-          }
-        }
-      }
-    },
     "Mac voices" : {
       "localizations" : {
         "ru" : {
@@ -14271,6 +14202,12 @@
         }
       }
     },
+    "Minimises all windows in the current app" : {
+      "comment" : "A keyboard command"
+    },
+    "Minimises the current window" : {
+      "comment" : "A keyboard command"
+    },
     "Modifier keys (Command, Option, Control, Fn, Shift), as you press them" : {
 
     },
@@ -14628,6 +14565,9 @@
         }
       }
     },
+    "Moves the caret to the previous or next page and reads the line" : {
+      "comment" : "A command, as the key list and keyboard help say it"
+    },
     "Moves the item with the arrow keys, where it can be moved; Escape stops (VO-Command-Grave Accent)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -14899,6 +14839,9 @@
           }
         }
       }
+    },
+    "Moves the selection to the Bin (Windows: Delete)" : {
+      "comment" : "A keyboard command"
     },
     "Moves the shell's cursor and reads the character there" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -16210,6 +16153,7 @@
     },
     "Next" : {
       "comment" : "A welcome page's button",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -16606,9 +16550,6 @@
           }
         }
       }
-    },
-    "Next, Waypoint needs two permissions: %@, and Input Monitoring.\nmacOS asks for the first.\nFor the second, if no question appears, Waypoint shows you where to turn it on.\nBoth are in System Settings, Privacy and Security." : {
-      "comment" : "A welcome page: the permissions; %@ is macOS's name for Accessibility"
     },
     "No" : {
       "localizations" : {
@@ -17010,6 +16951,9 @@
         }
       }
     },
+    "Not Now" : {
+      "comment" : "Continues without copying VoiceOver settings"
+    },
     "Not installed" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -17233,6 +17177,9 @@
           }
         }
       }
+    },
+    "Nothing in VoiceOver is changed, and you can adjust any of it later in Waypoint Settings." : {
+      "comment" : "The welcome page about copying VoiceOver settings"
     },
     "Nothing in this window can be read. Press %@ to recognise its text, or %@ to describe it." : {
       "comment" : "Spoken message: %1$@ is the key that recognises the text, %2$@ the key that describes the window",
@@ -17902,6 +17849,12 @@
     "Opens Notification Centre as a list of its notifications; again closes it (VO-O)" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
+    "Opens Spotlight" : {
+      "comment" : "A keyboard command"
+    },
+    "Opens System Settings" : {
+      "comment" : "A keyboard command"
+    },
     "Opens TurnOver's %@ (NVDA+Control+%@: %@ settings)" : {
       "comment" : "A command: %1$@ is a section of TurnOver's Settings, %2$@ a letter, %3$@ NVDA's own name for the dialog",
       "extractionState" : "stale",
@@ -17974,6 +17927,12 @@
         }
       }
     },
+    "Opens an existing request or a short form in your browser. You need a free GitHub account to respond." : {
+      "comment" : "This app menu: hint for requesting TurnOver for an app"
+    },
+    "Opens or closes Control Centre" : {
+      "comment" : "A keyboard command"
+    },
     "Opens or closes Control Centre (VO-Shift-O)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "extractionState" : "stale",
@@ -17991,6 +17950,9 @@
           }
         }
       }
+    },
+    "Opens or closes Notification Centre" : {
+      "comment" : "A keyboard command"
     },
     "Opens or closes the disclosure triangle (VO-Backslash)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -18174,6 +18136,9 @@
         }
       }
     },
+    "Opens the emoji picker" : {
+      "comment" : "A keyboard command"
+    },
     "Opens the event (its details)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -18193,6 +18158,9 @@
     },
     "Opens the event, and moves into its window" : {
       "comment" : "A command, as the key list and keyboard help say it"
+    },
+    "Opens the home folder in Finder" : {
+      "comment" : "A keyboard command"
     },
     "Opens the item's page (an episode's details) instead of playing it" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -18554,6 +18522,9 @@
         }
       }
     },
+    "Pastes into Claude's Prompt after a return that kept the reading place" : {
+      "comment" : "Keyboard command"
+    },
     "Pause or resume speaking" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -18570,6 +18541,9 @@
           }
         }
       }
+    },
+    "Permissions" : {
+      "comment" : "The welcome page about permissions"
     },
     "Photos" : {
       "comment" : "A group of commands in the key list",
@@ -19679,23 +19653,6 @@
         }
       }
     },
-    "R recognition" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "R — распознавание"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "R tanıma"
-          }
-        }
-      }
-    },
     "Raise the pitch for a capital" : {
       "localizations" : {
         "ru" : {
@@ -19963,6 +19920,9 @@
           }
         }
       }
+    },
+    "Read each page with the arrow keys, and press Return to go on." : {
+      "comment" : "How to read the welcome"
     },
     "Read new text as it appears, while a result is open" : {
       "extractionState" : "stale",
@@ -20479,6 +20439,9 @@
           }
         }
       }
+    },
+    "Reads the latest Codex reply" : {
+      "comment" : "A Codex reading command"
     },
     "Reads the launcher's file again after it was edited by hand" : {
       "comment" : "A command, as the key list and keyboard help say it"
@@ -21783,6 +21746,9 @@
         }
       }
     },
+    "Request TurnOver for %@" : {
+      "comment" : "This app menu: ask for TurnOver to read the named app"
+    },
     "Reset" : {
 
     },
@@ -22573,23 +22539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir Kestirme çalıştırır"
-          }
-        }
-      }
-    },
-    "S settings" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S — настройки"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S ayarlar"
           }
         }
       }
@@ -24159,23 +24108,6 @@
         }
       }
     },
-    "Slash shortcuts" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сочетания с косой чертой"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eğik çizgi kısayollar"
-          }
-        }
-      }
-    },
     "Sleep mode off" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -24811,6 +24743,9 @@
         }
       }
     },
+    "Starts a selection for a screenshot" : {
+      "comment" : "A keyboard command"
+    },
     "Starts or stops your video in the meeting, and says which" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
@@ -25295,6 +25230,9 @@
         }
       }
     },
+    "Switch to the app you'd like to request, then try again." : {
+      "comment" : "Request this app: no app in front"
+    },
     "Switch to the application you'd like help with, then choose this again." : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -25513,23 +25451,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sistem"
-          }
-        }
-      }
-    },
-    "T switch reader" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Переключатель скринридеров: T"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "T okuyucuyu değiştir"
           }
         }
       }
@@ -26166,6 +26087,9 @@
     "The Waypoint guide, until there is a tutorial (VO-Command-F8)" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
+    "The Waypoint menu is Command Control M, and it works anywhere." : {
+      "comment" : "The welcome page about keys"
+    },
     "The add-on" : {
       "comment" : "Stands for an add-on's name in a failure sentence"
     },
@@ -26747,6 +26671,9 @@
     },
     "The guide, about Waypoint, updates and previous builds" : {
 
+    },
+    "The guides are under Command Control Comma, then H." : {
+      "comment" : "The last welcome page"
     },
     "The help menu; pressed twice, the commands (VO-H, VO-H-H)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -27514,6 +27441,9 @@
     "The reply was not sent" : {
       "comment" : "Spoken message"
     },
+    "The request form is open in your browser, filled in for %@. Say what's hard to do with VoiceOver, then submit it. Thank you." : {
+      "comment" : "Request this app: a new request form for the named app opened"
+    },
     "The rotor's next kind: headings, links, form controls, tables… (VO-Command-Right)" : {
       "comment" : "A command, as the key list and keyboard help say it",
       "localizations" : {
@@ -28013,6 +27943,9 @@
     "There was nothing to search for." : {
       "comment" : "An empty search of NVDA's add-on store"
     },
+    "There's also a request for audio access." : {
+      "comment" : "The welcome page about audio permission"
+    },
     "There's nothing to put back: VoiceOver's settings haven't been copied on this Mac." : {
       "comment" : "Reverting the VoiceOver settings copy",
       "localizations" : {
@@ -28029,6 +27962,9 @@
           }
         }
       }
+    },
+    "There's one thing it can't copy." : {
+      "comment" : "The welcome page about copying VoiceOver settings"
     },
     "This app: %@" : {
       "localizations" : {
@@ -28061,6 +27997,9 @@
           }
         }
       }
+    },
+    "This build makes the move between the two screen readers more seamless, so VoiceOver can do what it does well, and Waypoint can do what it does well." : {
+      "comment" : "The build 26 update page"
     },
     "This control" : {
       "comment" : "A group of commands in the key list",
@@ -28275,6 +28214,9 @@
           }
         }
       }
+    },
+    "To start with, Waypoint reads Mail, Safari, Word, Messages, WhatsApp, Music, Podcasts, TV, the App Store, Steam and Terminal, and VoiceOver reads everything else." : {
+      "comment" : "The welcome page about apps: the same apps as Edition.coexistApps"
     },
     "To the item under the pointer; moves object navigation to the item under the mouse pointer (NVDA+Shift+N)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -28654,6 +28596,9 @@
         }
       }
     },
+    "TurnOver already reads %@. To report a problem, choose Tell us what's wrong in the TurnOver menu." : {
+      "comment" : "Request this app: TurnOver already reads the named app"
+    },
     "TurnOver and VoiceOver" : {
       "comment" : "A welcome page's title",
       "extractionState" : "stale",
@@ -28818,6 +28763,9 @@
     },
     "TurnOver could not start its script program." : {
       "comment" : "Said when starting the helper that runs plugin scripts fails"
+    },
+    "TurnOver couldn't quiet VoiceOver, so VoiceOver is reading. Press Command Control Period to try again." : {
+      "comment" : "VoiceOver reports a failed CoExist takeover"
     },
     "TurnOver counts the characters as you type; Tab moves on" : {
       "comment" : "Said once on reaching a password field",
@@ -29556,6 +29504,12 @@
         }
       }
     },
+    "TurnOver uses it to quiet VoiceOver in the apps TurnOver reads, so you don't hear both at once." : {
+      "comment" : "The welcome page about audio permission"
+    },
+    "TurnOver waits: secure input is on" : {
+      "comment" : "Spoken when secure input stays on for 15 seconds after unlocking"
+    },
     "TurnOver will fetch the list of add-ons from NVDA's store on the internet. Nothing about you or your Mac is sent beyond the request itself. Connect?" : {
       "comment" : "The question asked once before NVDA's add-on store is used"
     },
@@ -29913,6 +29867,7 @@
     },
     "Two keys to remember" : {
       "comment" : "A welcome page's title",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -29930,6 +29885,7 @@
     },
     "Two permissions" : {
       "comment" : "A welcome page's title",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -30388,6 +30344,12 @@
         }
       }
     },
+    "Use Waypoint Alongside VoiceOver" : {
+      "comment" : "The build 26 update choice that enables CoExist"
+    },
+    "Use Waypoint on Its Own" : {
+      "comment" : "The build 26 update choice that turns CoExist off"
+    },
     "Use it whenever %@ is in front" : {
       "localizations" : {
         "ru" : {
@@ -30499,23 +30461,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VO"
-          }
-        }
-      }
-    },
-    "V copy VoiceOver settings" : {
-      "comment" : "A letter's command, as the TurnOver layer lists them",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "V — копировать настройки VoiceOver"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "V VoiceOver ayarlarını kopyala"
           }
         }
       }
@@ -30710,6 +30655,9 @@
     "VoiceOver Utility (VO-F8); Waypoint's own settings are Command Control Comma, S" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
+    "VoiceOver Utility couldn't open." : {
+      "comment" : "Spoken message"
+    },
     "VoiceOver Utility is opening, with VoiceOver. When the save sheet appears, press Return to save to Downloads; TurnOver copies the settings when the file appears." : {
       "comment" : "Spoken message",
       "extractionState" : "stale",
@@ -30764,6 +30712,9 @@
           }
         }
       }
+    },
+    "VoiceOver has the keyboard. Allow TurnOver audio access in System Settings, Privacy and Security, Screen and System Audio Recording. Press Command Control Period to try TurnOver again." : {
+      "comment" : "VoiceOver reports a refused CoExist audio permission"
     },
     "VoiceOver is kept quiet by an audio tap where TurnOver reads and keeps passwords and macOS's own prompts. Removed on 24 Oct 2026 and back as an experiment: it can leave a Mac silent if macOS asks for audio permission while VoiceOver is muted. Changing it restarts TurnOver." : {
       "extractionState" : "stale",
@@ -30867,6 +30818,9 @@
         }
       }
     },
+    "VoiceOver leads in %@ when the menu closes" : {
+      "comment" : "VoiceOver will read the app in front once the TurnOver menu closes: %@ is the app"
+    },
     "VoiceOver reads everywhere. Change Who reads first." : {
       "comment" : "Moving an app between readers when VoiceOver reads everything",
       "localizations" : {
@@ -30935,6 +30889,9 @@
           }
         }
       }
+    },
+    "VoiceOver stays on and reads most of your Mac, and Waypoint takes over in the apps where it works well, such as Word, Messages, WhatsApp, Steam and Terminal." : {
+      "comment" : "The first welcome page"
     },
     "VoiceOver stays on. In TurnOver's apps, such as Mail, Safari, Messages, Word, Excel, Notes and Steam, TurnOver reads and VoiceOver is quiet; everywhere else VoiceOver reads as usual. You never choose: TurnOver says its name as one of its apps comes to the front." : {
       "comment" : "A welcome page",
@@ -31392,17 +31349,11 @@
     "Waypoint Space switches to typing into the page." : {
       "comment" : "A hint on a web page, Windows style"
     },
-    "Waypoint and VoiceOver" : {
-      "comment" : "A welcome page's title"
-    },
     "Waypoint and VoiceOver swap: one comes on as the other goes off" : {
 
     },
     "Waypoint asks you to hold the keys, then press any letter" : {
 
-    },
-    "Waypoint can't keep VoiceOver quiet, so you may hear both. In System Settings, Privacy and Security, Screen and System Audio Recording, turn TurnOver on; or turn CoExist off in TurnOver's Settings, Experimental." : {
-      "comment" : "Spoken message"
     },
     "Waypoint cannot start: it stops at %@ every time. VoiceOver reads every app once Waypoint's Activity is removed: open VoiceOver Utility, Activities, and delete Waypoint." : {
       "comment" : "Waypoint failed to start: %@ is where it stopped (in English)"
@@ -31450,6 +31401,9 @@
     "Waypoint guide" : {
       "comment" : "Spoken message"
     },
+    "Waypoint has always been designed to sit alongside VoiceOver." : {
+      "comment" : "The build 26 update page"
+    },
     "Waypoint has been updated to build %@, with %@ new things to try: Waypoint menu, New in build %@." : {
       "comment" : "After an update: the build and how many new things",
       "localizations" : {
@@ -31484,8 +31438,11 @@
     "Waypoint in its apps, Waypoint everywhere, or VoiceOver everywhere. Command Control Comma, then A, does this anywhere" : {
 
     },
-    "Waypoint is a screen reader for the Mac. It reads every app with its own voice, and the keys you already know.\nRead each page with the Up and Down arrows.\nTab reaches the buttons: Next, Back and Skip. Return goes to the next page, Escape skips the rest." : {
+    "Waypoint is a screen reader designed to sit alongside VoiceOver." : {
       "comment" : "The first welcome page"
+    },
+    "Waypoint is a screen reader for the Mac." : {
+      "comment" : "The first welcome page on macOS before 14.2"
     },
     "Waypoint is free and open source. It gets better when the people who use it say what works and what doesn't." : {
       "comment" : "Help make Waypoint: the first line"
@@ -31515,7 +31472,7 @@
 
     },
     "Waypoint leads in %@" : {
-      "comment" : "Spoken message\nWaypoint reads the app in front: %@ is the app"
+      "comment" : "Spoken message\nTurnOver reads the app in front: %@ is the app"
     },
     "Waypoint menu" : {
       "comment" : "A braille chord's command, as braille help says it\nSpoken message\nThe Waypoint menu, as it opens"
@@ -31538,6 +31495,9 @@
     "Waypoint needs permission to read the slide. In System Settings, Privacy and Security, Automation, turn on Keynote under Waypoint." : {
       "comment" : "Spoken message"
     },
+    "Waypoint needs two permissions: %@, so it can read your apps, and Input Monitoring, so it can hear your keys." : {
+      "comment" : "The welcome page about permissions; %@ is macOS's name for Accessibility"
+    },
     "Waypoint off" : {
       "comment" : "Spoken message\nWaypoint Key: Command Control Period turned Waypoint off"
     },
@@ -31552,9 +31512,6 @@
     },
     "Waypoint reads %@ from now on. Switch to them and back once." : {
       "comment" : "Apps given to Waypoint for a plugin"
-    },
-    "Waypoint speaks VoiceOver's keys, NVDA's or JAWS's. Command Control Comma, then K, moves between them.\nThe VO keys do what they do in VoiceOver." : {
-      "comment" : "A welcome page: keyboard styles"
     },
     "Waypoint stopped unexpectedly. Restarting it." : {
       "comment" : "Waypoint Key: Waypoint crashed"
@@ -31677,7 +31634,6 @@
     },
     "Welcome to TurnOver build %@" : {
       "comment" : "A welcome page's title after an update: the build",
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -31695,9 +31651,6 @@
     },
     "Welcome to Waypoint" : {
       "comment" : "The first welcome page's title"
-    },
-    "Welcome to Waypoint build %@" : {
-      "comment" : "A welcome page's title after an update: the build"
     },
     "What TurnOver is and its keys" : {
       "extractionState" : "stale",
@@ -31872,6 +31825,9 @@
     "When an app is already in front, its key brings its other window forward. An app that is not installed says so." : {
 
     },
+    "When macOS asks, choose Allow." : {
+      "comment" : "The welcome page about audio permission"
+    },
     "Where TurnOver reads" : {
       "comment" : "A welcome page's title",
       "extractionState" : "stale",
@@ -31974,6 +31930,9 @@
         }
       }
     },
+    "Which apps Waypoint reads" : {
+      "comment" : "The welcome page about apps"
+    },
     "Which apps Waypoint reads, and which VoiceOver reads (readers per app, Settings, Experimental)" : {
 
     },
@@ -32006,9 +31965,6 @@
           }
         }
       }
-    },
-    "While Waypoint is on, it reads everything, and VoiceOver is off.\nWaypoint turns VoiceOver off as it starts and back on as it quits, so you are never without speech. To change that: Settings, Screen reader behaviour.\nCommand Control Shift T keeps the app in front with VoiceOver, or gives it back to Waypoint, and remembers it." : {
-      "comment" : "A welcome page: Waypoint and VoiceOver"
     },
     "While playing: the next or previous slide, read" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -32317,6 +32273,9 @@
     "Yes, read %@ with Waypoint" : {
 
     },
+    "You don't need to switch between them yourself; it happens as you move from app to app." : {
+      "comment" : "The first welcome page"
+    },
     "You have your own plugin with the name %@. The library's can't replace it; nothing was changed." : {
       "comment" : "A library plugin clashes with yours: %@ is its name",
       "localizations" : {
@@ -32354,6 +32313,9 @@
     "Your VoiceOver voice, rate, pitch, volume, verbosity and typing echo, into Waypoint. About ten seconds; VoiceOver Utility opens and closes by itself" : {
 
     },
+    "Your braille display stays with VoiceOver." : {
+      "comment" : "The welcome page about apps"
+    },
     "Your changes for %@ are copied, and the form is open in your browser. Paste them where it asks, check they hold nothing private, then submit it. Thank you." : {
       "comment" : "Sharing plugin changes on GitHub: %@ is the app",
       "localizations" : {
@@ -32371,11 +32333,17 @@
         }
       }
     },
+    "Your choice of keys, including the NVDA and JAWS options, stays system-wide, and the Waypoint menu, Command Control M, works anywhere, if you want to change how your favourite screen reader works." : {
+      "comment" : "The build 26 update page"
+    },
+    "Your choice works system-wide." : {
+      "comment" : "The welcome page about keys"
+    },
     "Your key" : {
       "comment" : "Marks a key the user made"
     },
     "Your keys" : {
-      "comment" : "A group of commands in the key list\nA welcome page's title",
+      "comment" : "A group of commands in the key list",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -32695,6 +32663,9 @@
         }
       }
     },
+    "all apps A" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them"
+    },
     "all apps: TurnOver in its apps, everywhere, or VoiceOver everywhere" : {
       "comment" : "A letter's command in the TurnOver layer (Command Control Comma)",
       "extractionState" : "stale",
@@ -32968,6 +32939,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sanatçı"
+          }
+        }
+      }
+    },
+    "ask for this app A" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрос для этого приложения"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu uygulama için iste A"
           }
         }
       }
@@ -33901,7 +33890,7 @@
       }
     },
     "caps" : {
-      "comment" : "Caps Lock as the Waypoint key, as spoken before another key",
+      "comment" : "Caps Lock as the TurnOver key, as spoken before another key",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -34830,6 +34819,23 @@
         }
       }
     },
+    "copy VoiceOver settings V" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "копировать настройки VoiceOver — V"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver ayarlarını kopyala V"
+          }
+        }
+      }
+    },
     "copy last spoken" : {
       "comment" : "A letter's command in the Waypoint layer (Command Control Comma)",
       "localizations" : {
@@ -34843,6 +34849,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "son söyleneni kopyala"
+          }
+        }
+      }
+    },
+    "copy last spoken C" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "копировать последнее сказанное — C"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "son söyleneni kopyala C"
           }
         }
       }
@@ -35266,6 +35289,23 @@
         }
       }
     },
+    "describe image I" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "описать изображение — I"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resmi betimle I"
+          }
+        }
+      }
+    },
     "describing" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -35407,6 +35447,23 @@
     },
     "dimmed" : {
       "comment" : "A menu item that can't be chosen now"
+    },
+    "direct D" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "прямое управление — D"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "doğrudan D"
+          }
+        }
+      }
     },
     "direct: this app's keys straight to it, TurnOver quiet" : {
       "comment" : "A letter's command in the TurnOver layer (Command Control Comma)",
@@ -36337,6 +36394,23 @@
         }
       }
     },
+    "gesture control G" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "управление жестами — G"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hareket denetimi G"
+          }
+        }
+      }
+    },
     "go into the panel" : {
       "comment" : "Entry of the tools list of a side panel: Return puts the keyboard in what the panel shows"
     },
@@ -36441,6 +36515,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kılavuz"
+          }
+        }
+      }
+    },
+    "guide H" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "руководства — H"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kılavuz H"
           }
         }
       }
@@ -36877,6 +36968,12 @@
         }
       }
     },
+    "insert" : {
+      "comment" : "Insert as the TurnOver key, spoken before another key"
+    },
+    "insert, the TurnOver key" : {
+      "comment" : "Keyboard help: Insert or number-pad zero as the reader modifier"
+    },
     "insertion point" : {
       "comment" : "The caret, as VoiceOver calls it",
       "localizations" : {
@@ -37191,6 +37288,18 @@
     },
     "key removed" : {
       "comment" : "Spoken message"
+    },
+    "key.applications" : {
+      "comment" : "The Windows keyboard's context menu key",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Applications key"
+          }
+        }
+      }
     },
     "key.backspace" : {
       "comment" : "A key's name",
@@ -38337,6 +38446,23 @@
         }
       }
     },
+    "keyboard style K" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "стиль клавиатуры — K"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klavye stili K"
+          }
+        }
+      }
+    },
     "keyboard style: VoiceOver, NVDA or JAWS keys" : {
       "comment" : "A letter's command in the Waypoint layer (Command Control Comma)",
       "localizations" : {
@@ -38371,6 +38497,28 @@
         }
       }
     },
+    "keypad commands. Caps Lock is now the TurnOver key" : {
+      "comment" : "Clear coincided with Insert removal",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команды на цифровой клавиатуре. Теперь Caps Lock — клавиша TurnOver"
+          }
+        }
+      }
+    },
+    "keypad commands. Insert is available. Caps Lock is now a lock key" : {
+      "comment" : "Clear changed both keypad mode and the recovery modifier",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команды на цифровой клавиатуре. Insert доступна. Caps Lock снова переключает регистр"
+          }
+        }
+      }
+    },
     "keypad numbers" : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -38384,6 +38532,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sayısal tuş takımı rakamları"
+          }
+        }
+      }
+    },
+    "keypad numbers. Caps Lock is now the TurnOver key" : {
+      "comment" : "Clear changed both keypad mode and the recovery modifier",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифры на цифровой клавиатуре. Теперь Caps Lock — клавиша TurnOver"
+          }
+        }
+      }
+    },
+    "keypad numbers. Insert is available. Caps Lock is now a lock key" : {
+      "comment" : "Clear coincided with a separate Insert becoming available",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифры на цифровой клавиатуре. Insert доступна. Caps Lock снова переключает регистр"
           }
         }
       }
@@ -39151,6 +39321,9 @@
         }
       }
     },
+    "macOS will ask for %@." : {
+      "comment" : "The welcome page about permissions; %@ is macOS's name for Accessibility"
+    },
     "main landmark" : {
       "comment" : "A web page's landmark",
       "localizations" : {
@@ -39269,6 +39442,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "menü"
+          }
+        }
+      }
+    },
+    "menu M" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "меню — M"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menü M"
           }
         }
       }
@@ -43661,6 +43851,23 @@
         }
       }
     },
+    "recognition R" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "распознавание — R"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tanıma R"
+          }
+        }
+      }
+    },
     "red" : {
       "comment" : "A colour",
       "localizations" : {
@@ -43768,6 +43975,12 @@
           }
         }
       }
+    },
+    "request this app" : {
+      "comment" : "A letter's command in the Waypoint layer (Command Control Comma)"
+    },
+    "request this app W" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them"
     },
     "required" : {
       "comment" : "A state, spoken after an item's role",
@@ -44278,6 +44491,23 @@
         }
       }
     },
+    "screen interface E" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "интерфейс экрана — E"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ekran arayüzü E"
+          }
+        }
+      }
+    },
     "screen interface: the window's controls from its pixels (experimental)" : {
       "comment" : "A letter's command in the TurnOver layer (Command Control Comma)",
       "localizations" : {
@@ -44767,6 +44997,23 @@
     "setValue needs a string or a number." : {
       "comment" : "Said to a plugin author"
     },
+    "settings S" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "настройки — S"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ayarlar S"
+          }
+        }
+      }
+    },
     "settings pane" : {
       "comment" : "A part of the System Settings window",
       "localizations" : {
@@ -44885,6 +45132,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "buradaki kısayollar"
+          }
+        }
+      }
+    },
+    "shortcuts slash" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетания с косой чертой"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kısayollar eğik çizgi"
           }
         }
       }
@@ -45731,6 +45995,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "okuyucuyu değiştir"
+          }
+        }
+      }
+    },
+    "switch reader T" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключатель скринридеров: T"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "okuyucuyu değiştir T"
           }
         }
       }
@@ -47447,6 +47728,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bu yanlıştı"
+          }
+        }
+      }
+    },
+    "that was wrong J" : {
+      "comment" : "A letter's command, as the TurnOver layer lists them",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "это было неверно — J"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu yanlıştı J"
           }
         }
       }

@@ -25,10 +25,16 @@ if !AXReplay.isAvailable, ProcessInfo.processInfo.environment["TURNOVER_TESTS_RE
 // The shim is loaded by now, and nothing a test starts should inherit it: with it, a system program can die as it
 // starts (seen on CI as /bin/echo ending with status 6). Done here, before any other thread exists.
 unsetenv("DYLD_INSERT_LIBRARIES")
+if CommandLine.arguments.contains("--parallel"), Harness.claims == nil { Harness.runParallel() }
+if Harness.claims != nil { Harness.watchParent(); Harness.reportCrashes() }
 Log.level = .error
 // A long page's rest is not read on by itself while the tests run: a test that wants it turns it on.
 WebBuffer.fillsOn = false
 Speech.mode = .off
+// What some test files found set up by the files run before them, set up for all: with --parallel, a file can be
+// the first one a copy runs (2 Dec 2026: Finder Quick Look needed the built-in modules, Notes the recipes).
+BuiltInModules.register()
+Recipes.load(builtIn: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Resources/recipes"), plugins: [])
 Speech.sink = { _ in }
 
 pureTests()
@@ -55,6 +61,7 @@ pageWatchTests()
 activationFeedbackTests()
 claudeNavigationTests()
 claudeBrowserReturnTests()
+claudeReadingReturnTests()
 longPageTests()
 mouseTrackingTests()
 inventedSoundsTests()
@@ -122,6 +129,8 @@ spotifyModuleTests()
 dockModuleTests()
 zoomModuleTests()
 menuWrapTests()
+turnOverMenuTests()
+menuAnywhereTests()
 longMenuPositionTests()
 appSwitcherDiagnosticsTests()
 switcherCloseTests()
@@ -161,6 +170,7 @@ scriptConvertTests()
 nvdaStoreTests()
 scriptPlatformTests()
 policyTests()
+codexSpeechTests()
 wakeRestorationTests()
 secureInputEpisodeTests()
 ownVoiceOverStartTests()
@@ -171,15 +181,21 @@ audioMuteTests()
 lockVoiceOverRequestTests()
 keyboardSessionTests()
 quickNavChordTests()
+insertKeyTests()
+keyboardRoutingTests()
+keyboardRetirementTests()
 axQueryResultTests()
 typingSpaceTests()
 silentAppTests()
+watchdogTests()
 activityTests()
 activityRealExportTest()
 localizationTests()
 edgeBumpTests()
 dialogMnemonicsTests()
 waypointPauseTests()
+wordPagesTests()
+pagesPageReadingTests()
 typingEchoTests()
 statusMenuNameTests()
 countWordsTests()

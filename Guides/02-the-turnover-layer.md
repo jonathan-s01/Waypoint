@@ -12,6 +12,7 @@ Waypoint keeps its own commands behind one key, so it never takes a shortcut awa
 | T | Switches the app in front between Waypoint and VoiceOver, and remembers it (also straight away: Command Control Shift T) |
 | D | Direct: every key goes straight to the app in front and neither Waypoint nor VoiceOver says anything there, for a game or app that speaks for itself. Command shortcuts (Command Tab, Command Q) still work. D again to leave; remembered |
 | A | Who reads: Waypoint in its apps, Waypoint everywhere, or VoiceOver everywhere |
+| W | Requests Waypoint support for the app in front |
 | V | Copies your VoiceOver settings: voice, speed, pitch, verbosity |
 | K | Goes round the keyboard styles: VoiceOver keys, NVDA keys, JAWS keys |
 | J | "That was wrong": marks this moment for your next feedback report |

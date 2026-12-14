@@ -69,9 +69,19 @@ extension AXHandler {
                 if Date().timeIntervalSince(lastWebAreaFocus) < 0.2 { webAreaFocusSkipped += 1; return }
                 if webAreaFocusSkipped > 0 { Log.io("skipped \(webAreaFocusSkipped) web area focus events in a burst"); webAreaFocusSkipped = 0 }
                 lastWebAreaFocus = Date()
+                if settleSafariFocusWhileTyping(element, pid: pid) { return }
             }
             focusChanged(element, pid: pid)
         case kAXFocusedWindowChangedNotification:
+            // An ordinary app in the background is not where the keys go, for its window as for its focus
+            // (ruleBackgroundApplication). Finder, put back behind Steam's Big Picture, reported its window changing a
+            // tenth of a second later and was said as "Finder, window" over the game (10 Dec 2026, macOS 27.2).
+            if pid != activePid, let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy == .regular,
+               !isHelperOfActiveApp(app), !AXHandler.systemUIAgents.contains(app.bundleIdentifier ?? ""),
+               NSWorkspace.shared.frontmostApplication?.processIdentifier != pid {
+                Log.io("window change from \(app.localizedName ?? "pid \(pid)") in the background; ignored")
+                return
+            }
             foregroundChanged(element, appName: nil)
             // The window's own focus follows; if the app does not say, ask it.
             if let app = observers[pid].map({ _ in AXUIElementCreateApplication(pid) }), let f = app.element(kAXFocusedUIElementAttribute), !f.isSame(element) {
@@ -122,12 +132,13 @@ extension AXHandler {
                Date().timeIntervalSince(InputManager.lastKeyDownAt) < 2, Self.switchesView(InputManager.lastKeyIdentifier),
                let t = element.string(kAXTitleAttribute), !t.isEmpty, t != lastForegroundTitle {
                 lastForegroundTitle = t
-                if let f = API.focusObject, f.axRole == "AXWebArea", f.pid == pid, Speech.sinceFocusSpoken < 0.6 {
+                let alreadySpoken = AppModuleHandler.shared.appModule(for: pid).alreadyAnnouncedWindowTitle(t, in: w)
+                if !alreadySpoken, let f = API.focusObject, f.axRole == "AXWebArea", f.pid == pid, Speech.sinceFocusSpoken < 0.6 {
                     // The page took focus a moment before its title arrived: the title first, then where you are in it.
                     Speech.cancel()
                     Speech.speakMessage(t)
                     Speech.speakObject(f, reason: .focus)
-                } else {
+                } else if !alreadySpoken {
                     Speech.speakMessage(t)
                 }
             }
@@ -287,6 +298,7 @@ extension AXHandler {
                 // Every announcement, with its app and priority, before any skip (review of #396, 27 Nov 2026): an app
                 // that posts at high priority cuts off reading anywhere, and this line shows which apps do.
                 Log.io("announcement from \(NSRunningApplication(processIdentifier: pid)?.bundleIdentifier ?? "pid \(pid)"), priority \(Self.announcementPriorityName(info))")
+                if pid == activePid { AppModuleHandler.shared.appModule(for: pid).receivedForegroundAnnouncement(text) }
                 if text == lastAnnouncement.0, Date().timeIntervalSince(lastAnnouncement.1) < 30 { Log.io("announcement repeated; skipped"); break }
                 // Not into the middle of a page being read ("Page Menu, Reader Available" between its lines).
                 if SayAll.isRunning { Log.io("announcement during say all; skipped: \(Log.words(text))"); break }

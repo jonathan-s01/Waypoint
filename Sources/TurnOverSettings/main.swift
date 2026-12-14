@@ -660,11 +660,19 @@ struct ReadersView: View {
             }
             // A plain section, not a disclosure group: the triangle took the focus but neither Return nor VO Space
             // opened it (28 Oct 2026: "I can't get into the experimental part").
-            Section(header: Text("Experimental: readers per app, CoExist")) {
-                Toggle("CoExist: VoiceOver stays running alongside Waypoint", isOn: coexist)
-                Text("VoiceOver is kept quiet by an audio tap where Waypoint reads and keeps passwords and macOS's own prompts. Removed on 24 Oct 2026 and back as an experiment: it can leave a Mac silent if macOS asks for audio permission while VoiceOver is muted. Changing it restarts Waypoint.").font(.caption)
+            Section {
+                if CoexistAvailability.isSupported {
+                    Toggle("CoExist: VoiceOver stays running alongside Waypoint", isOn: coexist)
+                    Text("VoiceOver is kept quiet by an audio tap where Waypoint reads and keeps passwords and macOS's own prompts. Removed on 24 Oct 2026 and back as an experiment: it can leave a Mac silent if macOS asks for audio permission while VoiceOver is muted. Changing it restarts Waypoint.").font(.caption)
+                }
                 Toggle("Readers per app", isOn: model.bool("applications", "perAppReaders"))
                 Text("A list of apps for each reader, a mode (Waypoint in its apps, everywhere, or VoiceOver everywhere), and switching between the readers as you change apps. The list is under Tools in the Waypoint menu while this is on. Off, Waypoint reads everywhere while it is on.").font(.caption)
+            } header: {
+                if CoexistAvailability.isSupported {
+                    Text("Experimental: readers per app, CoExist")
+                } else {
+                    Text("Readers per app")
+                }
             }
         }.formStyle(.grouped).navigationTitle("Screen reader behaviour")
     }
@@ -680,9 +688,10 @@ final class SettingsAppDelegate: NSObject, NSApplicationDelegate {
     @MainActor private static var turnOverGoneChecks = 0
     func applicationDidFinishLaunching(_ notification: Notification) {
         escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            // Escape with no modifier, outside a field being edited (there it cancels the edit) and with no menu open.
-            guard event.keyCode == 53, event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty,
-                  let window = NSApp.keyWindow, !(window.firstResponder is NSText), NSApp.mainMenu?.highlightedItem == nil else { return event }
+            // Let Escape cancel field editing or dismiss a menu before closing the window.
+            guard let window = NSApp.keyWindow,
+                  SettingsEscape.closesWindow(keyCode: event.keyCode, modifiers: event.modifierFlags,
+                    editing: window.firstResponder is NSText, menuOpen: NSApp.mainMenu?.highlightedItem != nil) else { return event }
             window.performClose(nil)
             return nil
         }

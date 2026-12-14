@@ -102,7 +102,7 @@ extension Dialog {
               let dialog = nearest, !SystemPrompts.isProtected(dialog.element.pid) else { return false }
         let all = dialog.letteredChoices
         guard let hit = all.first(where: { $0.letter == letter }) else { return false }
-        if dialog.press(hit.element) {
+        if dialog.press(hit.element, named: hit.name) {
             Log.io("dialog: pressed \(Log.words(hit.name)) by its letter")
             SystemPrompts.checkPress(of: hit.element, name: hit.name)
         } else {

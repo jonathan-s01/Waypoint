@@ -47,8 +47,9 @@ requests from a branch with only that change.
 A screen reader for the Mac, a personal fork of TurnOver. Waypoint is what it says and shows; the project underneath is
 TurnOver by Oliver Kennett.
 
-Free and open source, made in spare time. If it helps you, [tip on Ko-fi](https://ko-fi.com/oliverkennett), no account
-needed. GitHub Sponsors is coming.
+When you use TurnOver alongside VoiceOver, TurnOver reads the apps you give it and VoiceOver reads the rest of
+the Mac. You can switch the reader for the app in front and TurnOver remembers your choice. TurnOver can also read
+the whole Mac on its own and bring VoiceOver back when you quit.
 
 Waypoint is a full screen reader: it reads every app, with its own voice and the keys you already know, VoiceOver's,
 NVDA's or JAWS's. While it is on, VoiceOver is off; it turns VoiceOver off as it starts and back on as it quits, so
@@ -131,16 +132,14 @@ app without speaking; TESTING.md has the rest.
 
 ## Where TurnOver stands
 
-TurnOver is a **full replacement for VoiceOver**, from the first launch: one reader speaks at a time, as on every other
-platform. It began as a reader that ran alongside VoiceOver (CoExist), and that went on 24 October 2026: it was
-clever, but it confused things (discussion 46). You are still never without speech: VoiceOver comes back when TurnOver
-quits, and if TurnOver hangs. Switching between the two is one key, and how often you do it is up to you.
+Build 26 is planned to make **CoExist** the default for new installations on macOS 14.2 or later. The starting
+apps are Mail, Safari, Word, Messages, WhatsApp, Music, Podcasts, TV, App Store, Steam and Terminal. People
+updating from an earlier build can choose their setup when they update. To use TurnOver as the only reader,
+turn CoExist off under Screen reader behaviour in Settings.
 
-TurnOver has its own settings (the Settings window, Command Control Comma then S). "Copy VoiceOver settings" is a
-one-time import of your voice, rate, pitch, verbosity and typing echo, so a new user starts where they were; it is not
-how settings are meant to be managed.
-
-The plans in docs/ say which decisions are settled and which are open; docs/DECISIONS.md has this one.
+The current CoExist setup uses TurnOver's own speech when TurnOver reads an app. A separate local trial lets
+VoiceOver speak the words TurnOver prepares. The [roadmap](PUBLIC-ROADMAP.md) covers that trial, future work on
+the built-in keyboard layouts and the paused plugin library.
 
 ## Finding your way around the code
 
@@ -162,7 +161,7 @@ record and test boundaries.
   TurnOver work better with that app, from first look to pull request.
 - [MODULE-GUIDE.md](MODULE-GUIDE.md): writing an app module, from claiming the app to a pull request; and asking for a
   building block when the module needs something from the core.
-- [PLUGIN-GUIDE.md](PLUGIN-GUIDE.md): plugins, the reading rules and keys for an app, written as data.
+- [Plugin guide](PLUGIN-GUIDE.md) for app profiles written as data, including a recorded TextEdit exercise.
 
 The design borrows NVDA's object model (objects, text ranges, app modules, global plugins) and VoiceOver's keys. It
 contains no code from either; see [NOTICE.md](NOTICE.md).

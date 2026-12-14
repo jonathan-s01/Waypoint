@@ -20,6 +20,8 @@ public final class AXHandler {
     var observers: [pid_t: AXObserver] = [:]
     var workspaceTokens: [NSObjectProtocol] = []
     public var activePid: pid_t = 0   // (settable: the tests play an application)
+    /// The game being put back in front and until when other apps' arrivals pass in silence (holdForGame).
+    var heldForGame: (pid: pid_t, until: Date)?
     var focusWindow: AXUIElement?
     var lastForegroundTitle = ""
     var lastSelectionReport: (AXUIElement, Date)?
@@ -139,8 +141,8 @@ public final class AXHandler {
         for bundle in Self.systemUIAgents {
             for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundle) { observe(app.processIdentifier) }
         }
-        if let front = NSWorkspace.shared.frontmostApplication { appActivated(front) }
         SystemPrompts.shared.start()
+        if let front = NSWorkspace.shared.frontmostApplication { appActivated(front) }
         if !watchingSpotlightEscape { watchingSpotlightEscape = true; InputManager.passThroughWatchers.append { [weak self] g in self?.spotlightEscape(g) } }
     }
     /// Processes that take the keyboard without becoming the active application. On macOS 27 Spotlight's panel is
@@ -174,6 +176,7 @@ public final class AXHandler {
     public func stop() {
         guard running else { return }
         running = false
+        SystemPrompts.shared.stop()
         workspaceTokens.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         workspaceTokens.removeAll()
         for (_, obs) in observers { removeSource(obs) }
@@ -191,6 +194,14 @@ public final class AXHandler {
     var seenNotifications: [String] = []
     var notificationCheck: DispatchWorkItem?
     var backgroundRecheckPending = false
+    /// System agents whose focus was set aside for want of a window, each with the element it last reported, until the
+    /// agent is asked again (FocusChanges.ruleHiddenAgent).
+    var hiddenAgentReports: [pid_t: AXUIElement] = [:]
+    /// What ruleHiddenAgent asks about a process: its bundle identifier, and whether a window of it is on screen.
+    /// (Settable: the tests play Siri AI, whose window comes on screen a moment after its first focus report.)
+    public var agentFacts: (bundle: @MainActor (pid_t) -> String?, windowOnScreen: @MainActor (pid_t) -> Bool) = (
+        bundle: { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier },
+        windowOnScreen: { AXHandler.hasWindowOnScreen($0) })
     var navigationCheckPending = false
     /// When the last open menu closed, and in which process (menu-to-menu moves pass through no menu at all).
     var lastMenuClosed: (pid_t, Date)?

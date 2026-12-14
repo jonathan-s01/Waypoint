@@ -1,6 +1,6 @@
 # VoiceOver keys: every key
 
-This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 10 Dec 2026), so it matches the build it came with. Don't edit it by hand.
+This page is made from Waypoint's own command tables (`turnover-coretest --keys-reference`, 14 Dec 2026), so it matches the build it came with. Don't edit it by hand.
 
 The VoiceOver keys style (the Mac style): VoiceOver's own keys, doing what they do in VoiceOver. **Waypoint** in a key means the Waypoint key: Control and Option together (VO), or Caps Lock. Keys VoiceOver has that aren't listed here go to VoiceOver as usual where VoiceOver reads, and do nothing special where Waypoint reads. Keyboard help (the Waypoint menu, Keys) says what any key does without doing it; Command Control Comma, then Slash, lists the keys that work where you are.
 
@@ -377,6 +377,21 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Up arrow | Reads the selected Claude command |
 | Waypoint Shift R | Reads Claude's latest reply |
 
+## Codex
+
+| Key | What it does |
+|---|---|
+| Control 1 | Switches to a numbered Codex chat |
+| Control 2 | Switches to a numbered Codex chat |
+| Control 3 | Switches to a numbered Codex chat |
+| Control 4 | Switches to a numbered Codex chat |
+| Control 5 | Switches to a numbered Codex chat |
+| Control 6 | Switches to a numbered Codex chat |
+| Control 7 | Switches to a numbered Codex chat |
+| Control 8 | Switches to a numbered Codex chat |
+| Control 9 | Switches to a numbered Codex chat |
+| Waypoint Shift R | Reads the latest Codex reply |
+
 ## Contacts
 
 | Key | What it does |
@@ -409,18 +424,14 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Tab | On to the next part, in the screen's order: sections, conversations, messages, the message box |
 | Up arrow | Previous message or conversation |
 
-## Excel
-
-| Key | What it does |
-|---|---|
-| Waypoint Option C | Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C) |
-
 ## Finder
 
 | Key | What it does |
 |---|---|
+| Backspace | Goes to the enclosing folder (Windows: Backspace) |
 | Command Down arrow | Opens the selected item (Command Down); a folder is asked for again if Finder ignored it |
 | Command Up arrow | Goes to the enclosing folder (Command Up); asked for again if Finder ignored it |
+| Delete | Moves the selection to the Bin (Windows: Delete) |
 | Down arrow | With Quick Look open, an arrow says the file the selection moved to |
 | Enter | Opens the selected item, as in Windows Explorer (Windows style; on a Mac, Command Down) |
 | F2 | Renames the selected item: F2, as in Windows Explorer, or Shift Return (Windows style) |
@@ -468,24 +479,7 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Space | While playing: the next or previous slide, read |
 | Up arrow | The previous or next slide, read (Keynote says nothing as it moves) |
 
-## Keynote
-
-| Key | What it does |
-|---|---|
-| Down arrow | The previous or next slide, read (Keynote says nothing as it moves) |
-| End | The previous or next slide, read (Keynote says nothing as it moves) |
-| Enter | While playing: the next or previous slide, read |
-| Home | The previous or next slide, read (Keynote says nothing as it moves) |
-| Left arrow | The previous or next slide, read (Keynote says nothing as it moves) |
-| N | While playing: the next or previous slide, read |
-| P | While playing: the next or previous slide, read |
-| Page down | The previous or next slide, read (Keynote says nothing as it moves) |
-| Page up | The previous or next slide, read (Keynote says nothing as it moves) |
-| Right arrow | The previous or next slide, read (Keynote says nothing as it moves) |
-| Space | While playing: the next or previous slide, read |
-| Up arrow | The previous or next slide, read (Keynote says nothing as it moves) |
-
-## Lassen
+## Kindle
 
 | Key | What it does |
 |---|---|
@@ -544,6 +538,41 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Tab | On to the next part, in the screen's order: sections, conversations, messages, the message box |
 | Up arrow | Previous message or conversation |
 
+## Microsoft Excel
+
+| Key | What it does |
+|---|---|
+| Waypoint Option C | Reports the cell's note; twice, shows it to read line by line (NVDA+Alt+C) |
+
+## Microsoft Outlook
+
+| Key | What it does |
+|---|---|
+| A | In an event's window: lists who is invited |
+| B | In an event's window: reads the invitation's text |
+| C | Lists your calendars; Return shows or hides one |
+| D | Day view |
+| Down arrow | In an event's window: lists everything in it, to go through with Up and Down and change |
+| Enter | In an event's window, on Delete: does not press it, and moves off it |
+| Escape | In an event's window: closes it, back to the calendar |
+| J | In an event's window: joins its Teams meeting |
+| K | Work week view |
+| Left arrow | The previous day, week or month |
+| M | Month view |
+| N | A new event, in its subject |
+| Option Left arrow | A month back, in any view |
+| Option Right arrow | A month forward, in any view |
+| R | In an event's window: reads the event again |
+| Right arrow | The next day, week or month |
+| Shift Left arrow | A week back, in any view |
+| Shift Right arrow | A week forward, in any view |
+| Shift Slash | In an event's window: lists its keys |
+| Slash | Goes to Outlook's search box |
+| Space | In an event's window, on Delete: does not press it, and moves off it |
+| T | Back to today |
+| Up arrow | In an event's window: lists everything in it, from the end |
+| W | Week view |
+
 ## Microsoft Teams
 
 | Key | What it does |
@@ -558,6 +587,14 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Control Command 8 | Straight to Message box |
 | Shift Tab | The previous part of the window |
 | Tab | The next part of the window: Search, Apps, Chat filters, Chat list, Chat tabs, Chat actions, Messages, Message box |
+
+## Microsoft Word
+
+| Key | What it does |
+|---|---|
+| Escape | In the ribbon, sidebar, status bar or toolbar: back to the document |
+| Shift Tab | In a sheet: the previous control, its buttons included |
+| Tab | In a sheet: the next control, its buttons included |
 
 ## Music
 
@@ -627,56 +664,6 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Right arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
 | Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
-
-## Numbers
-
-| Key | What it does |
-|---|---|
-| Down arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
-| Enter | Into the sheet's first table (Numbers selects nothing from the keyboard) |
-| Left arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
-| Right arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
-| Tab | Into the sheet's first table (Numbers selects nothing from the keyboard) |
-| Up arrow | Into the sheet's first table (Numbers selects nothing from the keyboard) |
-
-## Outlook
-
-| Key | What it does |
-|---|---|
-| A | In an event's window: lists who is invited |
-| B | In an event's window: reads the invitation's text |
-| C | Lists your calendars; Return shows or hides one |
-| D | Day view |
-| Down arrow | In an event's window: lists everything in it, to go through with Up and Down and change |
-| Enter | In an event's window, on Delete: does not press it, and moves off it |
-| Escape | In an event's window: closes it, back to the calendar |
-| J | In an event's window: joins its Teams meeting |
-| K | Work week view |
-| Left arrow | The previous day, week or month |
-| M | Month view |
-| N | A new event, in its subject |
-| Option Left arrow | A month back, in any view |
-| Option Right arrow | A month forward, in any view |
-| R | In an event's window: reads the event again |
-| Right arrow | The next day, week or month |
-| Shift Left arrow | A week back, in any view |
-| Shift Right arrow | A week forward, in any view |
-| Shift Slash | In an event's window: lists its keys |
-| Slash | Goes to Outlook's search box |
-| Space | In an event's window, on Delete: does not press it, and moves off it |
-| T | Back to today |
-| Up arrow | In an event's window: lists everything in it, from the end |
-| W | Week view |
-
-## Pages
-
-| Key | What it does |
-|---|---|
-| Down arrow | In a table: the next cell that way |
-| Escape | Out of the table, back to the text (Escape) |
-| Left arrow | In a table: the next cell that way |
-| Right arrow | In a table: the next cell that way |
-| Up arrow | In a table: the next cell that way |
 
 ## Pages
 
@@ -779,13 +766,6 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 |---|---|
 | Escape | From the describe box to reading the folders and shortcuts, from the top |
 
-## Siri
-
-| Key | What it does |
-|---|---|
-| Shift Tab | In Spotlight: the previous control, the microphone included |
-| Tab | In Spotlight: the next control, the microphone included |
-
 ## Spotify
 
 | Key | What it does |
@@ -794,6 +774,13 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Command Left arrow | Sends Spotify's previous track shortcut and says previous track |
 | Command Right arrow | Sends Spotify's next track shortcut and says next track |
 | Command Up arrow | Sends Spotify's volume up shortcut and says louder |
+
+## Spotlight
+
+| Key | What it does |
+|---|---|
+| Shift Tab | In Spotlight: the previous control, the microphone included |
+| Tab | In Spotlight: the next control, the microphone included |
 
 ## System Settings
 
@@ -879,15 +866,7 @@ Keys an app's own support adds at the app level, in that app only; the keys abov
 | Tab | On to the next part, in the screen's order: sections, conversations, messages, the message box |
 | Up arrow | Previous message or conversation |
 
-## Word
-
-| Key | What it does |
-|---|---|
-| Escape | In the ribbon, sidebar, status bar or toolbar: back to the document |
-| Shift Tab | In a sheet: the previous control, its buttons included |
-| Tab | In a sheet: the next control, its buttons included |
-
-## Zoom.us
+## Zoom
 
 | Key | What it does |
 |---|---|

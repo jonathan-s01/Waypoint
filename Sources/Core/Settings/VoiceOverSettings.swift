@@ -9,7 +9,7 @@ import Foundation
 import AVFoundation
 
 public enum VoiceOverSettings {
-    static let container = FileManager.default.homeDirectoryForCurrentUser
+    nonisolated static let container = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Group Containers/group.com.apple.VoiceOver/Library/Preferences")
 
     /// Whether VoiceOver is muted for `bundle`, read from its own settings: the mute is kept per Activity
@@ -32,10 +32,27 @@ public enum VoiceOverSettings {
 
     /// VoiceOver's arrow-key Quick Nav in its default profile; nil where it can't be read.
     public static func arrowQuickNav() -> Bool? {
+        (defaultProfile()?["SCRCUserDefaultsArrowKeyQuickNavEnabled"] as? NSNumber)?.boolValue
+    }
+
+    // 10 Dec 2026, the CoExist audit review: VoiceOver gates commander Apple events on this General setting.
+    nonisolated public static func appleScriptEnabled() -> Bool? {
+        guard let profile = defaultProfile() else { return nil }
+        return (profile["SCREnableAppleScript"] as? NSNumber)?.boolValue ?? false
+    }
+
+    nonisolated private static func defaultProfile() -> [String: Any]? {
+        let url = container.appendingPathComponent("com.apple.VoiceOver4/default.plist")
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+    }
+
+    /// Whether "Allow VoiceOver to be controlled with AppleScript" is on; nil where it can't be read.
+    public static func appleScriptAllowed() -> Bool? {
         let url = container.appendingPathComponent("com.apple.VoiceOver4/default.plist")
         guard let data = try? Data(contentsOf: url),
               let plist = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any] else { return nil }
-        return (plist["SCRCUserDefaultsArrowKeyQuickNavEnabled"] as? NSNumber)?.boolValue
+        return (plist["SCREnableAppleScript"] as? NSNumber)?.boolValue
     }
 
     public static func probeIfAsked() {
@@ -369,64 +386,96 @@ extension VoiceOverSettings {
     /// Installed by the app: the export done by accessibility, nobody pressing anything (ActivityFlow, 16 Oct 2026).
     nonisolated(unsafe) public static var automaticExport: ((@escaping (URL?) -> Void) -> Void)?
 
-    public static func startFlow() {
-        guard !flowRunning else { return }
-        if let auto = automaticExport {
-            flowRunning = true
-            Speech.speakMessage(String(localized: "Copying VoiceOver's settings; a moment.", comment: "Spoken message"))
+    public static func startFlow(automatic: Bool = true, completion: @escaping @MainActor () -> Void = {}) {
+        guard !flowRunning else { completion(); return }
+        flowRunning = true
+        @MainActor func end(_ message: String) {
+            flowRunning = false
+            if automatic, Core.started { Speech.speakMessage(message) }
+            else { sayByEitherReader(message) }
+            completion()
+        }
+        @MainActor func copy(_ file: URL) {
+            finish(with: file) {
+                flowRunning = false
+                completion()
+            }
+        }
+        if automatic, let auto = automaticExport {
+            let progress = String(localized: "Copying VoiceOver's settings; a moment.", comment: "Spoken message")
+            if Core.started { Speech.speakMessage(progress) } else { sayByEitherReader(progress) }
             auto { file in
                 DispatchQueue.main.async {
-                    if let file { finish(with: file) } else { flowRunning = false; Speech.speakMessage(String(localized: "VoiceOver's settings couldn't be read this time.", comment: "Spoken message")) }
+                    if let file { copy(file) }
+                    else { end(String(localized: "VoiceOver's settings couldn't be read this time.", comment: "Spoken message")) }
                 }
             }
             return
         }
-        flowRunning = true
-        let since = Date()
-        sayByEitherReader(String(localized: "VoiceOver Utility is opening, with VoiceOver. When the save sheet appears, press Return to save to Downloads; Waypoint copies the settings when the file appears.", comment: "Spoken message"))
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: utilityBundle) else {
-            Speech.speakMessage(String(localized: "VoiceOver Utility wasn't found.", comment: "Spoken message")); flowRunning = false; return
+            end(String(localized: "VoiceOver Utility wasn't found.", comment: "Spoken message"))
+            return
+        }
+        let since = Date()
+        if automatic {
+            sayByEitherReader(String(localized: "VoiceOver Utility is opening, with VoiceOver. When the save sheet appears, press Return to save to Downloads; Waypoint copies the settings when the file appears.", comment: "Spoken message"))
+        } else {
+            // The fresh-install copy page comes before Accessibility (10 Dec 2026, build 26).
+            sayByEitherReader(String(localized: "In VoiceOver Utility, choose File, then Export Preferences. Save the file in Downloads, or quit VoiceOver Utility to go back to the welcome.", comment: "Instructions for copying VoiceOver settings before Accessibility is granted"))
         }
         // The save sheet opens on Downloads: the Utility's save panel remembers its last folder in its own defaults
         // (15 Oct 2026: "set the destination it falls on").
         let downloads = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads").path
         CFPreferencesSetAppValue("NSNavLastRootDirectory" as CFString, downloads as CFString, utilityBundle as CFString)
         CFPreferencesAppSynchronize(utilityBundle as CFString)
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, _ in }
-        var presses = 0
-        func pressExport() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + (presses == 0 ? 3.0 : 1.0)) {
-                presses += 1
+        // Counters in a main-actor box: the tries are scheduled from VoiceOver Utility's launch callback, which isn't
+        // on main, and a captured local var can't cross into it (Swift 6 region checking, 10 Dec 2026).
+        let tries = FlowTries()
+        @MainActor func pressExport(in utility: NSRunningApplication) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + (tries.presses == 0 ? 3.0 : 1.0)) {
+                guard !utility.isTerminated else { return }
+                tries.presses += 1
                 if pressExportItem() { Log.info("VoiceOver settings: pressed Export Preferences in VoiceOver Utility"); return }
-                if presses < 8 { pressExport() } else { Log.info("VoiceOver settings: couldn't press Export; the person chooses File, Export Preferences") }
+                if tries.presses < 8 { pressExport(in: utility) } else { Log.info("VoiceOver settings: couldn't press Export; the person chooses File, Export Preferences") }
             }
         }
-        pressExport()
-        var looks = 0
-        func look() {
+        @MainActor func look(in utility: NSRunningApplication) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                looks += 1
+                tries.looks += 1
                 if let f = newestExport(since: since) {
                     // Written in full a moment later.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { finish(with: f) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copy(f) }
                     return
                 }
-                if looks < 240 { look() } else {
-                    flowRunning = false
-                    sayByEitherReader(String(localized: "No VoiceOver settings file appeared; nothing was changed.", comment: "Spoken message"))
+                if tries.looks < 240, !utility.isTerminated { look(in: utility) }
+                else {
+                    end(String(localized: "No VoiceOver settings file appeared; nothing was changed.", comment: "Spoken message"))
                 }
             }
         }
-        look()
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { utility, _ in
+            DispatchQueue.main.async {
+                guard let utility else {
+                    end(String(localized: "VoiceOver Utility couldn't open.", comment: "Spoken message"))
+                    return
+                }
+                if automatic { pressExport(in: utility) }
+                look(in: utility)
+            }
+        }
     }
 
-    private static func finish(with file: URL) {
-        flowRunning = false
+    @MainActor private final class FlowTries { var presses = 0; var looks = 0 }
+
+    private static func finish(with file: URL, completion: @escaping @MainActor () -> Void) {
         let text: String
         do { text = apply(try read(file)) }
         catch { text = "The VoiceOver settings file couldn't be read (\(error)); nothing was changed."; Log.warning("VoiceOver settings: \(error)") }
         for app in NSRunningApplication.runningApplications(withBundleIdentifier: utilityBundle) { app.terminate() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { sayByEitherReader(text) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            sayByEitherReader(text)
+            completion()
+        }
     }
 
     /// File > Export Preferences… in VoiceOver Utility, by accessibility. False if it isn't there or is disabled.
@@ -542,18 +591,56 @@ extension VoiceOverSettings {
 /// Words for the person while VoiceOver leads: VoiceOver says them itself (its AppleScript `output`, which works
 /// when "Allow VoiceOver to be controlled with AppleScript" is on), else an accessibility announcement, which
 /// VoiceOver may or may not read (it didn't, for the layer, 15 Oct 2026). A tone first, so there's always something.
+///
+/// When VoiceOver refuses the words, TurnOver says them in its own voice. Seen 10 Dec 2026 (macOS 27.2.1, VoiceOver 10):
+/// `output` failed with "doesn't understand the output message" (-1708) and even `get properties` failed, while
+/// "Allow VoiceOver to be controlled with AppleScript" was on; the layer key then sounded dead ("the shortcut to open
+/// the turnover menu isn't working"), though its letters still worked. Some days in November it spoke, so the refusal
+/// is remembered per VoiceOver process, and a new VoiceOver is tried again.
 public enum VoiceOverSpeak {
-    public static func say(_ text: String, tone: Bool = false) {
-        guard NSWorkspace.shared.isVoiceOverEnabled else { Speech.speakMessage(text); return }
-        // Coexisting, VoiceOver is silent wherever TurnOver reads: TurnOver says it there (the code review, 17 Oct 2026).
-        if Coexist.on, Core.active { Speech.speakMessage(text); return }
-        if tone { Tones.layer() }
-        sayToVoiceOver(text, current: { true })
+    /// The VoiceOver process that last refused, read and written on main only.
+    private static var refusingPid: pid_t = 0
+    private static func voiceOverPid() -> pid_t {
+        NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.VoiceOver").first?.processIdentifier ?? 0
     }
 
-    /// The selected-reader route never falls back to TurnOver. Revalidate on the main actor
+    /// The front app, replaceable in tests.
+    package static var frontPid: () -> pid_t = { NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0 }
+
+    public static func say(_ text: String, tone: Bool = false) {
+        // When VoiceOver is off, select TurnOver explicitly so the CoExist gate does not send the fallback back here
+        // (10 Dec 2026).
+        guard Speech.voiceOverEnabledForOutput() else { Speech.speakMessageInTurnOverVoice(text); return }
+        // Coexisting, VoiceOver is silent wherever TurnOver reads: TurnOver says it there (the code review, 17 Oct 2026).
+        if Speech.coexistingForOutput(), Core.turnOverReads || Speech.voiceOverGoneForOutput { Speech.speakMessage(text); return }
+        // VoiceOver refused its words once: TurnOver's own voice, never speakMessage, which would route back here
+        // while VoiceOver leads (10 Dec 2026).
+        let voPid = voiceOverPid()
+        if voPid != 0, voPid == refusingPid { Speech.speakMessageInTurnOverVoice(text); return }
+        // Without "Allow VoiceOver to be controlled with AppleScript" only the announcement is left, which VoiceOver
+        // ignored once (15 Oct 2026): say it in TurnOver's voice so it is never lost (10 Dec 2026).
+        if appleScriptAllowedForOutput() == false { Speech.speakMessageInTurnOverVoice(text); return }
+        if tone { Tones.layer() }
+        let askedPid = frontPid()
+        sayToVoiceOver(text, current: { true }, onRefused: { fallBackToTurnOver(text, voPid: voPid, askedPid: askedPid) })
+    }
+
+    /// VoiceOver refused, some time after the request. Drop the words if another app came forward or TurnOver now reads,
+    /// so an old hint never interrupts the next app (10 Dec 2026, the CoExist audit).
+    package static func fallBackToTurnOver(_ text: String, voPid: pid_t, askedPid: pid_t) {
+        guard frontPid() == askedPid, !Core.turnOverReads else {
+            Log.info("VoiceOver refused, but the app or reader changed since; the words are dropped: \(Log.words(String(text.prefix(40))))")
+            return
+        }
+        refusingPid = voPid
+        Log.info("VoiceOver refused; TurnOver says it: \(Log.words(String(text.prefix(40))))")
+        Speech.speakMessageInTurnOverVoice(text)
+    }
+
+    /// The selected-reader route never falls back to TurnOver (it passes no `onRefused`). Revalidate on the main actor
     /// immediately before each submission; a script already submitted to VoiceOver cannot be recalled.
-    public static func sayToVoiceOver(_ text: String, current: @escaping @MainActor () -> Bool) {
+    public static func sayToVoiceOver(_ text: String, current: @escaping @MainActor () -> Bool,
+                                      onRefused: (@MainActor () -> Void)? = nil) {
         guard current() else { return }
         if let outputTestDriver { outputTestDriver(text, .announcement) }
         else {
@@ -571,14 +658,20 @@ public enum VoiceOverSpeak {
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         do { try process.run() }
-        catch { Log.info("VoiceOver couldn't take the words to say: \(error.localizedDescription)"); return }
+        catch { Log.info("VoiceOver couldn't take the words to say: \(error.localizedDescription)"); onRefused?(); return }
         DispatchQueue.global(qos: .userInitiated).async {
             process.waitUntilExit()
             if process.terminationStatus != 0 {
                 Log.info("VoiceOver didn't take the words to say (status \(process.terminationStatus)): \(Log.words(String(text.prefix(40))))")
+                if let onRefused { onMain { onRefused() } }
             }
         }
     }
+
+    /// VoiceOver's own setting, `SCREnableAppleScript` in its default profile; nil where it can't be read (no Full
+    /// Disk Access, or the key is absent), when the words are still sent. Seen true on 10 Dec 2026; the false value
+    /// is assumed, not yet seen.
+    package static var appleScriptAllowedForOutput: () -> Bool? = { VoiceOverSettings.appleScriptAllowed() }
 
     public enum Submission { case announcement, appleScript }
     /// Observes the actual submission boundaries without posting AX or launching AppleScript.
