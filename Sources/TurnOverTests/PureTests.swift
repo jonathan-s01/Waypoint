@@ -34,6 +34,31 @@ private func englishSpellingTest(_ name: String, _ body: () throws -> Void) {
 }
 
 func pureTests() {
+    test("announcements: a streamed reply is said as what is new, one piece at a time") {
+        var s = AnnouncementStream()
+        let t0 = Date()
+        guard case .speak("Short", let first) = s.receive("Short", pid: 5, now: t0) else { return check(false, "the first update is said whole") }
+        expect(s.receive("Short answer", pid: 5, now: t0 + 0.1), .hold, "growth waits while a piece is being said")
+        expect(s.receive("Short answer: no", pid: 5, now: t0 + 0.2), .hold, "and more growth with it")
+        guard case .speak(" answer: no", let second)? = s.finished(token: first, spoken: true) else { return check(false, "what waited is said joined, without what was said") }
+        check(s.finished(token: first, spoken: true) == nil, "a piece finishing twice does nothing")
+        check(s.finished(token: second, spoken: true) == nil, "nothing waited behind the last piece")
+        guard case .speak(" more", _) = s.receive("Short answer: no more", pid: 5, now: t0 + 1.5) else { return check(false, "growth after a quiet moment is said at once") }
+    }
+
+    test("announcements: a new announcement, another app, or a cut-off piece ends the stream") {
+        var s = AnnouncementStream()
+        let t0 = Date()
+        guard case .speak(_, let a) = s.receive("Page loaded", pid: 5, now: t0) else { return check(false, "first") }
+        guard case .speak("Something else", _) = s.receive("Something else", pid: 5, now: t0 + 0.1) else { return check(false, "text that does not continue is said whole") }
+        check(s.finished(token: a, spoken: true) == nil, "the first piece's end is ignored once another began")
+        guard case .speak("Page loaded more", _) = s.receive("Page loaded more", pid: 6, now: t0 + 0.2) else { return check(false, "another process is not a continuation") }
+        guard case .speak(_, let b) = s.receive("Reply", pid: 6, now: t0 + 10) else { return check(false, "later, separate") }
+        expect(s.receive("Reply, and more", pid: 6, now: t0 + 10.1), .hold, "growth waits")
+        check(s.finished(token: b, spoken: false) == nil, "cut off by the listener: what waited is dropped")
+        guard case .speak(" again", _) = s.receive("Reply, and more again", pid: 6, now: t0 + 10.5) else { return check(false, "the stream goes on from what arrived last") }
+    }
+
     test("announcements: only high priority cuts off what is being said") {
         let key = NSAccessibility.NotificationUserInfoKey.priority.rawValue
         check(key == "AXPriorityKey", "the key an app's announcement carries its priority under")

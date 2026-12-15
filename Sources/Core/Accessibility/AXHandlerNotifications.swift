@@ -310,11 +310,29 @@ extension AXHandler {
                     Log.io("app module suppressed a native announcement: \(Log.words(text))"); break
                 }
                 lastAnnouncement = (text, Date())
-                if Self.announcementInterrupts(info) { Log.io("announcement at high priority; speech interrupted"); Speech.cancel() }
-                Speech.speakMessage(text)
+                // A reply streamed through a live region repeats all it said before in each update: only the new part is
+                // said, one piece at a time (a flood of them stalled the speech queue, 15 Dec 2026).
+                switch announcementStream.receive(text, pid: pid) {
+                case .hold: Log.io("announcement continues one being said; kept for after it")
+                case .speak(let piece, let token):
+                    if piece == text, Self.announcementInterrupts(info) { Log.io("announcement at high priority; speech interrupted"); Speech.cancel() }
+                    speakAnnouncement(piece, token: token)
+                }
             }
         default:
             break
+        }
+    }
+
+    /// One piece of an announcement; when it ends, what arrived meanwhile follows it.
+    private func speakAnnouncement(_ piece: String, token: Int) {
+        Speech.speakMessage(piece) { spoken in
+            onMain {
+                let handler = AXHandler.shared
+                if case .speak(let next, let nextToken)? = handler.announcementStream.finished(token: token, spoken: spoken) {
+                    handler.speakAnnouncement(next, token: nextToken)
+                }
+            }
         }
     }
 
