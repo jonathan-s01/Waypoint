@@ -115,6 +115,13 @@ public enum ItemActions {
         // In a list, outline or table the item is the selected row, not the list (Finder, arrowed through).
         if listRoles.contains(e.role),
            let row = e.elements(kAXSelectedRowsAttribute).first ?? e.elements(kAXSelectedChildrenAttribute).first { e = row }
+        // The desktop is a group of its own that holds the icons and takes AXShowMenu for the desktop's menu (New
+        // Folder, Change Wallpaper). Focus sits on it while an icon is selected, so the selected icon is the item
+        // (Finder, 15 Dec 2026, macOS 27.2.1: the desktop's menu came up for an icon). Nothing selected: the desktop.
+        if e.role == "AXGroup", e.attr("AXIsDesktop") != nil, let icon = e.elements(kAXSelectedChildrenAttribute).first {
+            Log.io("actions: the desktop has a selected icon; it is the item")
+            e = icon
+        }
         var t = Target(element: e, pid: e.pid)
         t.ownActions = ownActions(of: e)
         t.menuSources = menuSources(for: e)
