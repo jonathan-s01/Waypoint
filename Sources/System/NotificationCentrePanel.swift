@@ -57,6 +57,15 @@ public enum NotificationCentrePanel {
         return open
     }
 
+    /// Whether the panel's list can still be read. Measured 15 Dec 2026 on macOS 27.2: a panel opened by pressing the
+    /// clock through accessibility lost its window about 300 ms later and every element taken from it went dead
+    /// (error -25202), while the foreground flag above still said open. Anything done from a list of its notifications
+    /// asks this first.
+    static var isPanelAlive: Bool {
+        guard let list = list() else { return false }
+        return list.role != nil
+    }
+
     /// When the reader stops (deactivation): what happens to the panel meanwhile is not seen, so nothing is assumed.
     public static func reset() {
         open = false
@@ -88,10 +97,19 @@ public enum NotificationCentrePanel {
     /// Opens the panel and goes in, or closes it if it is open.
     public static func toggle() {
         generation += 1
-        if opening || isOpen {
+        if opening {
             opening = false
             close()
             return
+        }
+        if isOpen {
+            if isPanelAlive {
+                close()
+                return
+            }
+            // Said open, but its window is gone: pressing the clock now would open it, not close it.
+            Log.io("notification centre: said open but its window is gone; opening it again")
+            open = false
         }
         // Observed again before the press: a relaunched Notification Centre is a new process, and the foreground
         // change that marks the panel open comes through its observer.
@@ -99,7 +117,7 @@ public enum NotificationCentrePanel {
             AXHandler.shared.notificationCentrePid = pid   // the handler's copy is taken once; a relaunch changes it
             AXHandler.shared.observe(pid)
         }
-        let pressed = VoiceOverKeysPlugin.pressMenuExtra("com.apple.menuextra.clock", String(localized: "Notification Centre", comment: "The Mac's Notification Centre"))
+        let pressed = VoiceOverKeysPlugin.pressMenuExtra("com.apple.menuextra.clock", String(localized: "Notification Centre", comment: "The Mac's Notification Centre"), systemKey: 45)
         guard pressed else { return }
         opening = true
         let activePid = AXHandler.shared.activePid
@@ -108,7 +126,13 @@ public enum NotificationCentrePanel {
 
     /// Closes the panel with the clock, and the review cursor goes back to the keyboard focus.
     static func close() {
-        let pressed = VoiceOverKeysPlugin.pressMenuExtra("com.apple.menuextra.clock", String(localized: "Notification Centre", comment: "The Mac's Notification Centre"))
+        guard isPanelAlive else {
+            // Nothing to close: the clock would open it.
+            Log.io("notification centre: not closed by the key; its window is already gone")
+            open = false
+            return
+        }
+        let pressed = VoiceOverKeysPlugin.pressMenuExtra("com.apple.menuextra.clock", String(localized: "Notification Centre", comment: "The Mac's Notification Centre"), systemKey: 45)
         if pressed {
             Log.io("notification centre: closed by the key")
         }
@@ -157,7 +181,7 @@ public enum NotificationCentrePanel {
             return
         }
         let items = alerts.map { alert in
-            MenuItem(verbatim: summary(of: alert), .submenu { actions(of: alert) })
+            MenuItem(verbatim: summary(of: alert), .submenu { panelGone() ?? actions(of: alert) })
         }
         acted = false
         TurnOverMenu.shared.openList(verbatim: String(localized: "Notifications", comment: "A list's title"), items: items)
@@ -166,6 +190,15 @@ public enum NotificationCentrePanel {
         TurnOverMenu.shared.onClose = {
             DispatchQueue.main.async { if !acted, isOpen { close() } }
         }
+    }
+
+    /// The one row a notification's menu shows when the panel has closed under the list, instead of an empty menu.
+    /// Nil while the panel is there.
+    static func panelGone() -> [MenuItem]? {
+        guard !isPanelAlive else { return nil }
+        Log.io("notification centre: the panel closed under the list")
+        open = false
+        return [MenuItem(verbatim: String(localized: "Notification Centre has closed", comment: "A notification's menu when the panel went away"), .action {})]
     }
 
     private static func summary(of alert: AXUIElement) -> String {

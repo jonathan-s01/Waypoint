@@ -50,7 +50,7 @@ public enum ControlCentrePanel {
     /// Opens the panel and its list, or closes the panel if it is open.
     public static func toggle() {
         generation += 1
-        let press = { VoiceOverKeysPlugin.pressMenuExtra(extraIdentifier, String(localized: "Control Centre", comment: "The Mac's Control Centre")) }
+        let press = { VoiceOverKeysPlugin.pressMenuExtra(extraIdentifier, String(localized: "Control Centre", comment: "The Mac's Control Centre"), systemKey: 8) }
         if window() != nil {
             if TurnOverMenu.shared.isOpen { acted = true; TurnOverMenu.shared.close() }
             _ = press()
@@ -83,7 +83,7 @@ public enum ControlCentrePanel {
         TurnOverMenu.shared.onClose = {
             DispatchQueue.main.async {
                 guard !acted, self.window() != nil else { return }
-                _ = VoiceOverKeysPlugin.pressMenuExtra(extraIdentifier, String(localized: "Control Centre", comment: "The Mac's Control Centre"))
+                _ = VoiceOverKeysPlugin.pressMenuExtra(extraIdentifier, String(localized: "Control Centre", comment: "The Mac's Control Centre"), systemKey: 8)
             }
         }
     }

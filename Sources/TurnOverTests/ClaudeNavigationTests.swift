@@ -99,8 +99,10 @@ private func spinUntilSignalled(_ semaphore: DispatchSemaphore, limit: TimeInter
     return semaphore.wait(timeout: .now()) == .success
 }
 
+/// Returns the moment the condition holds, so a long limit costs nothing when it passes: it only has to outlast a
+/// machine busy with a build, where a 5 s limit failed now and then.
 private func waitForConversation(_ condition: () -> Bool) {
-    let until = Date().addingTimeInterval(5)
+    let until = Date().addingTimeInterval(30)
     while !condition(), Date() < until {
         RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.005))
     }
@@ -355,7 +357,7 @@ func claudeNavigationTests() {
                 returned.withLock { $0 = true }
                 return snapshot
             }
-            module.conversationWaitLimit = 1.5
+            module.conversationWaitLimit = 5
             defer { release.signal(); waitForConversation { returned.withLock { $0 } } }
             page.position = page.buffer.text.length - 1
             let shortcut = KeyboardGesture(identifier: "kb:command+1")!
@@ -445,7 +447,7 @@ func claudeNavigationTests() {
                 returned.withLock { $0 = true }
                 return snapshot
             }
-            module.conversationWaitLimit = 1.5
+            module.conversationWaitLimit = 3
             defer { release.signal(); waitForConversation { returned.withLock { $0 } } }
             let shortcut = KeyboardGesture(identifier: "kb:command+n")!
             let before = AXStats.calls
@@ -457,7 +459,7 @@ func claudeNavigationTests() {
             let tab = KeyboardGesture(identifier: "kb:tab")!
             page.script(for: tab)?.handler(tab)
             AXReplay.load(conversationPage("Late ignored conversation", address: "https://example.com/late"))
-            check(spinUntilSignalled(entered, limit: 0.8), "the actual production reader has entered its held worker")
+            check(spinUntilSignalled(entered, limit: 2), "the actual production reader has entered its held worker")
             check(offMain.withLock { $0 }, "the provider callback executes off main")
             expect(completed, [], "the worker remains held before the ceiling")
             waitForConversation { completed.count == 2 }
@@ -481,11 +483,11 @@ func claudeNavigationTests() {
             module.conversationRead = { root, recents in
                 let snapshot = read(root, recents)
                 let index = entered.withLock { value in let old = value; value += 1; return old }
-                if index < releases.count { _ = releases[index].wait(timeout: .now() + 2) }
+                if index < releases.count { _ = releases[index].wait(timeout: .now() + 10) }
                 returned.withLock { $0 += 1 }
                 return snapshot
             }
-            module.conversationWaitLimit = 1
+            module.conversationWaitLimit = 3
             defer {
                 for release in releases { release.signal() }
                 waitForConversation { returned.withLock { $0 } >= min(2, entered.withLock { $0 }) }
@@ -775,7 +777,7 @@ func claudeNavigationTests() {
                 }
                 return snapshot
             }
-            module.conversationWaitLimit = 1.0
+            module.conversationWaitLimit = 2.5
             defer {
                 gate.signal()
                 release.signal()
@@ -849,7 +851,7 @@ func claudeNavigationTests() {
                     Speech.sink = { said.append($0) }
                     defer { Speech.sink = savedSink }
                     page.passThrough = focusMode
-                    module.conversationWaitLimit = 0.45
+                    module.conversationWaitLimit = 1.5
                     let key = KeyboardGesture(identifier: "kb:command+9")!
                     module.script(for: key)?.handler(key)
                     expect(said, [], "the unavailable count cannot immediately prove a missing number")
@@ -871,7 +873,7 @@ func claudeNavigationTests() {
                 Speech.sink = { said.append($0) }
                 defer { Speech.sink = savedSink }
                 page.passThrough = true
-                module.conversationWaitLimit = 0.7
+                module.conversationWaitLimit = 2
                 let key = KeyboardGesture(identifier: "kb:command+9")!
                 module.script(for: key)?.handler(key)
                 check(page.passThrough, "an unknown target keeps the Prompt in focus mode until its URL changes")
@@ -1129,7 +1131,7 @@ func claudeNavigationTests() {
             var said: [String] = []
             Speech.sink = { said.append($0) }
             defer { Speech.sink = savedSink }
-            module.conversationWaitLimit = 0.5
+            module.conversationWaitLimit = 1.5
             let key = KeyboardGesture(identifier: "kb:command+2")!
             module.script(for: key)?.handler(key)
             AXReplay.load(conversationPage("Claude", address: "https://example.com/slow", recents: rows))

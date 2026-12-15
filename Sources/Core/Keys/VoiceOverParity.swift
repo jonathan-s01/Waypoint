@@ -340,8 +340,18 @@ extension VoiceOverKeysPlugin {
     /// macOS 27.2 hosts none of them, and every press said the panel was not available.
     /// Whether the item was found and pressed. A press that answers an error can still have opened the panel (a
     /// slow process), so the answer is logged and the press counts.
+    /// `systemKey`: the key code of the Mac's own fn shortcut for the panel (fn+N Notification Centre, fn+C Control
+    /// Centre), sent instead of the press. Measured 15 Dec 2026 on macOS 27.2: a panel opened by pressing the clock
+    /// lost its window to Accessibility about 300 ms later and its elements went dead (-25202), so the list was empty;
+    /// one opened by fn+N stayed up and readable for 15 s and more. The shortcut toggles, as the press does. Without
+    /// a key poster (tests) the press is used.
     @discardableResult
-    static func pressMenuExtra(_ identifier: String, _ spoken: String) -> Bool {
+    static func pressMenuExtra(_ identifier: String, _ spoken: String, systemKey: Int64? = nil) -> Bool {
+        if let systemKey, let poster = KeyboardGesture.poster {
+            poster(KeyboardGesture(keyCode: systemKey, modifiers: [], characters: "", timestamp: 0, isRepeat: false, flags: .maskSecondaryFn))
+            Log.io("menu extra \(identifier): opened with fn+key \(systemKey)")
+            return true
+        }
         guard let extra = StatusMenus.find(identifier: identifier) else {
             Log.io("menu extra \(identifier): not found in any process")
             Speech.speakMessage(String(localized: "\(spoken) is not available", comment: "A system panel could not be opened: %@ is its name"))
