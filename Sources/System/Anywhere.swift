@@ -214,6 +214,14 @@ enum Anywhere {
                 })
             }
         }
+        // A setting with no key, found by typing "elements" (15 Dec 2026).
+        let stops = config.virtualBuffers.elementsStopInParagraph
+        out.append(Candidate(entry: AnywhereEntry(id: "cmd:elementsStopInParagraph",
+                                                  name: stops ? String(localized: "Elements mode: read a paragraph of text and links whole", comment: "Command bar: turns off stopping on each link and run of text in a paragraph")
+                                                              : String(localized: "Elements mode: stop on each link and run of text", comment: "Command bar: turns on stopping on each link and run of text in a paragraph"),
+                                                  kind: .command, place: String(localized: "Settings", comment: "Where a command bar setting is"))) {
+            ElementsStep.toggleStopInParagraph()
+        })
         return out
     }
 }

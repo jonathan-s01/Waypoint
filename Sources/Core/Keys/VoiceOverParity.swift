@@ -604,9 +604,8 @@ extension VoiceOverKeysPlugin {
         add("arrowQuickNav", String(localized: "Arrow-key Quick Nav on or off: Left and Right move the VoiceOver cursor, Up and Down the item above and below (VO-Shift-Q; Left and Right Arrow together)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+q"]) { _ in
             ArrowQuickNav.toggle("vo_arrowQuickNav script")
         }
-        add("elementsStopInParagraph", String(localized: "Elements mode stops on each link and run of text in a paragraph, or reads the paragraph whole (no key until you give it one)", comment: "A command, as the key list and keyboard help say it"), []) { _ in
-            config.virtualBuffers.elementsStopInParagraph.toggle(); config.save()
-            Speech.speakMessage(config.virtualBuffers.elementsStopInParagraph ? String(localized: "Elements stop on links and text in a paragraph", comment: "Spoken message") : String(localized: "Elements read a paragraph whole", comment: "Spoken message"))
+        add("elementsStopInParagraph", String(localized: "Elements mode stops on each link and run of text in a paragraph, or reads the paragraph whole (no key until you give it one; also in the command bar)", comment: "A command, as the key list and keyboard help say it"), []) { _ in
+            ElementsStep.toggleStopInParagraph()
         }
         // The arrows alone, while Quick Nav is on: the keyboard handler holds each one until it is let go (or a second
         // arrow joins it, a chord) and hands it here, ArrowQuickNav.single. These scripts answer the same keys when

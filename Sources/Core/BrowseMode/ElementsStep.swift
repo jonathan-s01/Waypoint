@@ -8,6 +8,14 @@
 import Foundation
 import ApplicationServices
 
+enum ElementsStep {
+    /// The setting, flipped and said; from the command bar, the command, and (as a switch) Settings.
+    static func toggleStopInParagraph() {
+        config.virtualBuffers.elementsStopInParagraph.toggle(); config.save()
+        Speech.speakMessage(config.virtualBuffers.elementsStopInParagraph ? String(localized: "Elements stop on links and text in a paragraph", comment: "Spoken message") : String(localized: "Elements read a paragraph whole", comment: "Spoken message"))
+    }
+}
+
 extension WebBuffer {
     /// The stops of the paragraph that line `j` is in, in reading order: each link, and each run of text between links.
     /// Empty when the paragraph is one stop (a paragraph with no link, or with one stop only).
