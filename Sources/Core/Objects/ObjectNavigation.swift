@@ -1849,15 +1849,15 @@ public final class ObjectNavigator {
         } else if actions.contains("AXConfirm") {
             _ = AXUIElementPerformAction(e, kAXConfirmAction as CFString)
         } else {
-            focusOrClick(e)
+            focusOrClick(e, actions: actions)
         }
     }
 
     /// Nothing to press: the focus, and when the app says yes to it and the focus stays where it was (Copilot's chats,
     /// 16 Nov 2026), or says no, a click as the last resort.
-    private func focusOrClick(_ e: AXUIElement) {
+    private func focusOrClick(_ e: AXUIElement, actions: [String]) {
         let r = e.set(kAXFocusedAttribute, kCFBooleanTrue)
-        Log.io("review: focus to \(e.role) → \(r.rawValue)")
+        Log.io("review: focus to \(e.role) → \(r.rawValue); its actions: \(actions.isEmpty ? "none" : actions.joined(separator: ", "))")
         let app = AXUIElementCreateApplication(e.pid)
         let landed = r == .success && Poll.pumping(every: 0.03, limit: 0.3) {
             var x = app.element(kAXFocusedUIElementAttribute); var hops = 0
@@ -1865,6 +1865,9 @@ public final class ObjectNavigator {
             return false
         }
         if !landed, ClickFallback.click(e) { return }
+        // A native group that takes the focus but has no press (a System Settings custom control, 15 Dec 2026: VO-Space
+        // focused it and did nothing more): the click is what VoiceOver does. A page's own group keeps the focus alone.
+        if landed, e.role == "AXGroup", !e.isWebContent, ClickFallback.click(e) { return }
         if r != .success { Speech.speakMessage(String(localized: "cannot take the focus", comment: "Spoken message")) }
         else if !landed { Log.io("review: the focus did not move to \(e.role), and a click was not possible") }
         AXHandler.shared.refocus(pid: e.pid)

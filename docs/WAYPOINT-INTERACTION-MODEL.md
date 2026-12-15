@@ -108,6 +108,9 @@ Elements is the same in browse and focus mode. Left and Right together turn it o
 focus mode, as in NVDA, and always puts Elements off; VO-Q does the same. VO-Space only activates outside a document,
 where there is no mode; Enter activates in Elements (`vo_quickNav_enter`, only after Elements moved the cursor to an
 item the focus did not follow).
+In every keyboard style, Enter also presses a focused button, link or pop-up button that has a press action (`pressFocusedWithEnter`), unless
+the window has a different default button and no key has moved the focus. VO-Space on a native group that takes the focus but has no
+press action clicks it, as VoiceOver does.
 
 Defaults and memory:
 

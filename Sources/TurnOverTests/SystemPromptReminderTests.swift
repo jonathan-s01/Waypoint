@@ -136,6 +136,38 @@ func systemPromptReminderTests() {
         expect(command("turnover+space", front: protectedBundle), readerCommand, "VO-Space stays available in the prompt")
     }
 
+    test("keys: Enter presses a focused button in the Mac style too, and leaves a text field alone") {
+        let savedFocus = API.focusObject, savedAncestors = API.focusAncestors, savedPage = API.focusTreeInterceptor
+        let savedStyle = config.general.keyboardStyle
+        let savedPluginTypes = GlobalPluginHandler.shared.plugins.map { type(of: $0) }
+        AXReplay.load(.init(app: "Settings pane", bundle: "test.enter", recorded: "synthetic", root: 1, application: nil,
+                            focus: 2, nodes: [
+            .init(id: 1, attrs: ["AXRole": .string("AXWindow")]),
+            .init(id: 2, attrs: ["AXRole": .string("AXButton"), "AXTitle": .string("Options"), "AXParent": .element(1),
+                                 "AXFocused": .bool(true)], actions: ["AXPress"]),
+            .init(id: 3, attrs: ["AXRole": .string("AXTextField"), "AXParent": .element(1), "AXFocused": .bool(true)])
+        ]))
+        GlobalPluginHandler.shared.terminateAll()
+        defer {
+            config.general.keyboardStyle = savedStyle
+            GlobalPluginHandler.shared.terminateAll()
+            for pluginType in savedPluginTypes { GlobalPluginHandler.shared.register(pluginType) }
+            API.setFocusObject(savedFocus, ancestors: savedAncestors, interceptor: savedPage)
+            AXReplay.unload()
+        }
+        @MainActor
+        func command() -> String? {
+            ScriptHandler.findScript(for: KeyboardGesture(identifier: "kb:enter")!) { "test.enter" }?.name
+        }
+        for style in ["mac", "windows"] {
+            config.general.keyboardStyle = style
+            API.setFocusObject(ObjectFactory.make(AXReplay.element(2)), ancestors: [])
+            expect(command(), "pressFocusedWithEnter", "\(style): Enter presses the focused button")
+            API.setFocusObject(ObjectFactory.make(AXReplay.element(3)), ancestors: [])
+            check(command() != "pressFocusedWithEnter", "\(style): Enter in a text field is the field's")
+        }
+    }
+
     test("system prompts: repeated application switches allow only two reminders five minutes apart") {
         var reminders = SystemPromptReminders<Int>(isSame: ==)
         let prompts: [(window: Int, pid: pid_t)] = [(1, 10)]

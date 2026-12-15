@@ -66,15 +66,17 @@ public final class GlobalCommands: ScriptableObject {
         script("describeImage", String(localized: "Describes the picture under Waypoint's cursor: what it shows and any text in it; anywhere else, what the window looks like", comment: "A command, as the key list and keyboard help say it"), gestures: [], category: sys) { _ in
             ImageDescriber.describeCurrent()
         }
-        // Windows style: Enter presses the focused button, as on a PC ("in windows mode enter should do things",
-        // Reminders' Add Reminder, 10 Oct 2026). On the Mac, Return is kept for a window's default button.
-        script("pressFocusedWithEnter", String(localized: "Windows style: Enter presses the focused button or link", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:enter", "kb:numpadEnter"], category: sys) { g in
+        // Enter presses the focused button, as on a PC ("in windows mode enter should do things", Reminders' Add
+        // Reminder, 10 Oct 2026). In Mac style too (the owner, 15 Dec 2026: Enter did nothing on System Settings'
+        // buttons while VO-Space pressed them; the Mac leaves Return to a window's default button, which a dialog's
+        // non-default button still gets below).
+        script("pressFocusedWithEnter", String(localized: "Enter presses the focused button or link", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:enter", "kb:numpadEnter"], category: sys) { g in
             guard let f = API.focusObject else { g.send(); return }
             let r = AXUIElementPerformAction(f.element, kAXPressAction as CFString)
             Log.io("Enter pressed the focused \(f.axRole) → \(r.rawValue)")
             if r != .success { g.send() } else { Tones.press() }
         }.isAvailable = {
-            guard config.general.windowsKeys, let f = API.focusObject, API.focusTreeInterceptor == nil || API.focusTreeInterceptor?.passThrough == true,
+            guard let f = API.focusObject, API.focusTreeInterceptor == nil || API.focusTreeInterceptor?.passThrough == true,
                   ["AXButton", "AXMenuButton", "AXLink", "AXPopUpButton"].contains(f.axRole),
                   (f.element.attr(kAXFocusedAttribute) as? Bool) == true, !DialogReturn.leavesReturnToDefault else { return false }
             var names: CFArray?
