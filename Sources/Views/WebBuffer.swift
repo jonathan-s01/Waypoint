@@ -160,6 +160,8 @@ public final class WebBuffer {
     /// The open tables, grids and rows (outermost first), for the table and row each line is inside.
     private var tableRowStack: [(element: AXUIElement, role: String)] = []
     private var linkDepth = 0
+    /// How many pieces the line had when the link being read opened (the space before its first words is not the link's).
+    private var linkFirstPiece = -1
     private var newLines: [Line] = []
     private var newSegments: [Segment] = []
     private var newContainers: [(start: Int, end: Int, element: AXUIElement)] = []
@@ -802,6 +804,7 @@ public final class WebBuffer {
             let ownLine = !config.virtualBuffers.screenLayout
             if ownLine { flush() }
             linkDepth += 1
+            linkFirstPiece = current.count
             // Its children, then its title if they gave no text (close).
             read(Frame(element: el, role: role, kids: childrenToRead(el, role: role), depth: depth, isLink: true, ownLine: ownLine,
                        isBlock: false, announced: false, eachOnALine: false, start: outLength, countAtOpen: current.count, textPiecesAtOpen: textPieces))
@@ -930,7 +933,8 @@ public final class WebBuffer {
         lastTextEnd = nil
         let t = s.replacingOccurrences(of: "\n", with: " ")
         if current.isEmpty { currentElement = currentElement ?? el }
-        if !current.isEmpty, space ?? true, let last = current.last?.0.last, !last.isWhitespace, !(t.first?.isWhitespace ?? true) { addPiece(" ", el, linkDepth > 0) }
+        // The space before a link's first words is not the link's: two links side by side stay two (15 Dec 2026).
+        if !current.isEmpty, space ?? true, let last = current.last?.0.last, !last.isWhitespace, !(t.first?.isWhitespace ?? true) { addPiece(" ", el, linkDepth > 0 && current.count != linkFirstPiece) }
         addPiece(t, el, linkDepth > 0)
     }
 

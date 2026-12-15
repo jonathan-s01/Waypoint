@@ -604,6 +604,10 @@ extension VoiceOverKeysPlugin {
         add("arrowQuickNav", String(localized: "Arrow-key Quick Nav on or off: Left and Right move the VoiceOver cursor, Up and Down the item above and below (VO-Shift-Q; Left and Right Arrow together)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+q"]) { _ in
             ArrowQuickNav.toggle("vo_arrowQuickNav script")
         }
+        add("elementsStopInParagraph", String(localized: "Elements mode stops on each link and run of text in a paragraph, or reads the paragraph whole (no key until you give it one)", comment: "A command, as the key list and keyboard help say it"), []) { _ in
+            config.virtualBuffers.elementsStopInParagraph.toggle(); config.save()
+            Speech.speakMessage(config.virtualBuffers.elementsStopInParagraph ? String(localized: "Elements stop on links and text in a paragraph", comment: "Spoken message") : String(localized: "Elements read a paragraph whole", comment: "Spoken message"))
+        }
         // The arrows alone, while Quick Nav is on: the keyboard handler holds each one until it is let go (or a second
         // arrow joins it, a chord) and hands it here, ArrowQuickNav.single. These scripts answer the same keys when
         // the handler didn't hold them (Quick Nav switched on between a press and its release).
@@ -828,12 +832,12 @@ public enum ArrowQuickNav {
         if let d = API.focusTreeInterceptor, !d.passThrough {
             switch key {
             // A paragraph a press, as VoiceOver reads an element; a line at a time was too little to read (25 Nov 2026).
-            case "leftArrow": d.move(.paragraph, -1)
-            case "rightArrow": d.move(.paragraph, 1)
+            case "leftArrow": d.move(.paragraph, -1, byElement: true)
+            case "rightArrow": d.move(.paragraph, 1, byElement: true)
             default:
                 let down = key == "downArrow"
                 if let k = kind, let q = BrowseModeDocument.voiceOverQuickNav.first(where: { $0.name == kinds[k] }) { d.quickNav(q, forward: down) }
-                else { d.move(.paragraph, down ? 1 : -1) }
+                else { d.move(.paragraph, down ? 1 : -1, byElement: true) }
             }
             return
         }

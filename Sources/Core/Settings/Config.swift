@@ -207,6 +207,9 @@ public struct Config: Codable {
         /// NVDA's "Use screen layout": links and controls flow with the text as on screen; off, each is on a line of
         /// its own (a tester, 6 Oct 2026).
         public var screenLayout = true
+        /// Elements mode (arrow Quick Nav) on a page stops on each link and each run of text in a paragraph, as VoiceOver
+        /// does. Off, a paragraph that mixes text and links is one stop; a block of only links is still a stop a link.
+        public var elementsStopInParagraph = true
         /// NVDA's "Automatic focus mode for focus changes": a field taking the focus switches to focus mode by itself;
         /// off, only TurnOver Space does (a tester, 6 Oct 2026).
         public var autoFocusMode = true
@@ -221,13 +224,14 @@ public struct Config: Codable {
         /// The user's own letters for kinds, by kind name ("Landmark": "d"), on top of the set chosen above.
         public var quickNavKeys: [String: String] = [:]
         public init() {}
-        enum Keys: String, CodingKey { case maxLineLength, autoSayAllOnPageLoad, wrapQuickNav, screenLayout, autoFocusMode, autoPassThroughOnCaretMove, imageFileNames, quickNavLetters, quickNavKeys }
+        enum Keys: String, CodingKey { case maxLineLength, autoSayAllOnPageLoad, wrapQuickNav, screenLayout, elementsStopInParagraph, autoFocusMode, autoPassThroughOnCaretMove, imageFileNames, quickNavLetters, quickNavKeys }
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: Keys.self)
             maxLineLength = (try? c.decodeIfPresent(Int.self, forKey: .maxLineLength)) ?? 100
             autoSayAllOnPageLoad = (try? c.decodeIfPresent(Bool.self, forKey: .autoSayAllOnPageLoad)) ?? true
             wrapQuickNav = (try? c.decodeIfPresent(Bool.self, forKey: .wrapQuickNav)) ?? false
             screenLayout = (try? c.decodeIfPresent(Bool.self, forKey: .screenLayout)) ?? true
+            elementsStopInParagraph = (try? c.decodeIfPresent(Bool.self, forKey: .elementsStopInParagraph)) ?? true
             autoFocusMode = (try? c.decodeIfPresent(Bool.self, forKey: .autoFocusMode)) ?? true
             autoPassThroughOnCaretMove = (try? c.decodeIfPresent(Bool.self, forKey: .autoPassThroughOnCaretMove)) ?? true
             imageFileNames = (try? c.decodeIfPresent(Bool.self, forKey: .imageFileNames)) ?? false
@@ -240,6 +244,7 @@ public struct Config: Codable {
             try c.encode(autoSayAllOnPageLoad, forKey: .autoSayAllOnPageLoad)
             try c.encode(wrapQuickNav, forKey: .wrapQuickNav)
             try c.encode(screenLayout, forKey: .screenLayout)
+            try c.encode(elementsStopInParagraph, forKey: .elementsStopInParagraph)
             try c.encode(autoFocusMode, forKey: .autoFocusMode)
             try c.encode(autoPassThroughOnCaretMove, forKey: .autoPassThroughOnCaretMove)
             try c.encode(imageFileNames, forKey: .imageFileNames)

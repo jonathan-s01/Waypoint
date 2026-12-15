@@ -1150,6 +1150,60 @@ func webBufferTests() {
         }
     }
 
+    @MainActor func elementArrows(_ page: BrowseModeDocument) -> (right: () -> Void, left: () -> Void) {
+        let plugin = VoiceOverKeysPlugin()
+        let press = { (name: String) in
+            check(API.focusTreeInterceptor === page, "the page has the focus")
+            plugin.script(named: name)?.handler(KeyboardGesture(identifier: "kb:rightArrow")!)
+        }
+        return ({ press("vo_quickNav_rightArrow") }, { press("vo_quickNav_leftArrow") })
+    }
+
+    test("Elements mode: a block of links, and a paragraph with links in it, is a stop a link and a run of text (15 Dec 2026)") {
+        let saved = config.virtualBuffers.elementsStopInParagraph
+        defer { config.virtualBuffers.elementsStopInParagraph = saved }
+        // Alberta's "On this page": links one after another in a block, on one buffer line with Screen layout.
+        let toc = ["Intro line here", "\n", "link:Overview", "link:Why now", "link:Next steps", "\n", "Closing line here"]
+        withLinksPage(toc) { rows, page, text in
+            let (right, left) = elementArrows(page)
+            config.virtualBuffers.elementsStopInParagraph = true
+            let at = { (w: String) in text.range(of: w).location }
+            page.position = 0
+            var seen: [Int] = []
+            for _ in 0..<6 { right(); seen.append(page.position) }
+            expect(seen, [at("Overview"), at("Why now"), at("Next steps"), at("Closing line here"), at("Closing line here"), at("Closing line here")],
+                   "Right goes link by link, then to the next paragraph; the bottom stays at the bottom")
+            page.position = at("Closing line here")
+            seen = []
+            for _ in 0..<4 { left(); seen.append(page.position) }
+            expect(seen, [at("Next steps"), at("Why now"), at("Overview"), 0], "Left goes link by link, then to the paragraph above")
+            check(rows.lines.count >= 3, "the block is its own line")
+            expect(rows.elementStops(inParagraphOfLine: 1, inlineLinks: false).count, 3, "with the option off, a block of only links still stops on each link")
+        }
+        let mixed = ["Read the ", "link:docs", " for more, or the ", "link:FAQ", " too."]
+        withLinksPage(mixed) { rows, page, text in
+            let (right, left) = elementArrows(page)
+            let at = { (w: String) in text.range(of: w).location }
+            config.virtualBuffers.elementsStopInParagraph = true
+            page.position = 0
+            var seen: [Int] = []
+            for _ in 0..<5 { right(); seen.append(page.position) }
+            expect(Array(seen.prefix(4)), [at("docs"), at(" for more"), at("FAQ"), at(" too.")], "text and links in a paragraph are separate stops")
+            page.position = at("FAQ")
+            left()
+            expect(page.position, at(" for more"), "Left from a link goes to the text before it")
+            config.virtualBuffers.elementsStopInParagraph = false
+            expect(rows.elementStops(inParagraphOfLine: 0, inlineLinks: false).count, 0, "with the option off, a paragraph of text and links is one stop")
+            page.position = 0
+            right()
+            check(page.position != at("docs"), "with the option off, Right does not stop on the inline link")
+        }
+        withLinksPage(["A long run of words with no link. " + String(repeating: "More words follow here. ", count: 12)]) { plain, _, _ in
+            check(plain.lines.count > 1, "the paragraph wraps over lines")
+            expect(plain.elementStops(inParagraphOfLine: 0, inlineLinks: true).count, 0, "a wrapped paragraph without a link is one stop")
+        }
+    }
+
     test("VO-Right and VO-Left: the edges, the middle of an item, separators and what VO-Space may press (25 Nov 2026)") {
         let footer = ["link:Privacy Policy", " · ", "link:Terms of Use", " · ", "link:Unsubscribe"]
         @MainActor func press(_ page: BrowseModeDocument, _ name: String) { page.script(named: name)?.handler(KeyboardGesture(identifier: "kb:downArrow")!) }

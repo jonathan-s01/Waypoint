@@ -1169,9 +1169,9 @@ public final class BrowseModeDocument: ScriptableObject {
         if let info = makeTextInfo(.bookmark(Bookmark(start: item.start, end: item.end))) { speak(info, unit: .line); ModeAnnouncement.readingReported(self, caretMoved: !keepPosition) }
     }
 
-    func move(_ unit: TextUnit, _ direction: Int, afterRefresh: Bool = false, byItem: Bool = false) {
-        if deferNavigationReading({ $0.move(unit, direction, afterRefresh: afterRefresh, byItem: byItem) }) { return }
-        if readFromCopyIfSilent({ move(unit, direction, afterRefresh: afterRefresh, byItem: byItem) }) { return }
+    func move(_ unit: TextUnit, _ direction: Int, afterRefresh: Bool = false, byItem: Bool = false, byElement: Bool = false) {
+        if deferNavigationReading({ $0.move(unit, direction, afterRefresh: afterRefresh, byItem: byItem, byElement: byElement) }) { return }
+        if readFromCopyIfSilent({ move(unit, direction, afterRefresh: afterRefresh, byItem: byItem, byElement: byElement) }) { return }
         if passThrough, config.virtualBuffers.autoPassThroughOnCaretMove, !disableAutoPassThrough,
            let segment = buffer.segment(at: position) {
             position = direction > 0 ? max(segment.start, segment.end - 1) : segment.start
@@ -1180,7 +1180,7 @@ public final class BrowseModeDocument: ScriptableObject {
         positionMovedAt = Date()
         refreshIfNavigated()
         clearSelection()
-        guard ensureContent({ [weak self] in self?.move(unit, direction, afterRefresh: afterRefresh, byItem: byItem) }) else { return }
+        guard ensureContent({ [weak self] in self?.move(unit, direction, afterRefresh: afterRefresh, byItem: byItem, byElement: byElement) }) else { return }
         refreshBufferIfNeeded()
         guard let info = caretInfo() else { return }
         // NVDA's _caretMovementScriptHelper: expand to the unit and collapse to its start before moving, so Up from
@@ -1200,6 +1200,8 @@ public final class BrowseModeDocument: ScriptableObject {
                 return
             }
         }
+        // Elements mode: inside a paragraph with several stops (links, runs of text), on to the next stop (ElementsStep.swift).
+        if byElement, unit == .paragraph, stepWithinParagraph(direction) { return }
         var moved = info.move(unit, direction)
         if moved != 0, unit == .line || unit == .paragraph {
             // HTML mail is full of empty lines: a run of them is one "blank", not four presses of it.
@@ -1220,7 +1222,7 @@ public final class BrowseModeDocument: ScriptableObject {
            !afterRefresh,
            reachForMore(fromCopyIfConfirmed: true, { [weak self] more in
             guard let self else { return }
-            if more { move(unit, direction, afterRefresh: true, byItem: byItem) }
+            if more { move(unit, direction, afterRefresh: true, byItem: byItem, byElement: byElement) }
             else { reportBufferEnd(forward: true) }
         }) { return }
         // Not "bottom" with more of a long page still to read (its reading on ran out of time): reportBufferEnd says so.
@@ -1255,6 +1257,7 @@ public final class BrowseModeDocument: ScriptableObject {
                 }
             }
         }
+        if byElement, unit == .paragraph, moved != 0, landOnParagraphStop(startingAt: info.start, direction: direction) { return }
         position = info.start
         // Say all carries on from here and reads this line itself (NVDA's willSayAllResume).
         if SayAll.resuming { return }
