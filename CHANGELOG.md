@@ -10,7 +10,7 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 
 - Elements mode on a page moves by element, as VoiceOver does. A block of links, such as the "On this page" list on
   alberta.ca, is one stop a link (it was read all at once), and a paragraph with links in it stops on the text, each link,
-  and the text after. Two links side by side are now two links. Settings, Web pages, has "Elements mode stops on each link
+  and the text after. Two links side by side are now two links, also when Chrome gives no text between them. Settings, Web pages, has "Elements mode stops on each link
   and run of text in a paragraph"; off, a paragraph of text and links is one stop again (a block of only links still stops
   per link). The command "elementsStopInParagraph" toggles it and has no key until you give it one. Not tried by ear yet.
 - The command bar: VO-H, then C, opens the Anywhere list titled Command bar. Type, and the matches narrow as before, with no

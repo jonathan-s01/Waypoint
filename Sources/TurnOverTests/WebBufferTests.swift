@@ -999,7 +999,7 @@ func webBufferTests() {
     // 25 Nov 2026: a Mail footer "Privacy Policy · Terms of Use · Unsubscribe" is one line. Every link on it is a stop.
     /// A page of blocks: a "\n" piece ends a block (a group, so a line of its own); a "link:" piece is a link with that
     /// text; any other piece is plain text. Runs `body` with the buffer, its page and the page's text, then unloads.
-    @MainActor func withLinksPage(_ pieces: [String], _ body: (WebBuffer, BrowseModeDocument, NSString) -> Void) {
+    @MainActor func withLinksPage(_ pieces: [String], documentText: String? = nil, _ body: (WebBuffer, BrowseModeDocument, NSString) -> Void) {
         var f = AXFixture(app: "Public sample", bundle: "test.links", recorded: "", root: 0, application: 1, focus: 0, nodes: [])
         var blocks: [[Int]] = [[]]
         var id = 100
@@ -1027,14 +1027,17 @@ func webBufferTests() {
         for (n, kids) in blocks.enumerated() { f.nodes.append(.init(id: 10 + n, attrs: ["AXRole": .string("AXGroup"), "AXParent": .element(0), "AXChildren": .elements(kids)])) }
         f.nodes.append(.init(id: 0, attrs: ["AXRole": .string("AXWebArea"), "AXURL": .url("https://example.com/links"), "AXParent": .element(1), "AXChildren": .elements(blocks.indices.map { 10 + $0 })]))
         f.nodes.append(.init(id: 1, attrs: ["AXRole": .string("AXApplication"), "AXTitle": .string("Public sample"), "AXChildren": .elements([0])]))
-        withFixturePage(f, body)
+        withFixturePage(f, documentText: documentText, body)
     }
-    /// Runs `body` on a page made from a fixture whose web area is node 0.
-    @MainActor func withFixturePage(_ f: AXFixture, _ body: (WebBuffer, BrowseModeDocument, NSString) -> Void) {
+    /// Runs `body` on a page made from a fixture whose web area is node 0; `documentText` stands in for the page's own text.
+    @MainActor func withFixturePage(_ f: AXFixture, documentText: String? = nil, _ body: (WebBuffer, BrowseModeDocument, NSString) -> Void) {
         AXReplay.load(f)
         defer { AXReplay.unload() }
         guard let root = AXReplay.root else { return check(false, "fixture root") }
-        let buffer = WebBuffer(webArea: root, collect: { root, focus, request in WebBufferCollection.collect(root: root, focus: focus, request: request) })
+        let buffer = WebBuffer(webArea: root, collect: { root, focus, request in
+            let c = WebBufferCollection.collect(root: root, focus: focus, request: request)
+            return documentText.map { WebBufferCollection(snapshot: c.snapshot, documentText: $0, focusedPart: nil, stop: nil, elapsedMs: 0) } ?? c
+        })
         let page = BrowseModeDocument(webArea: root, buffer: buffer)
         BrowseModeHandler.shared.adopt(page)
         API.setFocusObject(nil, ancestors: [], interceptor: page)
@@ -1197,6 +1200,17 @@ func webBufferTests() {
             page.position = 0
             right()
             check(page.position != at("docs"), "with the option off, Right does not stop on the inline link")
+        }
+        // Chrome's text had nothing between the links of "On this page" (15 Dec 2026): each is still its own link.
+        withLinksPage(["Intro line here", "\n", "link:Overview", "link:Why now", "link:Next steps", "\n", "Closing line here"], documentText: "Intro line here\nOverviewWhy nowNext steps\nClosing line here") { rows, page, text in
+            let (right, _) = elementArrows(page)
+            config.virtualBuffers.elementsStopInParagraph = true
+            let at = { (w: String) in text.range(of: w).location }
+            page.position = 0
+            var seen: [Int] = []
+            for _ in 0..<3 { right(); seen.append(page.position) }
+            expect(seen, [at("Overview"), at("Why now"), at("Next steps")], "links with no text between them are still one stop each")
+            check(text.substring(with: NSRange(location: at("Overview"), length: 20)).contains("Overview Why"), "a space is put between them")
         }
         withLinksPage(["A long run of words with no link. " + String(repeating: "More words follow here. ", count: 12)]) { plain, _, _ in
             check(plain.lines.count > 1, "the paragraph wraps over lines")

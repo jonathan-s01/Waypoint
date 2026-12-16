@@ -934,7 +934,11 @@ public final class WebBuffer {
         let t = s.replacingOccurrences(of: "\n", with: " ")
         if current.isEmpty { currentElement = currentElement ?? el }
         // The space before a link's first words is not the link's: two links side by side stay two (15 Dec 2026).
-        if !current.isEmpty, space ?? true, let last = current.last?.0.last, !last.isWhitespace, !(t.first?.isWhitespace ?? true) { addPiece(" ", el, linkDepth > 0 && current.count != linkFirstPiece) }
+        // Chrome gives the links of a list no text between them (15 Dec 2026, alberta.ca "On this page"), so a link that
+        // follows a link always gets its own space, or the two would run into one.
+        let startsLink = linkDepth > 0 && current.count == linkFirstPiece
+        let afterLink = startsLink && (current.last?.2 ?? false)
+        if !current.isEmpty, afterLink || (space ?? true), let last = current.last?.0.last, !last.isWhitespace, !(t.first?.isWhitespace ?? true) { addPiece(" ", el, linkDepth > 0 && current.count != linkFirstPiece) }
         addPiece(t, el, linkDepth > 0)
     }
 
