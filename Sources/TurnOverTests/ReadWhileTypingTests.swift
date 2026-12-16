@@ -240,4 +240,51 @@ func readWhileTypingTests() {
         check(!ReviewStart.isMessageHeading(title: "Copilot said: Done.", level: 3), "a said heading at another level")
         check(!ReviewStart.isMessageHeading(title: nil, level: 2), "no title")
     }
+
+    test("type and read: bare arrows read, Right Option reads by word, Right Command moves in the field") {
+        let D = Layer.Device.self
+        func d(_ k: String, _ held: UInt = 0, turnOver: Bool = false) -> Layer.Decision? {
+            Layer.decideTypeThrough(flags: held, keyName: k, turnOverKey: turnOver)
+        }
+        expect(d("upArrow"), .review("kb:upArrow"))
+        expect(d("leftArrow", D.rightOption), .review("kb:option+leftArrow"))
+        expect(d("leftArrow", D.rightCommand), .select("kb:leftArrow"))
+        for held in [D.leftShift, D.leftOption, D.leftCommand, D.rightShift, D.leftOption | D.leftShift, D.rightOption | D.rightCommand] {
+            check(d("rightArrow", held) == nil, "arrow with \(held) is the field's own")
+        }
+        expect(d("home"), .review("kb:home"))
+        check(d("end", D.leftCommand) == nil && d("pageUp", D.leftShift) == nil, "Cmd End and Shift Page Up are the field's")
+    }
+
+    test("type and read: typing, Return, Escape and special characters go to the field; Left Option reads") {
+        let D = Layer.Device.self
+        func d(_ k: String, _ held: UInt = 0) -> Layer.Decision? { Layer.decideTypeThrough(flags: held, keyName: k, turnOverKey: false) }
+        for k in ["h", "a", "3", ",", "space", "enter", "escape", "tab", "delete", "-"] { check(d(k) == nil, "\(k) is typed") }
+        check(d("h", D.leftShift) == nil && d("h", D.leftCommand) == nil && d("h", D.rightOption) == nil, "capitals, Cmd and Right Option letters are the field's")
+        expect(d("h", D.leftOption), .review("kb:h"))
+        expect(d("h", D.leftOption | D.leftShift), .review("kb:shift+h"))
+        expect(d("1", D.leftOption), .review("kb:1"))
+        expect(d("enter", D.leftOption), .activate)
+        expect(d("tab", D.leftOption | D.rightShift), .review("kb:shift+tab"))
+        check(d("h", D.leftOption | D.leftCommand) == nil, "Option-Cmd letters are the field's")
+        check(d("-", D.leftOption) == nil && d("space", D.leftOption) == nil, "other Left Option keys are the field's")
+        check(Layer.decideTypeThrough(flags: 0, keyName: "upArrow", turnOverKey: true) == nil, "the VoiceOver key is never taken")
+        check(d("leftArrow", D.leftOption) == nil, "Left Option with an arrow moves by word in the field")
+    }
+
+    test("type and read places: a field is its app, name and role; a choice beats the recipe; old choices go") {
+        typealias P = TypeThroughLogic
+        let box = P.key(bundle: "b", label: " Ask Copilot ", role: "AXTextArea")
+        expect(box, "field|b|Ask Copilot|AXTextArea")
+        check(box != P.key(bundle: "b", label: nil, role: "AXTextArea"), "an unnamed field is another place")
+        let now = Date()
+        check(!P.wanted(box, in: [:], recipe: nil), "off by default")
+        check(P.wanted(box, in: [:], recipe: true), "the recipe turns it on")
+        let off = P.remembering(false, key: box, in: [:], now: now)
+        check(!P.wanted(box, in: off, recipe: true), "a choice made beats the recipe")
+        var t: [String: P.Place] = [:]
+        for i in 0..<(P.limit + 5) { t = P.remembering(true, key: "k\(i)", in: t, now: now.addingTimeInterval(Double(i))) }
+        expect(t.count, P.limit)
+        check(t["k0"] == nil && t["k\(P.limit + 4)"] != nil, "the oldest go first")
+    }
 }

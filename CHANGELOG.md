@@ -8,6 +8,13 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 
 ### New to try
 
+- Type and read: VO-Command-Shift-Return, in any text field (a chat's message box, say), turns on a mode where typing
+  goes into the field and the arrows read around it. Up, Down, Left, Right, Home, End, Page Up and Page Down move the
+  second reader; Right Option with an arrow reads by word; Right Command with an arrow moves the caret one step in the
+  field. Shift with an arrow selects, and Left Option or Left Command with an arrow move in the field as usual. Left
+  Option with a letter is the page's quick key (heading, link and so on), with Left Shift to go back. Return and Escape go
+  to the field, so Return sends. For a special character, press the key again to leave the mode. It is remembered for each
+  field, and a recipe may set `"typeThrough": true` to have it on in an app's text fields. Not tried by ear yet.
 - Elements mode on a page moves by element, as VoiceOver does. A block of links, such as the "On this page" list on
   alberta.ca, is one stop a link (it was read all at once), and a paragraph with links in it stops on the text, each link,
   and the text after. Two links side by side are now two links, also when Chrome gives no text between them. Settings, Web pages, has "Elements mode stops on each link

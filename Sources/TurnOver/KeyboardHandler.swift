@@ -742,9 +742,11 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             return .some(nil)
         }
         let snap = ReviewLayerArrows.snapshot.value
-        guard snap.enabled, !capsDown,
-              ReviewLayerLogic.bareArrow(of: ReviewLayerLogic.decide(flags: UInt(event.flags.rawValue), keyName: name, chord: snap.chord, armed: snap.latched, turnOverKey: false)) == name
-        else { return nil }
+        let flags = UInt(event.flags.rawValue)
+        let decided = snap.typeThrough
+            ? ReviewLayerLogic.decideTypeThrough(flags: flags, keyName: name, turnOverKey: false)
+            : ReviewLayerLogic.decide(flags: flags, keyName: name, chord: snap.chord, armed: snap.latched, turnOverKey: false)
+        guard snap.enabled, !capsDown, ReviewLayerLogic.bareArrow(of: decided) == name else { return nil }
         let repeating = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
         if !snap.quickNav {
             // Off: the arrow goes on to the field as usual; Left and Right together turn the layer's Quick Nav on.

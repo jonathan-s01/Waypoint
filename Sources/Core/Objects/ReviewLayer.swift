@@ -130,6 +130,8 @@ nonisolated public struct ReviewLayerSnapshot: Sendable {
     public var latched = false
     /// The layer's own arrow Quick Nav, apart from the base layer's (ArrowQuickNav).
     public var quickNav = true
+    /// Type and read (TypeThrough.swift): the layer is latched with typing left to the field.
+    public var typeThrough = false
 }
 
 nonisolated public enum ReviewLayerArrows {
@@ -196,7 +198,7 @@ public enum ReviewLayer {
 
     /// The state the keyboard thread reads.
     static func publish() {
-        ReviewLayerArrows.snapshot.value = ReviewLayerSnapshot(enabled: enabled, chord: chord, latched: latched, quickNav: arrowQuickNav)
+        ReviewLayerArrows.snapshot.value = ReviewLayerSnapshot(enabled: enabled, chord: chord, latched: latched, quickNav: arrowQuickNav, typeThrough: typeThrough)
     }
 
     static var chord: ReviewLayerLogic.Chord = {
@@ -206,7 +208,9 @@ public enum ReviewLayer {
     }() { didSet { publish() } }
 
     private(set) static var armed = false
-    private(set) static var latched = false { didSet { publish() } }
+    private(set) static var latched = false { didSet { if !latched, typeThrough { typeThrough = false }; publish() } }
+    /// Latched for type and read: the plain keys type into the field and only the reading keys are the layer's.
+    private(set) static var typeThrough = false { didSet { publish() } }
     private static var armedAt = Date.distantPast
     private(set) static var lastUsed = Date.distantPast
     private static var syncedFocus: AXUIElement?
@@ -231,6 +235,11 @@ public enum ReviewLayer {
         guard enabled else { return nil }
         let on = isArmedOrLatched
         let raw = UInt(g.flags.rawValue)
+        if on, typeThrough {
+            let d = ReviewLayerLogic.decideTypeThrough(flags: raw, keyName: g.keyName, turnOverKey: g.modifiers.contains(.turnover))
+            if !arrowQuickNav, ReviewLayerLogic.bareArrow(of: d) != nil { return nil }
+            return d
+        }
         if !on, raw & chord.hold != chord.hold { return nil }
         guard on || chord.hold != 0 else { return nil }
         let d = ReviewLayerLogic.decide(flags: raw, keyName: g.keyName, chord: chord, armed: on, turnOverKey: g.modifiers.contains(.turnover))
@@ -243,7 +252,7 @@ public enum ReviewLayer {
     static var isArmedOrLatched: Bool {
         guard armed || latched else { return false }
         if armed, Date().timeIntervalSince(armedAt) > ReviewLayerLogic.armLimit { armed = false }
-        if latched, Date().timeIntervalSince(lastUsed) > ReviewLayerLogic.idleLimit { Log.io("review layer: latch ended (idle)"); latched = false }
+        if latched, !typeThrough, Date().timeIntervalSince(lastUsed) > ReviewLayerLogic.idleLimit { Log.io("review layer: latch ended (idle)"); latched = false }
         if (armed || latched), AXHandler.shared.isMenuOpen { Log.io("review layer: ended (a menu is open)"); armed = false; latched = false }
         return armed || latched
     }
@@ -265,6 +274,20 @@ public enum ReviewLayer {
         Speech.speakMessage(String(localized: "review layer on", comment: "Spoken message"))
     }
 
+    static func beginTypeThrough() {
+        enabled = true
+        armed = false
+        latched = true
+        typeThrough = true
+        lastUsed = Date()
+    }
+
+    /// Type and read ends; a layer that was latched by hand before it is not left on.
+    static func endTypeThrough() {
+        armed = false
+        latched = false
+    }
+
     static func end(speaking: Bool) {
         let was = armed || latched
         armed = false; latched = false
@@ -274,6 +297,7 @@ public enum ReviewLayer {
     }
 
     static func handle(_ event: Event) {
+        TypeThrough.handle(event)
         if event.kind == .foreground || event.kind == .gainFocus { contextChanged(event.obj) }
         guard armed || latched else { return }
         switch event.kind {
@@ -778,6 +802,9 @@ final class ReviewLayerPlugin: GlobalPlugin {
         }
         script("reviewLayerSetResetKey", String(localized: "Chooses the key that puts the second reader back with the keyboard (now Caps Lock, Option, Command, Shift and slash)", comment: "A command, as the key list and keyboard help say it"), category: category) { _ in
             ReviewLayer.captureResetKey()
+        }
+        script("typeThrough", String(localized: "Type and read: on or off for this text field. Typing goes into the field; the arrows, Home, End and the page keys read around it, Right Option with an arrow by word, Right Command with an arrow moves in the field, Left Option with a letter is the document's quick key", comment: "A command, as the key list and keyboard help say it"), gestures: [TypeThrough.commandKey], category: category) { _ in
+            TypeThrough.toggle()
         }
         script("reviewLayerEnable", String(localized: "Turns the review layer (hold Left Option and Right Shift to read around a text field) on or off", comment: "A command, as the key list and keyboard help say it"), category: category) { _ in
             ReviewLayer.toggleEnabled()

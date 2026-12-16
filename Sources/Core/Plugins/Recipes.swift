@@ -88,8 +88,11 @@ nonisolated public struct Recipe: Codable {
     /// false turns off the click Waypoint makes as a last resort on an item with nothing to press (ClickFallback);
     /// absent means on.
     public var clickFallback: Bool?
-    public init(bundle: String, name: String, view: RecipeView, clickFallback: Bool? = nil) {
-        self.bundle = bundle; self.name = name; self.view = view; self.clickFallback = clickFallback
+    /// Type and read (TypeThrough.swift) for the app's text fields until a choice is made for one: true is on, false
+    /// or absent is off.
+    public var typeThrough: Bool?
+    public init(bundle: String, name: String, view: RecipeView, clickFallback: Bool? = nil, typeThrough: Bool? = nil) {
+        self.bundle = bundle; self.name = name; self.view = view; self.clickFallback = clickFallback; self.typeThrough = typeThrough
     }
 }
 
