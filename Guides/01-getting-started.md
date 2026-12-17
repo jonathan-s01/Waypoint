@@ -18,6 +18,9 @@ the apps you use every day more simply than VoiceOver does. It runs on macOS 14 
 - **Right Option, Right Shift and slash** turns Waypoint off or on without starting VoiceOver. Off, nothing reads, and it
   stays off after a restart. Nothing speaks at the lock screen or in password prompts while it is off, so turn it on
   first, or use Command Control Period to hand the Mac to VoiceOver.
+- **Right Option and slash** turns VoiceOver on or off. With Waypoint on, it hands the Mac to VoiceOver, and back when you
+  turn VoiceOver off. With Waypoint off, it only turns VoiceOver on or off.
+- **Right Option, Right Command, Right Shift and slash** quits Waypoint and opens it again, on.
 - **Command Control Shift T** keeps the app in front with VoiceOver, or gives it back to Waypoint, and remembers it.
 - To start Waypoint when you log in: the Waypoint menu, Settings, Starting, Open Waypoint at login.
 

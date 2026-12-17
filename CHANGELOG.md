@@ -85,6 +85,10 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
   after a restart or login. It says "Waypoint off" and "Waypoint on", with a falling and a rising tone. Command Control
   Period still quits Waypoint and hands the Mac to VoiceOver. While off, the lock screen and password prompts have no
   speech: turn Waypoint on first, or use Command Control Period.
+- Right Option and / turn VoiceOver on or off, with Waypoint on or off: with it on, Waypoint steps back for VoiceOver;
+  with it off, only VoiceOver changes. Right Option, Right Command, Right Shift and / quit Waypoint and open it again,
+  on. Turning Waypoint off no longer says "right option" and "right shift" after it, and lets go as soon as "Waypoint
+  off" is said. Waypoint no longer plays a Quick Nav sound over VoiceOver after an app switch or a hand-over.
 - Sounds, in the Waypoint menu: every sound Waypoint makes in groups, played through the code that plays it in use, so
   VoiceOver's own files are heard where the sound set uses them. Return plays a sound and stays in the list.
 - Areas: Right Option 0 to 9 jump to the parts of any window (0 is the app's bars and every toolbar button, as a

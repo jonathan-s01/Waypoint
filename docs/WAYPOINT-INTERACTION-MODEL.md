@@ -73,6 +73,8 @@ predictable behaviour from saved rules rather than AI guesses.
 | Keys | What it does |
 | --- | --- |
 | Right Option + Right Shift + / | Waypoint off or on. Off is silent, VoiceOver is not started, and it stays off after a restart; Command Control Period still quits and hands to VoiceOver |
+| Right Option + / | VoiceOver on or off. With Waypoint on, Waypoint steps back for VoiceOver and returns when it goes off; with Waypoint off, only VoiceOver changes |
+| Right Option + Right Command + Right Shift + / | Quit and open Waypoint again, on |
 | Right Option 1 to 9 | Jump to a pane or band of the window, in layout order; the side panel is last |
 | Right Option 0 | The Global area: the app's bars and every toolbar button, as a list |
 | VO-Option-O, M, A, F | Tools of this area; main content; first list (navigation); the window's search field |

@@ -7,7 +7,11 @@
 // clears it (the app asks for that in main.swift), so opening Waypoint again always starts it on.
 //
 // While off, nothing may start VoiceOver: the hand-over functions in HandOver and the lead watcher ask `isPaused`.
-// A listen of its own (a small event tap on a thread of its own) hears the chord whether the reader is on or off.
+// A listen of its own (a small event tap on a thread of its own) hears the chords whether the reader is on or off.
+//
+// Three chords on the slash key, all with Right Option: alone, VoiceOver on or off (Waypoint steps back for it, or
+// comes back when it goes off; with Waypoint off it only turns VoiceOver on or off); with Right Shift, Waypoint off
+// or on; with Right Shift and Right Command, a complete restart of the app.
 import Foundation
 import CoreGraphics
 
@@ -30,25 +34,49 @@ nonisolated public enum WaypointPause {
     // The device-dependent modifier bits (IOKit's NX_DEVICE*KEYMASK): left and right of each key are told apart here.
     private static let rightOption: UInt64 = 0x40
     private static let rightShift: UInt64 = 0x04
-    private static let otherModifiers: UInt64 = 0x01 | 0x02 | 0x08 | 0x10 | 0x20 | 0x2000   // left Control, Shift, Command, Option; right Command, Control
+    private static let rightCommand: UInt64 = 0x10
+    private static let otherModifiers: UInt64 = 0x01 | 0x02 | 0x08 | 0x20 | 0x2000   // left Control, Shift, Command, Option; right Control
 
-    /// Right Option and Right Shift held with the slash key, and no other modifier (Fn and Caps Lock do not count).
+    public enum Chord: Equatable {
+        /// Right Option, Right Shift and slash: Waypoint off or on.
+        case toggle
+        /// Right Option and slash: VoiceOver on or off.
+        case voiceOver
+        /// Right Option, Right Command, Right Shift and slash: quit and start again.
+        case restart
+    }
+
+    /// Which chord the slash key makes with these modifiers held, if any. Fn and Caps Lock do not count.
+    public static func chord(keyCode: Int64, rawFlags: UInt64) -> Chord? {
+        guard keyCode == slashKeyCode, rawFlags & rightOption != 0 else { return nil }
+        switch rawFlags & (rightShift | rightCommand | otherModifiers) {
+        case 0: return .voiceOver
+        case rightShift: return .toggle
+        case rightShift | rightCommand: return .restart
+        default: return nil
+        }
+    }
+
+    /// Right Option and Right Shift held with the slash key, and no other modifier.
     public static func isChord(keyCode: Int64, rawFlags: UInt64) -> Bool {
-        keyCode == slashKeyCode
-            && rawFlags & rightOption != 0 && rawFlags & rightShift != 0
-            && rawFlags & otherModifiers == 0
+        chord(keyCode: keyCode, rawFlags: rawFlags) == .toggle
     }
 
     // MARK: Hearing it
 
-    private static let toggle = Locked<(@MainActor () -> Void)?>(nil)
+    private static let handler = Locked<(@MainActor (Chord) -> Void)?>(nil)
     private static let tap = Locked<CFMachPort?>(nil)
     private static let swallowingKeyUp = Locked(false)
+    private static let silentUntil = Locked(Date.distantPast)
+
+    /// The names of the modifier keys of a chord ("right option", "right shift") are not said while it is being made and
+    /// let go: they ran on for seconds after "Waypoint off" (the owner, 12 Dec 2026). Any thread.
+    public static var echoSilenced: Bool { isPaused || Date() < silentUntil.value }
 
     /// Starts listening; calling it again does nothing once it runs. Needs the same Accessibility and Input Monitoring
     /// permission as the reader's keys: without it the tap is not made, and the next call tries again.
-    public static func listen(_ onToggle: @escaping @MainActor () -> Void) {
-        toggle.value = onToggle
+    public static func listen(_ onChord: @escaping @MainActor (Chord) -> Void) {
+        handler.value = onChord
         guard tap.value == nil else { return }
         let thread = Thread {
             guard tap.value == nil else { return }
@@ -62,7 +90,7 @@ nonisolated public enum WaypointPause {
             tap.value = port
             CFRunLoopAddSource(CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
             CGEvent.tapEnable(tap: port, enable: true)
-            Log.info("waypoint off/on: listening for Right Option + Right Shift + /")
+            Log.info("waypoint off/on: listening for Right Option + / (VoiceOver), with Right Shift (off or on) and with Right Shift and Right Command (restart)")
             CFRunLoopRun()
         }
         thread.name = "waypoint.pause-chord"
@@ -76,10 +104,11 @@ nonisolated public enum WaypointPause {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let port = tap.value { CGEvent.tapEnable(tap: port, enable: true) }
         case .keyDown:
-            guard isChord(keyCode: event.getIntegerValueField(.keyboardEventKeycode), rawFlags: event.flags.rawValue) else { break }
+            guard let chord = chord(keyCode: event.getIntegerValueField(.keyboardEventKeycode), rawFlags: event.flags.rawValue) else { break }
             swallowingKeyUp.value = true
+            silentUntil.value = Date().addingTimeInterval(3)
             // Held down, it repeats: one press is one change.
-            if event.getIntegerValueField(.keyboardEventAutorepeat) == 0, let action = toggle.value { onMain { action() } }
+            if event.getIntegerValueField(.keyboardEventAutorepeat) == 0, let action = handler.value { onMain { action(chord) } }
             return nil
         case .keyUp:
             if event.getIntegerValueField(.keyboardEventKeycode) == slashKeyCode, swallowingKeyUp.value {

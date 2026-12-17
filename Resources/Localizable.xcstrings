@@ -33559,6 +33559,9 @@
         }
       }
     },
+    "Restarting %@" : {
+      "comment" : "Spoken message: Waypoint restarts by its key"
+    },
     "Restarting Steam in the %@ bottle. It takes a few seconds." : {
       "comment" : "The Steam program's message",
       "localizations" : {

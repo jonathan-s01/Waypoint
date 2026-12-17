@@ -159,6 +159,9 @@ public enum QuickNavPlaces {
     private static func enter(clickedPart: Int? = nil, keepMode: Bool = false) {
         // Inside a page's own menu the place is the menu's, which has no memory: Elements stays on until it closes.
         guard ArrowQuickNav.elementsReturn == nil else { return }
+        // Not while VoiceOver leads or Waypoint is off: the delayed look after a hand-over or an app switch played the
+        // Quick Nav sound over VoiceOver (the owner, 12 Dec 2026). The place is taken when Waypoint reads again.
+        guard Core.turnOverReads else { return }
         guard let h = here(clickedPart: clickedPart), let key = h.places.first, key != currentKey else { return }
         // A click into a text field is going in to type: the place changes, and the mode is the field's.
         if keepMode { currentKey = key; currentBundle = h.bundle; last = state(); return }

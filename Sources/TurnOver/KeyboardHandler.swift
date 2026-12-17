@@ -543,7 +543,7 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             if InputManager.isInputHelpActive { announceModifier(code: code, flags: event.flags, capsIsTurnOver: capsAllowed(settings)) }
             // Not Caps Lock (the Waypoint key), and not Control with Option (the other Waypoint key): they would name
             // themselves before every command.
-            else if settings.speakModifierKeys, code != 57, !TurnOverMenu.anyOpen.value,
+            else if settings.speakModifierKeys, code != 57, !TurnOverMenu.anyOpen.value, !WaypointPause.echoSilenced,
                     !(settings.controlOptionIsTurnOver && event.flags.contains(.maskControl) && event.flags.contains(.maskAlternate)) {
                 announceModifier(code: code, flags: event.flags, capsIsTurnOver: capsAllowed(settings), quietWhenSpeaking: true)
             }

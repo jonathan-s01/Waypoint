@@ -117,8 +117,9 @@ enum HandOver {
     /// The person's own presses of VoiceOver's toggle, heard by the key tap: a change after one is theirs (18 Nov 2026).
     nonisolated static let personToggle = PersonVoiceOverToggle.shared
 
-    nonisolated static func postToggle() {
-        if WaypointPause.isPaused { return }
+    /// `force`: the person's own key (Right Option and slash) turns VoiceOver on or off even while Waypoint is off.
+    nonisolated static func postToggle(force: Bool = false) {
+        if WaypointPause.isPaused, !force { return }
         let s = toggleShortcut()
         let src = CGEventSource(stateID: .hidSystemState)
         func post(_ code: CGKeyCode, _ down: Bool, _ flags: CGEventFlags) {
@@ -155,8 +156,8 @@ enum HandOver {
     /// VoiceOver on, safely: never the toggle while VoiceOver is changing, never when it is on. Its shortcut when it is
     /// wholly off, VoiceOver.app when the flag is on with no VoiceOver or the shortcut did not bring it (VoiceOverStart
     /// says why: opened first, VoiceOver.app left the welcome unread for ten seconds, 20 Nov 2026). Any thread.
-    nonisolated static func turnVoiceOverOn() {
-        if WaypointPause.isPaused { Log.info("hand-over: Waypoint is off; VoiceOver is left as it is"); return }
+    nonisolated static func turnVoiceOverOn(force: Bool = false) {
+        if WaypointPause.isPaused, !force { Log.info("hand-over: Waypoint is off; VoiceOver is left as it is"); return }
         waitForVoiceOverToSettle()
         var step = VoiceOverStart.step(flagOn: NSWorkspace.shared.isVoiceOverEnabled, running: voiceOverRunning)
         if step == .wait {
@@ -173,7 +174,7 @@ enum HandOver {
             // A choice of reader: an older recovery's late fallback, which would post the shortcut too, stands down, so
             // two presses cannot follow each other and turn VoiceOver off again (the review of 20 Nov 2026).
             newChoice()
-            postToggle()
+            postToggle(force: force)
             let end = Date().addingTimeInterval(VoiceOverStart.shortcutWait)
             while Date() < end {
                 if voiceOverReading { Log.info("hand-over: VoiceOver on (shortcut)"); return }
@@ -194,7 +195,7 @@ enum HandOver {
             Log.warning("hand-over: VoiceOver still neither on nor off after 12 s; left as it is")
             return
         }
-        openVoiceOver("hand-over")
+        openVoiceOver("hand-over", force: force)
         let end = Date().addingTimeInterval(3)
         while Date() < end {
             if voiceOverReading { Log.info("hand-over: VoiceOver on (VoiceOver.app)"); return }
@@ -212,9 +213,28 @@ enum HandOver {
         return choice.unsafeValue
     }
 
+    /// Right Option and slash: VoiceOver off when it is reading, on when it is not, whatever state Waypoint is in. The
+    /// shortcut is posted only once the modifier keys of the chord are up, or the system would read them as part of it.
+    /// Nothing is marked as TurnOver's own: the change is the person's, so Waypoint steps back when VoiceOver comes on
+    /// and takes the Mac again when it goes off (or, with Waypoint off, stays off). Any thread; waits.
+    nonisolated static func toggleVoiceOverByKey() {
+        let end = Date().addingTimeInterval(1.5)
+        let watched: CGEventFlags = [.maskShift, .maskControl, .maskAlternate, .maskCommand]
+        while Date() < end, !CGEventSource.flagsState(.combinedSessionState).intersection(watched).isEmpty { usleep(20_000) }
+        waitForVoiceOverToSettle()
+        if voiceOverReading {
+            Log.info("voiceover key: VoiceOver off")
+            newChoice()
+            postToggle(force: true)
+        } else {
+            Log.info("voiceover key: VoiceOver on")
+            turnVoiceOverOn(force: true)
+        }
+    }
+
     /// VoiceOver.app opened, which turns VoiceOver on (macOS 14 to 27): from any thread, without waiting.
-    nonisolated static func openVoiceOver(_ why: String) {
-        if WaypointPause.isPaused { return }
+    nonisolated static func openVoiceOver(_ why: String, force: Bool = false) {
+        if WaypointPause.isPaused, !force { return }
         NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Library/CoreServices/VoiceOver.app"), configuration: NSWorkspace.OpenConfiguration()) { _, error in
             if let error { Log.error("\(why): VoiceOver didn't open: \(error.localizedDescription)") }
         }

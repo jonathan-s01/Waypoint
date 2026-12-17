@@ -264,7 +264,7 @@ final class TurnOverApp {
         // Started while VoiceOver has the Mac (a login, a restart): no words, VoiceOver is talking, but a tone ().
         if NSWorkspace.shared.isVoiceOverEnabled { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { Tones.startup() } }
         watchForInputMonitoring()
-        WaypointPause.listen { [weak self] in self?.toggleWaypoint() }
+        WaypointPause.listen { [weak self] chord in self?.waypointChord(chord) }
         // The swap turned on in Settings while TurnOver waits for VoiceOver (the swap was off): the hand-over it would
         // have made at launch, now (25 Oct 2026).
         SettingsBridge.onSwapChanged = { [weak self] on in
@@ -636,7 +636,7 @@ final class TurnOverApp {
         pendingMuteRetry = nil
         Watchdog.shared.active = true
         Core.activate()
-        WaypointPause.listen { [weak self] in self?.toggleWaypoint() }   // a no-op once listening; tries again if the permission came late
+        WaypointPause.listen { [weak self] chord in self?.waypointChord(chord) }   // a no-op once listening; tries again if the permission came late
         guard activation == generation, !active, pendingMuteRetry == nil else { return }
         guard canTakeOver() else { deactivate(); return }
         // 10 Dec 2026: core setup can outlast the helper's three-second lease.
@@ -740,6 +740,33 @@ final class TurnOverApp {
             }
         }
     }
+    private func waypointChord(_ chord: WaypointPause.Chord) {
+        switch chord {
+        case .toggle: toggleWaypoint()
+        case .voiceOver: toggleVoiceOverByKey()
+        case .restart: restartByKey()
+        }
+    }
+
+    /// Right Option + slash: VoiceOver on or off, in either state of Waypoint (HandOver.toggleVoiceOverByKey). The
+    /// change is then seen like any VoiceOver change made by hand: Waypoint steps back when it comes on and takes the
+    /// Mac again when it goes off; with Waypoint off it stays off.
+    private func toggleVoiceOverByKey() {
+        if Coexist.on { toggleCoexist(); return }
+        inputActivation.readerSelected()
+        Log.info("voiceover key: Right Option + /")
+        DispatchQueue.global(qos: .userInitiated).async { HandOver.toggleVoiceOverByKey() }
+    }
+
+    /// Right Option + Right Command + Right Shift + slash: the app quits and opens again, as it does after a mode
+    /// change, and comes back on whatever state it was in.
+    private func restartByKey() {
+        Log.info("restart by its key: Right Option + Right Command + Right Shift + /")
+        WaypointPause.set(false)
+        Speech.speakMessage(String(localized: "Restarting \(Edition.productName)", comment: "Spoken message: Waypoint restarts by its key"))
+        onMain(after: 0.8) { TurnOverMenu.shared.relaunch?() }
+    }
+
     /// Right Option + Right Shift + slash: Waypoint off or on. Off is no screen reader at all (VoiceOver is not
     /// started; HandOver and the lead watcher look at WaypointPause), and it is remembered across restarts.
     /// While coexisting, the existing coexist switch does the same job: VoiceOver is the reader there.
@@ -754,12 +781,19 @@ final class TurnOverApp {
         WaypointPause.set(true)
         lead.suspended = true
         // Said before the keys are let go, in the reader's own voice; a moment to finish it.
-        Speech.speakMessage(String(localized: "\(Edition.productName) off", comment: "Spoken message: Waypoint turned off by its key"))
-        WaypointPause.tone(on: false)
-        onMain(after: 2.0) { [weak self] in
+        // It lets go as soon as the words are done, at the latest after two seconds.
+        let letGo = Locked(false)
+        let release: @MainActor () -> Void = { [weak self] in
+            guard !letGo.value else { return }
+            letGo.value = true
             guard let self, WaypointPause.isPaused else { Log.info("waypoint: on again before it let go; it stays on"); return }
             self.deactivate(chime: false)
         }
+        Speech.speakMessage(String(localized: "\(Edition.productName) off", comment: "Spoken message: Waypoint turned off by its key")) { _ in
+            onMain(after: 0.1) { release() }
+        }
+        WaypointPause.tone(on: false)
+        onMain(after: 2.0) { release() }
     }
 
     private func resumeWaypoint() {

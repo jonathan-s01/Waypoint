@@ -96,6 +96,9 @@ Starting and stopping
 - Right Option, Right Shift and slash turns Waypoint off or on without starting VoiceOver. Off, nothing reads, and it
   stays off after a restart. Nothing speaks at the lock screen or in password prompts while it is off, so turn it on
   first, or use Command Control Period to hand the Mac to VoiceOver.
+- Right Option and slash turns VoiceOver on or off. With Waypoint on, it hands the Mac to VoiceOver, and back when you
+  turn VoiceOver off. With Waypoint off, it only turns VoiceOver on or off.
+- Right Option, Right Command, Right Shift and slash quits Waypoint and opens it again, on.
 - Command Control Shift T keeps the app in front with VoiceOver, or gives it back to Waypoint, and remembers it.
 - To start Waypoint when you log in: the Waypoint menu, Settings, Starting, Open Waypoint at login.
 
@@ -3314,6 +3317,17 @@ anything. The layer is on by default.
 
 Passwords and read-only fields are refused. VO-Shift-F5 and a click with the Waypoint key held (no click reaches the
 app) put the review position where the mouse pointer is.
+
+Type and read: typing and reading together
+
+Press VO-Command-Shift-Return in a text field to type and read at once, with nothing to switch. Typing, Return
+(it sends the message) and Escape go to the field. The arrows, Home, End and the Page keys read around it. Right Option with an arrow reads by word; Right Command with
+an arrow moves the caret in the field. Shift with an arrow selects, and Left Option or Left Command with an
+arrow move in the field as usual. Left Option with a letter or number is the page's quick key (Left Shift added
+goes back), Left Option + Return presses what you are on, and Left Option + Tab moves to the next control. For
+special characters made with Option, press the toggle to go back to plain typing. The choice is remembered for each field
+and the mode ends when you move to another app, a menu or a different field. A recipe may set `"typeThrough": true` to
+have it on by default in an app's text fields. It never works in a password field.
 
 Put back lost text
 

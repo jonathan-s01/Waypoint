@@ -759,6 +759,9 @@ public enum ReviewLayer {
                     if isField, let start = doc.lastMessageStart(before: at) {
                         doc.position = start
                         messageStart = start
+                        Log.io("review layer: started at the latest message (line \(doc.buffer.lineIndex(at: start) ?? -1) of \(doc.buffer.lines.count), the field at line \(doc.buffer.lineIndex(at: at) ?? -1))")
+                    } else {
+                        Log.io("review layer: started at the field, \(isField ? "no message heading above it" : "not a text field") (line \(doc.buffer.lineIndex(at: at) ?? -1) of \(doc.buffer.lines.count))")
                     }
                 } else if Date().timeIntervalSince(doc.buffer.builtAt) <= 1 {
                     // Read a moment ago and the focus is not in it yet: look again at the next key.
