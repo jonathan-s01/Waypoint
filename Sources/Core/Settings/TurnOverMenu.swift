@@ -125,6 +125,7 @@ public final class TurnOverMenu {
     public func openList(verbatim title: String, items: [MenuItem]) {
         guard !items.isEmpty else { Speech.speakMessage(Self.none(title)); return }
         keyHook = nil
+        showingKeyHelp = false
         sidewaysAtTop = false
         listGeneration += 1
         stack = [(title, items, 0)]
@@ -285,7 +286,41 @@ public final class TurnOverMenu {
     }
 
     /// Counts every chooser and rotor opened and every close: a list filled in later proves it is still the same one.
-    public private(set) var listGeneration = 0
+    public private(set) var listGeneration = 0 { didSet { keyHelpLines.value = [] } }
+
+    /// What the keys of the open list do, said as a list when the person presses ? (Waypoint, 17 Dec 2026). Set by the
+    /// list's owner after it opens; every open and close of a list empties it. Read on the keyboard thread.
+    private let keyHelpLines = Locked<[String]>([])
+    private var showingKeyHelp = false
+
+    package func setKeyHelp(_ lines: [String]) { keyHelpLines.value = lines }
+
+    /// The question mark: Shift with the slash key, or the character itself.
+    nonisolated package static func isKeyHelp(_ g: KeyboardGesture) -> Bool {
+        g.characters == "?" || (g.modifiers == [.shift] && g.keyName == "/")
+    }
+
+    /// Keyboard thread: is this the key help key, and does the open list have help to give? True: the key was used.
+    nonisolated package func keyHelpKey(_ g: KeyboardGesture) -> Bool {
+        guard Self.isKeyHelp(g), !keyHelpLines.value.isEmpty else { return false }
+        onMain { self.showKeyHelp() }
+        return true
+    }
+
+    /// The help as a list over the open one: Left goes back to the list and its own keys, Escape closes it all.
+    private func showKeyHelp() {
+        let lines = keyHelpLines.value
+        guard isOpen, !showingKeyHelp, !lines.isEmpty else { return }
+        showingKeyHelp = true
+        let hook = keyHook
+        keyHook = nil
+        pushList(verbatim: String(localized: "Keys for this list", comment: "The title of the list of keys a list answers to"),
+                 items: lines.map { MenuItem(verbatim: $0, .select {}) },
+                 onBack: { [weak self] in self?.showingKeyHelp = false; self?.keyHook = hook })
+    }
+
+    /// Where the cursor is in the list that is showing.
+    package var selectedIndex: Int { stack.last?.index ?? 0 }
 
     /// The open chooser's items replaced by a fuller list, quietly: nothing is spoken, what was typed still narrows
     /// it, and the cursor stays on the item it was on (by `tag`). The Item Chooser opens on what is on screen and

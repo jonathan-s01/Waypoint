@@ -69,6 +69,12 @@ enum Hub {
         let items = entries.map { e in MenuItem(verbatim: e.key.isEmpty ? e.title : "\(e.title), \(e.key.uppercased())", .action { e.run() }, hint: e.hint) }
         TurnOverMenu.shared.openList(verbatim: String(localized: "Hub", comment: "The hub menu's title"), items: items)
         TurnOverMenu.shared.keyHook = { g in key(g) }
+        TurnOverMenu.shared.setKeyHelp([
+            String(localized: "A letter: go to the place with that letter, shown after its name", comment: "A key's use, in the hub's key help"),
+            String(localized: "Up and Down: move through the places. Return: open one", comment: "A key's use, in the hub's key help"),
+            String(localized: "Escape: close the hub", comment: "A key's use, in the hub's key help"),
+            String(localized: "Question mark: this list", comment: "A key's use, in the hub's key help"),
+        ])
     }
 
     /// A plain letter runs its entry at once; any other plain letter is not the menu's to jump by (there are few entries).
@@ -180,6 +186,8 @@ final class HubPlugin: GlobalPlugin {
                                hint: String(localized: "Reads the window in front as a list to go through with Up and Down, and change what can be changed", comment: "A Hub entry's hint")) { WindowList.open() })
         Hub.register(Hub.Entry(key: "b", title: String(localized: "Bookmarks", comment: "A Hub entry"),
                                hint: String(localized: "Bookmarks the app in front, or removes a bookmark", comment: "A Hub entry's hint")) { Hub.bookmarksMenu() })
+        Hub.register(Hub.Entry(key: "r", title: String(localized: "Edit recipe for this app", comment: "A Hub entry"),
+                               hint: String(localized: "Choose which parts of the window Tab goes round, and in what order", comment: "A Hub entry's hint"), run: { RecipeEditor.open() }))
         Hub.register(Hub.Entry(key: "k", title: String(localized: "Keys for this app", comment: "A Hub entry"),
                                hint: String(localized: "Lists the keys of the app in front to run, change, take away or add to", comment: "A Hub entry's hint")) { AppKeys.open() })
         Hub.register(Hub.Entry(key: "c", title: String(localized: "Command bar", comment: "A Hub entry"),

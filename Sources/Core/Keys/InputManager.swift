@@ -261,6 +261,7 @@ public enum InputManager {
             return true
         }
         if TurnOverMenu.shared.isOpen {
+            if TurnOverMenu.shared.keyHelpKey(gesture) { return true }
             if let hook = TurnOverMenu.shared.keyHook, hook(gesture) { return true }
             // A Command key (Command Tab, Command Space): the menu closes and the key does what it always does
             // (Command Tab stayed in the menu, 6 Oct 2026).

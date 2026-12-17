@@ -837,6 +837,17 @@
     "%@ group" : {
       "comment" : "A cluster of controls in the tools panel, named by its first control: %@ is that control's name"
     },
+    "%@ has a %@ recipe. The recipe editor changes panes recipes only" : {
+      "comment" : "Spoken message: %1$@ is the app, %2$@ the kind of recipe",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has a %2$@ recipe. The recipe editor changes panes recipes only"
+          }
+        }
+      }
+    },
     "%@ has a script waiting for approval. It will not run until you approve it in the Plugins menu." : {
       "comment" : "Said once when an app comes to the front that has a plugin whose script is not approved; the placeholder is the plugin's name"
     },
@@ -1077,6 +1088,9 @@
     },
     "%@ is not a key combination TurnOver knows." : {
       "comment" : "Said to a plugin author; the placeholder is the key"
+    },
+    "%@ is not a part now" : {
+      "comment" : "Spoken message: an element taken out of the recipe's parts"
     },
     "%@ is not an app" : {
       "comment" : "A key's path is not an application: %@ is its name",
@@ -5015,6 +5029,9 @@
           }
         }
       }
+    },
+    "A letter: go to the place with that letter, shown after its name" : {
+      "comment" : "A key's use, in the hub's key help"
     },
     "A link such as https://example.com, or a file or folder such as ~/Documents." : {
 
@@ -9119,6 +9136,9 @@
         }
       }
     },
+    "Choose which parts of the window Tab goes round, and in what order" : {
+      "comment" : "A Hub entry's hint"
+    },
     "Chooses %@" : {
       "comment" : "A key the user made: %@ is the menu path"
     },
@@ -11361,6 +11381,9 @@
         }
       }
     },
+    "D: say what this is, and how Waypoint would find it again" : {
+      "comment" : "A key's use, in the recipe editor's key help"
+    },
     "dark %@" : {
       "comment" : "A colour: %@ is the colour (dark red)",
       "localizations" : {
@@ -13022,6 +13045,9 @@
         }
       }
     },
+    "Edit recipe for this app" : {
+      "comment" : "A Hub entry"
+    },
     "editable" : {
       "comment" : "A state, spoken after an item's role",
       "localizations" : {
@@ -13332,6 +13358,12 @@
           }
         }
       }
+    },
+    "Escape: close the hub" : {
+      "comment" : "A key's use, in the hub's key help"
+    },
+    "Escape: save and close" : {
+      "comment" : "A key's use, in the recipe editor's key help"
     },
     "Event keys" : {
       "comment" : "A list's title"
@@ -19149,6 +19181,9 @@
     "Keys for this app" : {
       "comment" : "A Hub entry"
     },
+    "Keys for this list" : {
+      "comment" : "The title of the list of keys a list answers to"
+    },
     "Keys in %@" : {
       "comment" : "A welcome page's title: %@ is the version",
       "extractionState" : "stale",
@@ -19827,7 +19862,7 @@
       "comment" : "A command, as the key list and keyboard help say it"
     },
     "level %@" : {
-      "comment" : "How deep an item is, in an outline or a nested list",
+      "comment" : "How deep an element is in the window, in the recipe editor\nHow deep an item is, in an outline or a nested list",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -23387,6 +23422,9 @@
         }
       }
     },
+    "Name for this part" : {
+      "comment" : "Asking for text"
+    },
     "Name to credit for converted add-ons: %@" : {
       "comment" : "A Plugins menu item; the placeholder is the name"
     },
@@ -26246,6 +26284,12 @@
         }
       }
     },
+    "not in the window now" : {
+      "comment" : "A recipe part whose element is not on screen"
+    },
+    "Not in the window now. Waypoint looks for: %@" : {
+      "comment" : "Spoken message: a recipe part that is not on screen, and its match"
+    },
     "not installed" : {
       "comment" : "Launcher: the app is not on this Mac"
     },
@@ -27007,6 +27051,9 @@
           }
         }
       }
+    },
+    "nothing to list in %@" : {
+      "comment" : "Spoken message: the recipe editor found nothing"
     },
     "nothing to move by here" : {
       "comment" : "Spoken message",
@@ -27814,6 +27861,9 @@
           }
         }
       }
+    },
+    "Only a part can be moved. Return makes this one a part" : {
+      "comment" : "Spoken message in the recipe editor"
     },
     "only on web pages" : {
       "comment" : "Spoken message",
@@ -29093,6 +29143,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "paragraf"
+          }
+        }
+      }
+    },
+    "Part %@ of %@: %@" : {
+      "comment" : "A part of the recipe, in the recipe editor: its place, then its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Part %1$@ of %2$@: %3$@"
           }
         }
       }
@@ -30576,6 +30637,12 @@
     "Puts the second reader back with the keyboard: it follows the focus again, in this app and window (it stays where an area jump put it until then)" : {
       "comment" : "A command, as the key list and keyboard help say it"
     },
+    "Question mark says the keys" : {
+      "comment" : "Spoken message: the recipe editor's key help"
+    },
+    "Question mark: this list" : {
+      "comment" : "A key's use, in the hub's key help\nA key's use, in the recipe editor's key help"
+    },
     "Quick entry: describe the event, like Lunch with a friend Friday at 1, then Return" : {
       "comment" : "Calendar's quick entry field",
       "localizations" : {
@@ -30821,6 +30888,9 @@
     },
     "quoted" : {
       "comment" : "Spoken message"
+    },
+    "R: rename a part. On an element that is not a part, names it and makes it one" : {
+      "comment" : "A key's use, in the recipe editor's key help"
     },
     "radio" : {
       "comment" : "A role in Steam's Big Picture: a radio button",
@@ -31448,6 +31518,9 @@
     },
     "Readers per app are off: Waypoint reads everywhere while it is on. Settings, Screen reader behaviour, turns them on." : {
       "comment" : "Spoken message"
+    },
+    "reading %@" : {
+      "comment" : "Spoken message: the recipe editor is reading the window of the app %@"
     },
     "Reading a message: back to the message list (closes the message's own window)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -32213,6 +32286,9 @@
           }
         }
       }
+    },
+    "Recipe for %@" : {
+      "comment" : "The recipe editor's title: %@ is the app"
     },
     "Recognise again when the screen changes, while a result is open" : {
       "localizations" : {
@@ -33797,6 +33873,9 @@
         }
       }
     },
+    "Return or Space: make this a part of the recipe, or take it out" : {
+      "comment" : "A key's use, in the recipe editor's key help"
+    },
     "Return plays it; Shift Return opens its page. Left and Right move between shelves." : {
       "comment" : "A hint in Music, Podcasts or TV",
       "localizations" : {
@@ -34719,6 +34798,17 @@
     },
     "saved" : {
       "comment" : "Command S pressed, and the document was saved\nSpoken message"
+    },
+    "Saved %@ parts for %@. They apply now" : {
+      "comment" : "Spoken message: the recipe editor saved",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved %1$@ parts for %2$@. They apply now"
+          }
+        }
+      }
     },
     "Saved My changes for %@.zip on the Desktop" : {
       "comment" : "Your plugin changes shared as a file: %@ is the app",
@@ -36609,6 +36699,9 @@
           }
         }
       }
+    },
+    "Shift Up and Shift Down: move a part earlier or later; Tab goes round the parts in this order" : {
+      "comment" : "A key's use, in the recipe editor's key help"
     },
     "shortcut menu" : {
       "comment" : "A braille chord's command, as braille help says it",
@@ -46561,6 +46654,9 @@
     "unmuted" : {
       "comment" : "Zoom: your microphone after the mute key"
     },
+    "unnamed" : {
+      "comment" : "An element with no name"
+    },
     "unread" : {
       "comment" : "A Mail message not yet read",
       "localizations" : {
@@ -46834,6 +46930,9 @@
         }
       }
     },
+    "Up and Down: move through the places. Return: open one" : {
+      "comment" : "A key's use, in the hub's key help"
+    },
     "up or down copies VoiceOver's voice, rate, pitch and volume" : {
       "comment" : "The speech settings ring's last stop",
       "extractionState" : "stale",
@@ -46851,6 +46950,9 @@
           }
         }
       }
+    },
+    "Up, Down, Home and End: move through the list. Parts come first, in order, then the rest, most likely first" : {
+      "comment" : "A key's use, in the recipe editor's key help"
     },
     "update available" : {
       "comment" : "A library plugin's state",
@@ -48282,6 +48384,9 @@
     "Waypoint leads in %@" : {
       "comment" : "Spoken message\nTurnOver reads the app in front: %@ is the app"
     },
+    "Waypoint may not find this again after the app moves things" : {
+      "comment" : "Spoken message: a part's match is weak"
+    },
     "Waypoint menu" : {
       "comment" : "A braille chord's command, as braille help says it\nSpoken message\nThe Waypoint menu, as it opens"
     },
@@ -49461,6 +49566,12 @@
           }
         }
       }
+    },
+    "Your recipe for %@ is gone. It has no recipe now" : {
+      "comment" : "Spoken message"
+    },
+    "Your recipe for %@ is gone. Its other recipe is used" : {
+      "comment" : "Spoken message"
     },
     "Your VoiceOver voice, rate, pitch, volume, verbosity and typing echo, into TurnOver. About ten seconds; VoiceOver Utility opens and closes by itself" : {
       "extractionState" : "stale",
