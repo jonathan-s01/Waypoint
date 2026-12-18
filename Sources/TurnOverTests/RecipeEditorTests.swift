@@ -67,4 +67,14 @@ func recipeEditorTests() {
         check(!TurnOverMenu.isKeyHelp(KeyboardGesture(identifier: "kb:/")!), "slash alone")
         check(!TurnOverMenu.isKeyHelp(KeyboardGesture(identifier: "kb:a")!), "a letter")
     }
+    test("recipe editor: a plugin that is only a recipe is not announced as an app comes forward") {
+        func plugin(_ profile: String) -> LoadedPlugin {
+            LoadedPlugin(folder: URL(fileURLWithPath: "/tmp/p"), manifest: PluginManifest(id: "t", name: "T", version: "1", apps: ["com.example.a"]),
+                         profile: try! JSONDecoder().decode(Profile.self, from: Data(profile.utf8)), error: nil, modified: Date())
+        }
+        let view = #""view":{"kind":"panes","panes":{"parts":[]}}"#
+        check(plugin("{\(view)}").isRecipeOnly, "a recipe alone")
+        check(!plugin(#"{"keys":[{"key":"turnover+a","description":"x","action":"say","say":"hi"}],"#+view+"}").isRecipeOnly, "a recipe with a key")
+        check(!plugin(#"{"silence":[{"role":"button"}]}"#).isRecipeOnly, "no recipe")
+    }
 }

@@ -237,6 +237,12 @@ nonisolated public struct LoadedPlugin {
         self.folder = folder; self.manifest = manifest; self.profile = profile; self.error = error; self.modified = modified; self.warnings = warnings
         self.script = script; self.scriptHash = scriptHash
     }
+    /// Whether the plugin does nothing but change how the app is read: a view, with no labels, keys, watches, holds,
+    /// silences or script.
+    public var isRecipeOnly: Bool {
+        guard let m = manifest, let p = profile, p.view != nil, m.script == nil else { return false }
+        return (p.labels ?? []).isEmpty && (p.keys ?? []).isEmpty && (p.watch ?? []).isEmpty && (p.hold ?? []).isEmpty && (p.silence ?? []).isEmpty
+    }
     /// The plugin's view, as a recipe for each app its manifest names (none without a view section).
     public var recipes: [Recipe] {
         guard let m = manifest, let v = profile?.view else { return [] }
@@ -877,8 +883,14 @@ final class ProfilesPlugin: GlobalPlugin {
     /// The app the plugins were last said for, so they're said once as an app comes to the front, not per window.
     private var announcedFor = ""
     /// The plugins working in an app, by name.
-    static func pluginNames(for bundle: String) -> [String] {
-        ProfileStore.shared.plugins.compactMap { p in p.manifest.flatMap { $0.apps.contains(bundle) && p.error == nil ? $0.name : nil } }
+    /// `skippingRecipeOnly` leaves out the plugins that only change how the app is read (a recipe and nothing else, such
+    /// as one made in the recipe editor): they are not news as the app comes to the front (18 Dec 2026).
+    static func pluginNames(for bundle: String, skippingRecipeOnly: Bool = false) -> [String] {
+        ProfileStore.shared.plugins.compactMap { p in
+            guard let m = p.manifest, m.apps.contains(bundle), p.error == nil else { return nil }
+            if skippingRecipeOnly, p.isRecipeOnly { return nil }
+            return m.name
+        }
     }
 
     override func handleEvent(_ event: Event, next: () -> Void) {
@@ -888,7 +900,7 @@ final class ProfilesPlugin: GlobalPlugin {
             let bundle = ProfileStore.shared.bundle(of: event.obj.pid)
             guard bundle != announcedFor else { return }
             announcedFor = bundle
-            let names = Self.pluginNames(for: bundle)
+            let names = Self.pluginNames(for: bundle, skippingRecipeOnly: true)
             if config.presentation.announcePlugins, !names.isEmpty {
                 Speech.speakMessage(String(localized: "with \(names.map { String(localized: "the \($0) plugin", comment: "A plugin by name") }.joined(separator: Phrases.and))", comment: "An app coming to the front with plugins: %@ names them"))
             }
