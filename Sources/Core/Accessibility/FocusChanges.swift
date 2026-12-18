@@ -937,6 +937,17 @@ extension AXHandler {
         return w.elements(kAXChildrenAttribute).contains { $0.role == "AXSheet" }
     }
 
+    /// The element is inside a sheet or dialog (the Save sheet's name field): its keys are its own, not the sheet's.
+    /// 18 Dec 2026: the arrows were silent in TextEdit's Save name field because a sheet in front disabled them.
+    public static func isInsideModal(_ element: AXUIElement) -> Bool {
+        var p: AXUIElement? = element; var hops = 0
+        while let x = p, hops < 40 {
+            if x.role == "AXSheet" || ["AXDialog", "AXSystemDialog"].contains(x.string(kAXSubroleAttribute) ?? "") { return true }
+            p = x.element(kAXParentAttribute); hops += 1
+        }
+        return false
+    }
+
     func foregroundChanged(_ window: AXUIElement, appName: String?) {
         let obj = ObjectFactory.make(window)
         let subrole = obj.axSubrole ?? ""

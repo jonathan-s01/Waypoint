@@ -48,13 +48,14 @@ open class EditableText: TurnOverObject {
         script("caret_changeSelection", String(localized: "Extends or shrinks the selection and reads what changed", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:shift+leftArrow", "kb:shift+rightArrow", "kb:shift+upArrow", "kb:shift+downArrow", "kb:shift+home", "kb:shift+end", "kb:shift+pageUp", "kb:shift+pageDown", "kb:option+shift+leftArrow", "kb:option+shift+rightArrow", "kb:option+shift+upArrow", "kb:option+shift+downArrow", "kb:command+shift+leftArrow", "kb:command+shift+rightArrow", "kb:command+shift+upArrow", "kb:command+shift+downArrow"], category: cat) { [weak self] g in guard let self else { return }; selectionScript(g) }
         // Only while this field still has the keyboard: with Word's "save changes?" sheet up, Command Delete ran
         // the delete-to-line-start script before reaching Don't Save (8 Oct 2026). A sheet or dialog in front of
-        // the field's application means its keys are the sheet's.
+        // the field's application means its keys are the sheet's, unless the field is in that sheet (TextEdit's Save
+        // name field, 18 Dec 2026).
         for name in ["caret_moveByLine", "caret_moveByCharacter", "caret_moveByWord", "caret_moveByParagraph", "caret_deleteCharacter",
                      "caret_deleteWord", "caret_backspaceCharacter", "caret_backspaceWord", "caret_backspaceLine", "caret_changeSelection"] {
             script(named: name)?.isAvailable = { [weak self] in
                 guard let self else { return false }
                 if (element.attr(kAXFocusedAttribute) as? Bool) == false { return false }
-                return !AXHandler.modalInFront(pid: pid)
+                return !AXHandler.modalInFront(pid: pid) || AXHandler.isInsideModal(element)
             }
         }
         // Spelling errors in any text (TextEdit, Mail, Notes): Word's TurnOver E, everywhere (a tester, build 14,
