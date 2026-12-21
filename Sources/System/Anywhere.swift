@@ -16,7 +16,7 @@ enum Anywhere {
 
     private static let recentKey = "waypoint.anywhere.recent"
     private static var pending: (id: String, at: Date)?
-    private static var installedCache: (at: Date, apps: [(name: String, path: String)])?
+    private static var installedCache: (at: Date, apps: [(name: String, path: String, id: String)])?
 
     static var recents: [String] { UserDefaults.standard.stringArray(forKey: recentKey) ?? [] }
 
@@ -40,7 +40,7 @@ enum Anywhere {
         all += menuCommands(pid: pid)
         all += waypointCommands()
         all += installedApps(excluding: Set(running.map(\.entry.id)))
-        return all
+        return AnywhereRanking.uniqueIndexes(all.map(\.entry)).map { all[$0] }
     }
 
     // MARK: The list
@@ -99,7 +99,7 @@ enum Anywhere {
         for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular && app.processIdentifier != own {
             guard let name = app.localizedName, let path = app.bundleURL?.path else { continue }
             let pid = app.processIdentifier
-            out.append(Candidate(entry: AnywhereEntry(id: "app:" + path, name: name, kind: .app, place: place)) {
+            out.append(Candidate(entry: AnywhereEntry(id: appID(bundle: app.bundleIdentifier, path: path), name: name, kind: .app, place: place)) {
                 ApplicationChooser.switchTo(ApplicationChooser.Entry(pid: pid, name: name, windows: []), window: nil, previous: NSWorkspace.shared.frontmostApplication)
             })
         }
@@ -110,9 +110,9 @@ enum Anywhere {
     private static func installedApps(excluding running: Set<String>) -> [Candidate] {
         let place = String(localized: "installed", comment: "Anywhere: an app that is not open yet, said after a pause on it")
         var out: [Candidate] = []
-        for app in installed() where !running.contains("app:" + app.path) {
+        for app in installed() where !running.contains(app.id) {
             let name = app.name, path = app.path
-            out.append(Candidate(entry: AnywhereEntry(id: "app:" + path, name: name, kind: .app, place: place)) {
+            out.append(Candidate(entry: AnywhereEntry(id: app.id, name: name, kind: .app, place: place)) {
                 NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: NSWorkspace.OpenConfiguration()) { _, error in
                     if let error { onMain { Speech.speakMessage(String(localized: "could not open \(name): \(error.localizedDescription)", comment: "An app could not open: the app, then why")) } }
                 }
@@ -121,14 +121,19 @@ enum Anywhere {
         return out
     }
 
-    private static func installed() -> [(name: String, path: String)] {
+    /// An app is one result however it is reached: by its bundle identifier, as the same app can be at two paths
+    /// (Safari is a link in /Applications to a copy the system keeps elsewhere, 21 Dec 2026, macOS 27.2).
+    private static func appID(bundle: String?, path: String) -> String { "app:" + (bundle ?? path) }
+
+    private static func installed() -> [(name: String, path: String, id: String)] {
         if let c = installedCache, Date().timeIntervalSince(c.at) < 600 { return c.apps }
-        var apps: [(name: String, path: String)] = []
+        var apps: [(name: String, path: String, id: String)] = []
         var seen = Set<String>()
         for dir in ["/Applications", "/System/Applications", "/Applications/Utilities", "/System/Applications/Utilities"] {
             for file in (try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? [] where file.hasSuffix(".app") {
                 let path = dir + "/" + file
-                if seen.insert(path).inserted { apps.append((name: (file as NSString).deletingPathExtension, path: path)) }
+                let id = appID(bundle: Bundle(path: path)?.bundleIdentifier, path: path)
+                if seen.insert(id).inserted { apps.append((name: (file as NSString).deletingPathExtension, path: path, id: id)) }
             }
         }
         installedCache = (Date(), apps)

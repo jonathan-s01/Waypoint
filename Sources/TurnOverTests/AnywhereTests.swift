@@ -91,6 +91,19 @@ func anywhereTests() {
         check(!AnywhereRanking.isChord("kb:shift+tab"), "shift alone")
         check(!AnywhereRanking.isChord("nonsense"), "no key")
     }
+    test("anywhere: each app, and each menu command, is listed once") {
+        let all = [
+            entry("Safari", .app, id: "app:com.apple.Safari"), entry("Outlook", .app, id: "app:com.microsoft.Outlook"),
+            entry("Safari", .app, id: "app:/Applications/Safari.app"),
+            entry("Outlook", .menuCommand, id: "menu:o:Window>Outlook"),
+            AnywhereEntry(id: "menu:a", name: "Copy", kind: .menuCommand, shortcut: "Command C"),
+            AnywhereEntry(id: "menu:b", name: "Copy", kind: .menuCommand, shortcut: "Command C"),
+            AnywhereEntry(id: "menu:c", name: "Delete", kind: .menuCommand), AnywhereEntry(id: "menu:d", name: "Delete", kind: .menuCommand),
+            entry("Outlook", .app, id: "app:com.microsoft.Outlook"),
+        ]
+        expect(AnywhereRanking.uniqueIndexes(all), [0, 1, 4, 6, 7])
+    }
+
     test("anywhere: a name's own spaces and punctuation do not matter") {
         let e = [entry("Open Recent…"), entry("Save As…")]
         expect(names("open recent", e), ["Open Recent…"])

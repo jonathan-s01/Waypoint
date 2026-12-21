@@ -117,6 +117,27 @@ public enum AnywhereRanking {
         return scored.map(\.index)
     }
 
+    /// The entries to list, as indexes in the order given: each thing once. The same id, or an app with the name of one
+    /// already listed, is dropped (the first is kept); so is a menu command with an app's name (a Window menu lists
+    /// each window by its app's name, and the app is its own result), and a menu command seen twice with the same key.
+    nonisolated public static func uniqueIndexes(_ entries: [AnywhereEntry]) -> [Int] {
+        let appNames = Set(entries.filter { $0.kind == .app }.map(\.nameFolded))
+        var ids = Set<String>(), apps = Set<String>(), menus = Set<String>()
+        var keep: [Int] = []
+        for (i, e) in entries.enumerated() {
+            guard ids.insert(e.id).inserted else { continue }
+            switch e.kind {
+            case .app: guard apps.insert(e.nameFolded).inserted else { continue }
+            case .menuCommand:
+                guard !appNames.contains(e.nameFolded) else { continue }
+                if let s = e.shortcut, !s.isEmpty { guard menus.insert(e.nameFolded + "|" + s).inserted else { continue } }
+            default: break
+            }
+            keep.append(i)
+        }
+        return keep
+    }
+
     /// The name, then the kind, then the shortcut when there is one, then "dimmed" if it can't be chosen now.
     nonisolated public static func spokenTitle(_ e: AnywhereEntry) -> String {
         var parts = [e.name, e.kind.spoken]
