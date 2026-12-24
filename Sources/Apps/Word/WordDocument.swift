@@ -346,7 +346,7 @@ final class WordDocument: EditableText {
         guard let info = try? makeTextInfo(.caret) as? AXTextInfo else { return false }
         let el = info.textElement
         let n = info.storyLength()
-        if n == 0 { Tones.edge(); Speech.speakMessage(forward ? String(localized: "no next spelling error", comment: "Spoken message") : String(localized: "no previous spelling error", comment: "Spoken message")); return true }   // nothing to search: answered without Word's script (it errored -1728 each press)
+        if n == 0 { Tones.edge(); Speech.speakMessage(Phrases.noNext(String(localized: "change", comment: "A tracked change in Word, as a kind of thing to find"), forward: forward)); return true }   // nothing to search: answered without Word's script (it errored -1728 each press)
         guard n > 0, let a = el.param(kAXAttributedStringForRangeParameterizedAttribute, axRangeValue(0, min(n, 50_000))) as? NSAttributedString else { return false }
         var changes: [(NSRange, String)] = []
         a.enumerateAttribute(NSAttributedString.Key("AXAnnotation"), in: NSRange(location: 0, length: a.length)) { val, range, _ in
