@@ -187,6 +187,12 @@ public final class FlatView {
         }
     }
 
+    /// The rows around the cursor whose names are asked for. The page may have fewer rows than when the cursor was put
+    /// there: then none (24 Dec 2026: a range from 48 to 9 would have ended TurnOver).
+    nonisolated package static func namesWindow(cursor: Int, count: Int) -> [Int] {
+        Array((0..<max(0, count)).dropFirst(max(0, cursor - 2)).prefix { $0 <= cursor + 4 })
+    }
+
     /// The names near the cursor, asked for every 150 ms for up to two seconds, until they answer; what answers is
     /// kept and published. One run at a time.
     private func learnNames(generation g: Int) {
@@ -208,7 +214,7 @@ public final class FlatView {
                 let still = generation == g
                 let c = cursor
                 let paused = resolving
-                let window = rows.isEmpty ? [] : Array(max(0, c - 2)...min(rows.count - 1, c + 4)).filter { names[$0] == nil }
+                let window = FlatView.namesWindow(cursor: c, count: rows.count).filter { names[$0] == nil }
                 let elements = window.map { ($0, rows[$0]) }
                 let cursorNamed = names[c] != nil
                 lock.unlock()

@@ -40,6 +40,7 @@ Speech.sink = { _ in }
 pureTests()
 appEndedTests()
 pluginFilesTests()
+oddAnswersTests()
 finderQuickLookTests()
 finderSortTests()
 listReloadTests()

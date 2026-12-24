@@ -148,7 +148,9 @@ extension BrowseModeDocument {
         if q.name == "DifferentItem", pageSilent || !hasWebKitSearch {
             let different = buffer.withSnapshot {
                 let here = buffer.lineIndex(at: position).flatMap { buffer.lines[$0].element?.role }
-                let order = forward ? Array(((buffer.lineIndex(at: position) ?? 0) + 1)..<buffer.lines.count) : Array((0..<(buffer.lineIndex(at: position) ?? 0)).reversed())
+                // (Dropped from the lines there are: a blank page has none, and a range from 1 to 0 ended TurnOver, 24 Dec 2026.)
+                let at = buffer.lineIndex(at: position) ?? 0, all = Array(buffer.lines.indices)
+                let order = forward ? Array(all.dropFirst(at + 1)) : Array(all.prefix(at).reversed())
                 return order.first { !buffer.lineContinues($0) && buffer.lines[$0].element?.role != here }
             }
             guard let j = different else {

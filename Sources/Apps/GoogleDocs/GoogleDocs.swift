@@ -6,7 +6,7 @@
 import Foundation
 import ApplicationServices
 
-enum GoogleDocs {
+package enum GoogleDocs {
     private static var told: Set<String> = []
 
     // MARK: The editor (12 Oct 2026)
@@ -40,6 +40,7 @@ enum GoogleDocs {
         if isEditor(e) {
             guard editorElement.map({ !CFEqual($0, e) }) ?? true else { return }
             editorElement = e
+            looking = Backoff()
             speakable = findSpeakable(from: e)
             lastHeard = currentText()
             Log.io("Google Docs: editor focused; reading Google's announcements \(speakable == nil ? "(none found)" : "")")
@@ -51,6 +52,21 @@ enum GoogleDocs {
             Log.io("Google Docs: left the editor")
         }
     }
+
+    /// When the region Google announces in is looked for again: each look walks the page on the main thread for up to
+    /// 0.4 s, and one that found nothing was made again at the next tick, a tenth of a second later, for as long as the
+    /// editor had the keyboard (24 Dec 2026). Now after half a second, one, two, four, and then every eight.
+    package struct Backoff {
+        private var next = Date.distantPast, wait = 0.5
+        package init() {}
+        package mutating func isDue(at now: Date) -> Bool {
+            guard now >= next else { return false }
+            next = now.addingTimeInterval(wait)
+            wait = min(8, wait * 2)
+            return true
+        }
+    }
+    private static var looking = Backoff()
 
     private static func findSpeakable(from e: AXUIElement) -> AXUIElement? {
         // The outer page: the last web area going up.
@@ -81,8 +97,13 @@ enum GoogleDocs {
 
     private static func poll() {
         guard editorElement != nil else { return }
-        if speakable == nil, let e = editorElement { speakable = findSpeakable(from: e) }
+        if speakable == nil, let e = editorElement, looking.isDue(at: Date()) {
+            speakable = findSpeakable(from: e)
+            if speakable != nil { looking = Backoff() }
+        }
         let now = currentText()
+        // Empty, and its element gone: the page made the region again, and the new one is looked for.
+        if now.isEmpty, let s = speakable, s.role == "?" { speakable = nil }
         guard now != lastHeard else { return }
         let before = lastHeard
         lastHeard = now

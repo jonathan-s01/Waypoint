@@ -80,7 +80,7 @@ public enum Braille {
     private static var windows: [Int] = [0]
 
     private static func windowStarts() -> [Int] {
-        let n = display?.cellCount ?? 40
+        let n = max(1, display?.cellCount ?? 40)   // a display that says it has no cells would never get to the line's end
         var starts: [Int] = [], s = 0
         while s < max(cells.count, 1) {
             starts.append(s)

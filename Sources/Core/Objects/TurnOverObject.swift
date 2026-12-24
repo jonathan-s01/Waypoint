@@ -142,7 +142,7 @@ open class TurnOverObject: ScriptableObject {
 
     /// A progress indicator's value as speech ("55 percent"); nil for no value. Values up to 1 are fractions.
     public static func progressSpeech(_ value: AnyObject?) -> String? {
-        guard let n = (value as? NSNumber)?.doubleValue, n >= 0, n.isFinite else { return nil }
+        guard let n = (value as? NSNumber)?.doubleValue, n >= 0, n <= 101 else { return nil }   // (a number past what an Int holds ended TurnOver, 24 Dec 2026)
         let pct = Int((n <= 1 ? n * 100 : n).rounded())
         return pct <= 100 ? String(localized: "\(pct) percent", comment: "Spoken progress of a progress bar") : nil
     }
