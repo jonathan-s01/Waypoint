@@ -102,7 +102,7 @@ public final class MediaView {
 
     // The model, rebuilt when stale.
     public private(set) var sidebar: [Item] = []
-    public private(set) var shelves: [Shelf] = []
+    public private(set) var shelves: [Shelf] = [] { didSet { flat = nil } }
     public private(set) var player: [Item] = []
     public private(set) var toolbar: [Item] = []
     public private(set) var pageTitle = ""
@@ -119,9 +119,15 @@ public final class MediaView {
     private var navigatedAt = Date.distantPast
     private var jumpedToHeading: UInt64?
 
+    /// The page as one list. Kept until the shelves change: it was made anew several times for every arrow, and a
+    /// library's Songs page is up to 20,000 items (24 Dec 2026).
     var flatPage: [(shelf: Int, item: Item)] {
-        shelves.enumerated().flatMap { s, shelf in shelf.items.map { (s, $0) } }
+        if let flat { return flat }
+        let made = shelves.enumerated().flatMap { s, shelf in shelf.items.map { (shelf: s, item: $0) } }
+        flat = made
+        return made
     }
+    private var flat: [(shelf: Int, item: Item)]?
 
     nonisolated private static let windowWalkLimit = 6000
     private static let searchPageTries = 14
@@ -1249,14 +1255,15 @@ public final class MediaView {
         if pane == .page {
             let flat = flatPage
             let s = flat[i].shelf
-            let inShelf = flat.filter { $0.shelf == s }
-            let pos = (flat[..<i].filter { $0.shelf == s }.count) + 1
+            // (The shelves before this one say where it begins; an empty shelf adds nothing.)
+            let count = shelves[s].items.count
+            let pos = i - shelves[..<s].reduce(0) { $0 + $1.items.count } + 1
             if forceShelf || old < 0 || !flat.indices.contains(old) || flat[old].shelf != s {
                 let title = shelves[s].title
-                if !title.isEmpty { parts.append("\(title), \(Phrases.items(inShelf.count))") }
+                if !title.isEmpty { parts.append("\(title), \(Phrases.items(count))") }
             }
             pieces.append(("name", [label(item, at: i)]))
-            pieces.append(("position", ["\(pos) of \(inShelf.count)"]))
+            pieces.append(("position", ["\(pos) of \(count)"]))
         } else {
             pieces.append(("name", [item.label]))
             if item.isHeader { pieces.append(("role", ["heading"])) }
