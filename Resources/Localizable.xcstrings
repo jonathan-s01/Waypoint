@@ -2209,7 +2209,7 @@
       }
     },
     "%@ selected" : {
-      "comment" : "A long selection: %@ is the count of characters\nSelected text, read: %@ is the text",
+      "comment" : "A long selection: %@ is the count of characters\nSelected text, read: %@ is the text\nSeveral rows are selected: %@ is how many",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -26522,6 +26522,9 @@
         }
       }
     },
+    "not selected, %@ selected" : {
+      "comment" : "A row taken out of a selection of several: %@ is how many are still selected"
+    },
     "Not typed. The keyboard is not in this password field yet. Trying again; then type." : {
       "comment" : "Spoken message",
       "localizations" : {
@@ -48291,6 +48294,9 @@
     },
     "Waypoint commands, %@." : {
       "comment" : "The Waypoint layer as a list: how many"
+    },
+    "Waypoint could not restart" : {
+      "comment" : "Spoken message"
     },
     "Waypoint could not start" : {
       "comment" : "An alert's title"

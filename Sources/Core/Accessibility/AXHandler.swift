@@ -186,6 +186,7 @@ public final class AXHandler {
         focusWindow = nil
         NotificationCentrePanel.reset()
         activePid = 0
+        dropMenus { _ in true }   // their closing will not be heard
         AppModuleHandler.shared.terminateAll()
     }
 

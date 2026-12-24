@@ -424,7 +424,7 @@ public final class ObjectNavigator {
         guard let p = position, let z = size, CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(z) == AXValueGetTypeID() else { return nil }
         var pt = CGPoint.zero, sz = CGSize.zero
         guard AXValueGetValue(p as! AXValue, .cgPoint, &pt), AXValueGetValue(z as! AXValue, .cgSize, &sz) else { return nil }
-        return CGRect(origin: pt, size: sz)
+        return ScreenFrame.usable(CGRect(origin: pt, size: sz))
     }
 
     /// Whether an element is there, has gone, or cannot be asked.

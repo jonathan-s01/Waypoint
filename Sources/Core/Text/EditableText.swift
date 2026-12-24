@@ -192,7 +192,7 @@ open class EditableText: TurnOverObject {
             usleep(looks < 3 ? 1000 : 2000)
             looks += 1
         }
-        Log.debug("caret did not move within \(Int(caretMoveTimeout * 1000)) ms")
+        Log.debug("caret did not move within \(Int(patience * 1000)) ms")
         return (false, caret)
     }
 
