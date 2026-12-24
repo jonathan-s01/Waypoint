@@ -281,6 +281,17 @@ nonisolated public enum ToolProcess {
         return candidates.first { fm.isExecutableFile(atPath: $0.path) }
     }
 
+    /// The tool as a command to type, for the instructions an AI or a person is given: this app's own copy. They named
+    /// TurnOver.app, which a Mac with only Waypoint does not have (24 Dec 2026). The home folder is left as ~.
+    public static var command: String { shellWord(toolURL?.path ?? "/Applications/TurnOver.app/Contents/MacOS/turnover-plugin") }
+
+    /// A path as one word of a shell command.
+    package static func shellWord(_ path: String, home: String = NSHomeDirectory()) -> String {
+        let inHome = path.hasPrefix(home + "/")
+        let rest = inHome ? String(path.dropFirst(home.count)) : path
+        return (inHome ? "~" : "") + rest.replacingOccurrences(of: #"([^A-Za-z0-9/._-])"#, with: #"\\$1"#, options: .regularExpression)
+    }
+
     public static func run(_ arguments: [String], timeout: TimeInterval, tool: URL? = toolURL, limit: Int = outputLimit) -> NVDAStore.ToolResult {
         guard let tool else { return NVDAStore.ToolResult(status: -1, out: Data(), couldNotStart: true) }
         let p = Process(), out = Pipe(), err = Pipe()

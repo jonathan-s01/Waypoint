@@ -520,6 +520,8 @@ func scriptConvertTests() {
         check(brief.contains(PluginPolicy.unpressableKey("turnover+control+x") ?? "?"), "in the words PluginPolicy gives")
         check(brief.contains("letter"), "and the layer letter as the fallback")
         check(brief.contains("turnover-plugin snapshot") && brief.contains("Windows selectors do not carry over") && brief.contains("not for the Mac"), "Mac items come from a snapshot, and a Windows-only add-on is reported, not forced")
+        expect(ToolProcess.shellWord("/Applications/Waypoint.app/Contents/MacOS/turnover-plugin", home: "/Users/sam"), "/Applications/Waypoint.app/Contents/MacOS/turnover-plugin")
+        expect(ToolProcess.shellWord("/Users/sam/My Apps/tool", home: "/Users/sam"), "~/My\\ Apps/tool")
         check(brief.contains("turnover-plugin check .") && brief.contains("turnover-plugin test .") && brief.contains("turnover-plugin consent .") && brief.contains("tests/script/"), "how to check the work, and to write a test for each command")
         check(brief.contains("CONVERSION-NOTES.md") && brief.contains("convertedFrom") && brief.contains("converter's name"), "credit rules and the finish line")
         check(brief.contains("GPL v2"), "the add-on's licence is stated: \(brief)")

@@ -228,7 +228,7 @@ public enum HelpImprove {
         - menus.txt: the app's menus.
 
         The person chose this from TurnOver's menu, which lets you try keys in \(name) for three hours with
-        `/Applications/TurnOver.app/Contents/MacOS/turnover-plugin try "\(name)" <keys>`.
+        `\(ToolProcess.command) try "\(name)" <keys>`.
 
         """.write(to: dir.appendingPathComponent("START.md"), atomically: true, encoding: .utf8)
         try report.write(to: dir.appendingPathComponent("report.txt"), atomically: true, encoding: .utf8)

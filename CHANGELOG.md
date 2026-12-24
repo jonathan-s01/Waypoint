@@ -144,6 +144,7 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
     speaking, and links, misspellings, text attributes and punctuation stayed as copied.
   - A password typed from the tools panel or the window list is no longer said aloud, letter by letter: the field gets
     the keyboard instead.
+  - The instructions for an AI making a plugin name Waypoint's own plugin tool, not one inside TurnOver.app.
   - Only an app you chose in Waypoint can have keys tried in it by an AI making a plugin. Another program could add one.
   - Terminal, with its speech on, says the whole name of the folder you changed to, where it could say only its end.
   - Less work in the background in Claude and other chat apps, on each arrow press in media apps, and on Tab in Finder

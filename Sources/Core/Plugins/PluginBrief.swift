@@ -196,7 +196,7 @@ nonisolated public enum PluginBrief {
         try profile.write(to: plugin.appendingPathComponent("profile.json"), atomically: true, encoding: .utf8)
         try "Describe what is wrong in \(name), in your own words. Or tell your AI.\n".write(to: folder.appendingPathComponent("problem.txt"), atomically: true, encoding: .utf8)
 
-        let tool = "/Applications/TurnOver.app/Contents/MacOS/turnover-plugin"
+        let tool = ToolProcess.command
         let brief = """
         # Make a TurnOver plugin for \(name)
 
