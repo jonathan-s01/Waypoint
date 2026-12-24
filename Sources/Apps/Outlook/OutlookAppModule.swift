@@ -330,8 +330,9 @@ final class OutlookAppModule: AppModule {
             for c in e.elements(kAXChildrenAttribute) { walk(c, pane: pane, paneOrder: paneOrder, day: day, allDay: allDay, dayCount: dayCount, depth: depth + 1) }
         }
         walk(w, pane: nil, paneOrder: 0, day: nil, allDay: false, dayCount: 0, depth: 0)
-        let order = OutlookCalendarLogic.ordered(out.map(\.found))
-        return order.compactMap { f in out.first { $0.found == f } }
+        let order = OutlookCalendarLogic.order(out.map(\.found))
+        let found = OutlookCalendarLogic.numbered(order.map { out[$0].found })
+        return zip(found, order).map { Event(found: $0, element: out[$1].element) }
     }
 
     private static func actions(_ e: AXUIElement) -> [String] {
@@ -452,7 +453,10 @@ final class OutlookAppModule: AppModule {
             for c in e.elements(kAXChildrenAttribute) { if let f = find(c, depth + 1) { return f } }
             return nil
         }
-        guard let button = find(popover, 0) else { Speech.speakMessage(String(localized: "no Join button", comment: "Spoken message")); return }
+        guard let button = find(popover, 0) else {
+            _ = AXUIElementPerformAction(popover, kAXCancelAction as CFString)   // left open, it takes the grid's keys
+            Speech.speakMessage(String(localized: "no Join button", comment: "Spoken message")); return
+        }
         _ = AXUIElementPerformAction(button, kAXPressAction as CFString)
         Speech.speakMessage(String(localized: "joining \(ev.found.title)", comment: "Spoken message: then the meeting's name"))
     }
@@ -508,8 +512,8 @@ final class OutlookAppModule: AppModule {
     private func newEvent() {
         guard let w = window(), let b = w.elements(kAXChildrenAttribute).first(where: { $0.role == "AXButton" && $0.string(kAXDescriptionAttribute) == "New Event" }) else { Tones.edge(); return }
         _ = AXUIElementPerformAction(b, kAXPressAction as CFString)
-        Poll.pumping(every: 0.05, limit: 1.5) { self.inEventWindow() || self.focused()?.role == "AXTextField" }
-        Speech.speakMessage(String(localized: "new event, subject", comment: "Spoken message"))
+        let opened = Poll.pumping(every: 0.05, limit: 1.5) { self.inEventWindow() || self.focused()?.role == "AXTextField" }
+        Speech.speakMessage(opened ? String(localized: "new event, subject", comment: "Spoken message") : String(localized: "the new event did not open", comment: "Spoken message"))
     }
 
     // MARK: An event's window

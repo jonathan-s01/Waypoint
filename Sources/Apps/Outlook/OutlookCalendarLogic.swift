@@ -58,15 +58,34 @@ nonisolated public enum OutlookCalendarLogic {
         public var day: Date?
         public var paneOrder: Int
         public var top: Double
+        /// 0 for the first event with its title on its day, 1 for the next one with the same (see `numbered`).
+        public var occurrence = 0
         public init(title: String, online: Bool, allDay: Bool, calendar: String, day: Date?, paneOrder: Int, top: Double) {
             self.title = title; self.online = online; self.allDay = allDay; self.calendar = calendar; self.day = day; self.paneOrder = paneOrder; self.top = top
         }
-        public var key: String { "\(title)|\(calendar)|\(day.map { String(Int($0.timeIntervalSince1970)) } ?? "")|\(allDay ? "all" : "timed")" }
+        public var key: String { "\(title)|\(calendar)|\(day.map { String(Int($0.timeIntervalSince1970)) } ?? "")|\(allDay ? "all" : "timed")" + (occurrence > 0 ? "|\(occurrence)" : "") }
     }
 
     /// Reading order: by day, the all-day events first, then down the grid (the calendars share one time scale), then
     /// by calendar, left to right.
-    public static func ordered(_ events: [Found]) -> [Found] {
+    public static func ordered(_ events: [Found]) -> [Found] { order(events).map { events[$0] } }
+
+    /// Events in reading order, with those that look the same (two "Standup" on one day) numbered. Without the number they
+    /// were one event to the arrows: Down stayed on the first, and the second was said with the first one's time.
+    public static func numbered(_ events: [Found]) -> [Found] {
+        var seen: [String: Int] = [:]
+        return events.map { e in
+            var e = e
+            e.occurrence = 0
+            let n = seen[e.key, default: 0]
+            seen[e.key] = n + 1
+            e.occurrence = n
+            return e
+        }
+    }
+
+    /// The places of the events in reading order.
+    public static func order(_ events: [Found]) -> [Int] {
         events.enumerated().sorted { a, b in
             let (x, y) = (a.element, b.element)
             if let dx = x.day, let dy = y.day, dx != dy { return dx < dy }
@@ -74,7 +93,7 @@ nonisolated public enum OutlookCalendarLogic {
             if abs(x.top - y.top) > 2 { return x.top < y.top }
             if x.paneOrder != y.paneOrder { return x.paneOrder < y.paneOrder }
             return a.offset < b.offset
-        }.map(\.element)
+        }.map(\.offset)
     }
 
     /// What is said on arriving at an event.
