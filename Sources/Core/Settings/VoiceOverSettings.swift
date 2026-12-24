@@ -252,8 +252,10 @@ extension VoiceOverSettings {
         guard !FileManager.default.fileExists(atPath: url.path) else { return }
         if let data = try? JSONEncoder().encode(config) { try? data.write(to: url, options: .atomic) }
     }
-    /// Undo: the fields the copy changes go back to the kept values; everything else stays as it is now.
-    public static func undo() -> String {
+    /// Undo: the fields the copy changes go back to the kept values; everything else stays as it is now. The keys copied
+    /// from VoiceOver's Commanders stay: one may have been changed by hand since.
+    public static func undo(from snapshot: URL? = nil) -> String {
+        let beforeURL = snapshot ?? Self.beforeURL
         guard let data = try? Data(contentsOf: beforeURL), let before = try? JSONDecoder().decode(Config.self, from: data) else {
             return String(localized: "There's nothing to put back: VoiceOver's settings haven't been copied on this Mac.", comment: "Reverting the VoiceOver settings copy")
         }
@@ -263,8 +265,19 @@ extension VoiceOverSettings {
         config.presentation.reportObjectDescriptions = before.presentation.reportObjectDescriptions
         config.keyboard.speakTypedCharacters = before.keyboard.speakTypedCharacters
         config.keyboard.speakTypedWords = before.keyboard.speakTypedWords
-        Speech.player.rate = config.speech.rate; Speech.player.pitch = config.speech.pitchMultiplier
-        Speech.player.volume = Float(config.speech.volume) / 100
+        // How links, misspellings and text attributes are reported, and punctuation: the copy changes these too, and Undo
+        // left them as VoiceOver had them (24 Dec 2026).
+        config.documentFormatting.links = before.documentFormatting.links
+        config.documentFormatting.spellingErrors = before.documentFormatting.spellingErrors
+        config.documentFormatting.reportFontAttributes = before.documentFormatting.reportFontAttributes
+        config.speech.symbolLevel = before.speech.symbolLevel
+        config.keyboard.optionCommander = before.keyboard.optionCommander
+        config.keyboard.numpadCommander = before.keyboard.numpadCommander
+        // The player's voice too: without it the copied voice went on speaking until a restart, after "Put back".
+        Speech.player?.voiceIdentifier = config.speech.voice
+        Languages.forget()
+        Speech.player?.rate = config.speech.rate; Speech.player?.pitch = config.speech.pitchMultiplier
+        Speech.player?.volume = Float(config.speech.volume) / 100
         config.save()
         try? FileManager.default.removeItem(at: beforeURL)
         let voice = AVSpeechSynthesisVoice(identifier: config.speech.voice)?.name ?? String(localized: "its voice", comment: "Waypoint's voice, when it has no name")
