@@ -127,6 +127,10 @@ public final class TurnOverMenu {
         keyHook = nil
         showingKeyHelp = false
         sidewaysAtTop = false
+        // Opened from a search result or a rotor (a window list's button that opens another window), typing went on
+        // narrowing the search it came from and put the old items back.
+        filterSource = nil; filterMatcher = nil; filter = ""; browsingResults = false; rotor = nil
+        popHooks.removeAll()
         listGeneration += 1
         stack = [(title, items, 0)]
         if !isOpen { Tones.listOpened() }
@@ -338,6 +342,8 @@ public final class TurnOverMenu {
     /// Replace a spoken list after an action which changes its items in place.
     package func refreshList(generation: Int, items: [MenuItem], selection: (Int) -> Int) {
         guard isOpen, generation == listGeneration, stack.count == 1, !items.isEmpty else { return }
+        // Search results are not the whole list: they stay, and the one acted on is said again.
+        guard filterSource == nil else { announce(); return }
         let old = stack[0]
         let index = min(max(0, selection(old.index)), items.count - 1)
         stack[0] = (old.title, items, index)

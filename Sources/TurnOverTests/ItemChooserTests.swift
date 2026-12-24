@@ -172,6 +172,22 @@ func itemChooserTests() {
         check(!menu.isOpen, "a fill after the list closed does nothing")
     }
 
+    test("a list opened from search results is not narrowed by the search it came from") {
+        let menu = TurnOverMenu.shared
+        let speechMode = Speech.mode; Speech.mode = .off; defer { Speech.mode = speechMode; if menu.isOpen { menu.close() } }
+        @MainActor func items(_ titles: [String]) -> [MenuItem] { titles.map { MenuItem(verbatim: $0, .action {}) } }
+        guard let r = KeyboardGesture(identifier: "kb:r") else { return Harness.fail("no gesture") }
+        menu.openChooser(verbatim: "Search", items: items(["Reply", "Forward"]))
+        let search = menu.listGeneration
+        menu.refreshList(generation: search, items: items(["One", "Two", "Three"])) { $0 }
+        expect(menu.debugPosition?.count, 2, "the results stay when the list under them changes")
+        menu.openList(verbatim: "Another window", items: items(["Cancel", "Remove", "Save"]))
+        check(!menu.isFiltering, "a plain list")
+        menu.handle(r)
+        expect(menu.debugPosition?.title, "Remove", "a letter jumps")
+        expect(menu.debugPosition?.count, 3, "and nothing is narrowed")
+    }
+
     test("TurnOver's menu: Turnover with Right and Left move to the next and previous item, as Down and Up do") {
         let menu = TurnOverMenu.shared
         let speechMode = Speech.mode; Speech.mode = .off; defer { Speech.mode = speechMode; if menu.isOpen { menu.close() } }
