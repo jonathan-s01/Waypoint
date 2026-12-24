@@ -264,8 +264,8 @@ public enum FocusMemory {
         saved.merging(live) { _, live in live }
     }
 
-    /// If it did not restore a place of its own (its focus is a window,
-    /// a page or an empty group), and the user has not pressed a key or opened a dialog, the remembered element gets the focus.
+    /// The remembered element gets the focus, if the application did not restore a place of its own (its focus is a
+    /// window, a page or an empty group) and the user has not pressed a key or opened a dialog.
     private static func restore(pid: pid_t, activatedAt: Date) {
         guard appEnabled, AXHandler.shared.activePid == pid, !Places.holdsFocus(pid: pid) else { return }
         let known = known(live: places[pid] ?? [:], saved: FocusMemoryStore.apps(pid: pid))
