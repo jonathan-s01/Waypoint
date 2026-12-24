@@ -26525,6 +26525,9 @@
     "not selected, %@ selected" : {
       "comment" : "A row taken out of a selection of several: %@ is how many are still selected"
     },
+    "Not saved: your earlier changes for this app cannot be read. %@" : {
+      "comment" : "A plugin change not saved, so the damaged file is not overwritten: %@ is what is wrong with it"
+    },
     "Not typed. The keyboard is not in this password field yet. Trying again; then type." : {
       "comment" : "Spoken message",
       "localizations" : {

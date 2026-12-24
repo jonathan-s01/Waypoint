@@ -172,9 +172,10 @@ package final class ScriptPlugins: GlobalPlugin {
         for entry in entries.values where entry.host == nil && entry.inFront { arrived(entry) }
     }
 
-    /// Hosts whose apps have all quit end.
+    /// Hosts whose apps have all quit end. Not one that works in every app: it names none ("*"), and any app quitting
+    /// ended it for the rest of the run (24 Dec 2026).
     package func checkQuit() {
-        for entry in entries.values where entry.host != nil && !entry.apps.contains(where: env.isRunning) { stop(entry); entry.inFront = false }
+        for entry in entries.values where entry.host != nil && !entry.everywhere && !entry.apps.contains(where: env.isRunning) { stop(entry); entry.inFront = false }
     }
 
     private func stop(_ entry: Entry) {

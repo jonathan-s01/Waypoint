@@ -187,16 +187,22 @@ public enum PluginChecker {
         guard dest.standardizedFileURL.deletingLastPathComponent().path == ProfileStore.folder.standardizedFileURL.path else {
             throw NSError(domain: "TurnOver", code: 4, userInfo: [NSLocalizedDescriptionKey: "it would install outside the plugins folder"])
         }
+        // Already where it goes: the copy below would have had nothing left to copy (24 Dec 2026).
+        if plugin.folder.resolvingSymlinksInPath().path == dest.resolvingSymlinksInPath().path { return dest }
         try fm.createDirectory(at: ProfileStore.folder, withIntermediateDirectories: true)
-        try? fm.removeItem(at: dest)
-        try fm.createDirectory(at: dest, withIntermediateDirectories: true)
+        // Made whole beside the plugins folder, then put in place in one step: the version installed before was removed
+        // first, so a copy that failed part way (a full disk, a file gone) left neither (24 Dec 2026).
+        let staged = ProfileStore.folder.deletingLastPathComponent().appendingPathComponent("plugin-installing-\(UUID().uuidString)", isDirectory: true)
+        try fm.createDirectory(at: staged, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: staged) }
         // A plugin with a script brings main.js and, if the author signed it, signature.json. Copying never approves
         // the script: that is the person's, on this Mac (docs/PLUGIN-SCRIPTS-PLAN.md, "Approval").
         for f in ["manifest.json", "profile.json", PluginFormat.scriptName, "signature.json"] {
             let from = plugin.folder.appendingPathComponent(f)
             let required = f == "manifest.json" || (f == "profile.json" && plugin.manifest?.script == nil)   // the others only if there
-            if required || fm.fileExists(atPath: from.path) { try fm.copyItem(at: from, to: dest.appendingPathComponent(f)) }
+            if required || fm.fileExists(atPath: from.path) { try fm.copyItem(at: from, to: staged.appendingPathComponent(f)) }
         }
+        if fm.fileExists(atPath: dest.path) { _ = try fm.replaceItemAt(dest, withItemAt: staged) } else { try fm.moveItem(at: staged, to: dest) }
         return dest
     }
 }

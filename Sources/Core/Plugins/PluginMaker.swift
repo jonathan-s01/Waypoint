@@ -21,6 +21,7 @@
 import Foundation
 import AppKit
 import ApplicationServices
+import CryptoKit
 
 public enum PluginMaker {
 
@@ -88,24 +89,43 @@ public enum PluginMaker {
 
     // MARK: The user's own plugin for the app
 
+    /// The id, and so the folder, of the user's own plugin for an app. A plugin's id is plain letters, digits and hyphens, 64
+    /// at most: a longer bundle identifier made one that never loaded, though "Saved" was said (24 Dec 2026). Such a one is
+    /// cut, with a few digits of its hash so that two long ones stay apart.
+    package static func changesID(for bundle: String) -> String {
+        let safe = "my-" + String(bundle.map { $0.isASCII && ($0.isLetter || $0.isNumber) ? $0 : "-" })
+        guard safe.count > 64 else { return safe }
+        return String(safe.prefix(55)) + "-" + String(ScriptTrust.hex(Data(SHA256.hash(data: Data(bundle.utf8)))).prefix(8))
+    }
     static func folder(for bundle: String) -> URL {
-        let safe = bundle.map { $0.isLetter || $0.isNumber ? $0 : "-" }
-        return ProfileStore.folder.appendingPathComponent("my-" + String(safe), isDirectory: true)
+        ProfileStore.folder.appendingPathComponent(changesID(for: bundle), isDirectory: true)
     }
 
     static func load(bundle: String, appName: String) -> (PluginManifest, Profile) {
         let dir = folder(for: bundle)
         let loaded = ProfileStore.load(folder: dir)
         if let m = loaded.manifest, let p = loaded.profile { return (m, p) }
-        let safe = String(bundle.map { $0.isLetter || $0.isNumber ? $0 : "-" })
-        var m = PluginManifest(id: "my-" + safe, name: "My changes for \(appName)", version: "1", author: NSFullUserName(),
+        var m = PluginManifest(id: changesID(for: bundle), name: "My changes for \(appName)", version: "1", author: NSFullUserName(),
                                description: "Made in TurnOver with its fix list.", apps: [bundle])
         m.kind = "profile"; m.formatVersion = PluginFormat.dataVersion
         return (m, Profile(labels: nil, keys: nil, watch: nil, silence: nil, view: nil))
     }
 
+    /// Why the changes saved in a folder cannot be read; nil when they can, or when there are none.
+    package static func unreadable(in dir: URL) -> String? {
+        guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("profile.json").path) else { return nil }
+        return ProfileStore.load(folder: dir).error
+    }
+
     static func save(_ m: PluginManifest, _ p: Profile, bundle: String) -> Bool {
         let dir = folder(for: bundle)
+        // Changes that cannot be read (a slip in a file edited by hand) load as none, and the next change saved over them
+        // all (24 Dec 2026): nothing is written until the file is put right.
+        if let why = unreadable(in: dir) {
+            Log.error("plugin maker: \(dir.lastPathComponent) cannot be read, so nothing was written over it: \(why)")
+            Speech.speakMessage(String(localized: "Not saved: your earlier changes for this app cannot be read. \(why)", comment: "A plugin change not saved, so the damaged file is not overwritten: %@ is what is wrong with it"))
+            return false
+        }
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
