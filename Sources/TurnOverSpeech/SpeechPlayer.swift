@@ -707,36 +707,7 @@ public final class SpeechPlayer: @unchecked Sendable {
                         return
                     }
                     guard let out = self.convert(pcm), out.frameLength > 0 else { return }
-                    self.applyVolume(out)
-                    self.outputHealth.scheduledFrames(for: state.outputIncident, sampleTime: self.outputSampleTime())
-                    if timing.value.firstBufferAt == nil {
-                        timing.value.firstBufferAt = mach_absolute_time()
-                        self.onFirstAudio?(timing.value)
-                    }
-                    state.scheduled += 1
-                    state.frames += AVAudioFramePosition(out.frameLength)
-                    if state.scheduled == 1, let onStart {
-                        // The utterance's first buffer: report when it is rendered (about to leave), so
-                        // Say All can move the caret to the chunk as it starts, NVDA's lineReached.
-                        let length = AVAudioFramePosition(out.frameLength)
-                        self.player.scheduleBuffer(out, completionCallbackType: .dataRendered) { _ in
-                            self.noteStart(state, length: length)
-                            onStart()
-                            self.queue.async {
-                                self.outputHealth.playbackProgress(for: state.outputIncident)
-                                state.played += 1
-                                self.finishIfDone(state)
-                            }
-                        }
-                    } else {
-                        self.player.scheduleBuffer(out, completionCallbackType: .dataPlayedBack) { _ in
-                            self.queue.async {
-                                self.outputHealth.playbackProgress(for: state.outputIncident)
-                                state.played += 1
-                                self.finishIfDone(state)
-                            }
-                        }
-                    }
+                    self.schedule(out, state: state, timing: timing, onStart: onStart)
                 }
             } }
         }
@@ -750,26 +721,35 @@ public final class SpeechPlayer: @unchecked Sendable {
             guard !self.isRetired, gen == self.generation, !state.renderFinished || state.buffers > 0 else { return }
             state.buffers += 1
             guard pcm.frameLength > 0, let out = self.convert(pcm), out.frameLength > 0 else { return }
-            if state.eq == nil { state.eq = SpeechEQ(self.eq, sampleRate: out.format.sampleRate) }
-            state.eq?.run(out)
-            self.applyVolume(out)
-            self.outputHealth.scheduledFrames(for: state.outputIncident, sampleTime: self.outputSampleTime())
-            if timing.value.firstBufferAt == nil {
-                timing.value.firstBufferAt = mach_absolute_time()
-                self.onFirstAudio?(timing.value)
-            }
-            state.scheduled += 1
-            state.frames += AVAudioFramePosition(out.frameLength)
-            let first = state.scheduled == 1 && onStart != nil
-            let length = AVAudioFramePosition(out.frameLength)
-            self.doing("schedule a buffer")
-            self.player.scheduleBuffer(out, completionCallbackType: first ? .dataRendered : .dataPlayedBack) { _ in
-                if first { self.noteStart(state, length: length); onStart?() }
-                self.queue.async {
-                    self.outputHealth.playbackProgress(for: state.outputIncident)
-                    state.played += 1
-                    self.finishIfDone(state)
-                }
+            self.schedule(out, state: state, timing: timing, onStart: onStart)
+        }
+    }
+
+    /// The last steps of every buffer, whichever voice made it (speech queue): EQ, volume, then the player. One place, so
+    /// that a setting for every voice is for every voice: the EQ was applied to the natural voices only, and Bass, Middle
+    /// and Treble did nothing to a Mac voice (24 Dec 2026).
+    private func schedule(_ out: AVAudioPCMBuffer, state: UtteranceState, timing: TimingBox, onStart: (@Sendable () -> Void)?) {
+        if state.eq == nil { state.eq = SpeechEQ(eq, sampleRate: out.format.sampleRate) }
+        state.eq?.run(out)
+        applyVolume(out)
+        outputHealth.scheduledFrames(for: state.outputIncident, sampleTime: outputSampleTime())
+        if timing.value.firstBufferAt == nil {
+            timing.value.firstBufferAt = mach_absolute_time()
+            onFirstAudio?(timing.value)
+        }
+        state.scheduled += 1
+        state.frames += AVAudioFramePosition(out.frameLength)
+        // The utterance's first buffer: report when it is rendered (about to leave), so Say All can move the caret to
+        // the chunk as it starts, NVDA's lineReached.
+        let first = state.scheduled == 1 && onStart != nil
+        let length = AVAudioFramePosition(out.frameLength)
+        doing("schedule a buffer")
+        player.scheduleBuffer(out, completionCallbackType: first ? .dataRendered : .dataPlayedBack) { _ in
+            if first { self.noteStart(state, length: length); onStart?() }
+            self.queue.async {
+                self.outputHealth.playbackProgress(for: state.outputIncident)
+                state.played += 1
+                self.finishIfDone(state)
             }
         }
     }
