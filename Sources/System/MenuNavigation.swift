@@ -162,8 +162,8 @@ final class MenuNavigationPlugin: GlobalPlugin {
         }
         let n = items.count
         switch g.keyName {
-        case "downArrow": webIndex = (webIndex + 1) % n
-        case "upArrow": webIndex = webIndex <= 0 ? n - 1 : webIndex - 1
+        case "downArrow": webIndex = MenuWrap.step(from: webIndex, count: n, down: true)
+        case "upArrow": webIndex = MenuWrap.step(from: webIndex, count: n, down: false)
         case "home": webIndex = 0
         case "end": webIndex = n - 1
         default:
