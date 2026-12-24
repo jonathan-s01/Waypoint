@@ -16,6 +16,10 @@ nonisolated public enum WindowListLogic {
         case group(header: Int?, range: Range<Int>)
     }
 
+    /// Whether a field's new text may be typed into the list itself, which says each character. Never a password: it
+    /// would be spoken aloud, so the field gets the keyboard instead (24 Dec 2026).
+    public static func takesSpokenTyping(subrole: String?) -> Bool { subrole != "AXSecureTextField" }
+
     /// A header with this many controls after it makes a group; fewer stay in the list as they are.
     public static let groupAt = 3
     /// A run of controls this long with no header makes a group anyway: a big meeting's guests are not twenty items.

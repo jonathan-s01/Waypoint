@@ -21,6 +21,10 @@ func windowListTests() {
         expect(L.plan([.control, .control]), [.single(0), .single(1)])
         expect(L.plan(Array(repeating: .control, count: 12)), [.group(header: nil, range: 0..<12)])
     }
+    test("window list: a password is not typed into a list that says each character") {
+        check(!L.takesSpokenTyping(subrole: "AXSecureTextField"), "a password field gets the keyboard itself")
+        check(L.takesSpokenTyping(subrole: nil) && L.takesSpokenTyping(subrole: "AXSearchField"), "other fields are typed into as before")
+    }
     test("window list: a control with no name is called by its identifier") {
         expect(L.humanise("subjectField"), "subject")
         expect(L.humanise("openMeetingChat"), "open meeting chat")

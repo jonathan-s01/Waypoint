@@ -132,6 +132,9 @@ enum AreaPanel {
         // For the second reader nothing takes the focus: a search field is typed into like any other.
         case "AXSearchField" where session?.snap.second != true: handOver(ref, e)
         case "AXSearchField": beginTyping(ref, e)
+        // A password is never typed into the panel, which says each character: its field gets the keyboard, for the
+        // second reader too (24 Dec 2026).
+        case "AXTextField" where !WindowListLogic.takesSpokenTyping(subrole: e.subrole): handOver(ref, e)
         case "AXTextField", "AXComboBox":
             if session?.snap.second != true, e.subrole == "AXSearchField" || e.name.localizedCaseInsensitiveContains("search") || e.name.localizedCaseInsensitiveContains("find") { handOver(ref, e) }
             else { beginTyping(ref, e) }

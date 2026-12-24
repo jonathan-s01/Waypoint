@@ -209,7 +209,8 @@ enum WindowList {
                 return [Node(hi > lo && settable(e, kAXValueAttribute) ? .slider(min: lo, max: hi) : .text, label: name, value: value, element: e)]
             case "AXTextField", "AXTextArea", "AXSearchField", "AXComboBox":
                 guard enabled || !value.isEmpty else { return [] }
-                let kind: Node.Kind = !enabled ? .text : settable(e, kAXValueAttribute) ? .field : settable(e, kAXFocusedAttribute) ? .focusField : .text
+                let spoken = WindowListLogic.takesSpokenTyping(subrole: at[kAXSubroleAttribute] as? String)
+                let kind: Node.Kind = !enabled ? .text : spoken && settable(e, kAXValueAttribute) ? .field : settable(e, kAXFocusedAttribute) ? .focusField : .text
                 let field = Node(kind, label: name, value: value, element: e)
                 if case .field = kind, !name.isEmpty { field.typing = hints.typedWords.contains { name.lowercased().contains($0) } }
                 return [field]
