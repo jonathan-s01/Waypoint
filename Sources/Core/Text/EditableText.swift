@@ -593,7 +593,8 @@ open class EditableText: TurnOverObject {
         }
         let sentAt = Date()
         let news = unit == .character && TextNews.isLive(pid: pid)
-        let textBefore = news ? element.string(kAXValueAttribute) : nil
+        // (Not in a long text: it is read again every few milliseconds until it changes.)
+        let textBefore = news && old.storyLength() < 20_000 ? element.string(kAXValueAttribute) : nil
         gesture.send()
         // An empty field: nothing to delete, and nothing to wait for. The wait was 300 ms of silence a press in
         // an empty prompt (Claude's: 127 times on 13 Nov 2026), and the next key waited behind it. A bump, as at any edge.
