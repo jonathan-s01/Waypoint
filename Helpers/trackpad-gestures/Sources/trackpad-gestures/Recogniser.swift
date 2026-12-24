@@ -80,7 +80,7 @@ public final class Recogniser {
             startTime = t; maxFingers = 0; rotated = false; exploring = false; lastExplore = nil
             angleBase = nil; scrubDir = 0; scrubTurnsSeen = 0; scrubExtreme = 0; start = [:]
         }
-        let now = Dictionary(uniqueKeysWithValues: fingers.map { ($0.id, ($0.x, $0.y)) })
+        let now = Dictionary(fingers.map { ($0.id, ($0.x, $0.y)) }, uniquingKeysWith: { _, new in new })   // the ids come from a private interface: one given twice must not end the program
         for (id, p) in now where start[id] == nil { start[id] = p }
         last = now; lastTime = t
         maxFingers = max(maxFingers, fingers.count)
