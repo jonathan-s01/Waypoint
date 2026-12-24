@@ -144,6 +144,12 @@ nonisolated public enum SkimText {
     static func isMetadata(_ s: String) -> Bool {
         let k = key(s)
         if metadataWords.contains(k) { return true }
+        let all = NSRange(k.startIndex..., in: k)
+        return metadataPatterns.contains { $0.firstMatch(in: k, range: all) != nil }
+    }
+
+    /// Dates, times, ages and sizes. Made once: they are asked for every piece of every item skimmed.
+    private static let metadataPatterns: [NSRegularExpression] = {
         let months = "(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
         let patterns = [
             "^\\d{1,2}:\\d{2}(:\\d{2})?\\s?(am|pm|a\\.m|p\\.m)?$",
@@ -155,8 +161,8 @@ nonisolated public enum SkimText {
             "^\\d{1,2} \(months)\\.?(,? \\d{4})?( at .*)?$",
             "^(today|yesterday|tomorrow|[a-z]+day) at .*$",
         ]
-        return patterns.contains { k.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil }
-    }
+        return patterns.compactMap { try? NSRegularExpression(pattern: $0, options: .caseInsensitive) }
+    }()
 
     static func stripLeadingFiller(_ s: String) -> String {
         var words = s.split(whereSeparator: { $0.isWhitespace }).map(String.init)

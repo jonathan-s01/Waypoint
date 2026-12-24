@@ -91,7 +91,14 @@ enum WindowList {
     static func scan(_ window: AXUIElement, hints: Hints) -> [Node] {
         var visited = 0
         let start = Date()
-        func room(_ depth: Int) -> Bool { visited < 4000 && depth < 24 && Date().timeIntervalSince(start) < 2.0 }
+        // Set when the window was too long or too slow to read whole, which the list then says at its end.
+        var cut = false
+        func inTime() -> Bool {
+            if visited < 4000, Date().timeIntervalSince(start) < 2.0 { return true }
+            cut = true
+            return false
+        }
+        func room(_ depth: Int) -> Bool { depth < 24 && inTime() }
         func settable(_ e: AXUIElement, _ name: String) -> Bool {
             var b: DarwinBoolean = false
             return AXUIElementIsAttributeSettable(e, name as CFString, &b) == .success && b.boolValue
@@ -147,7 +154,7 @@ enum WindowList {
 
         func text(of e: AXUIElement, _ budget: inout Int, links: inout [Node], parts: inout [String], _ depth: Int) {
             budget -= 1
-            guard budget > 0, depth < 30 else { return }
+            guard budget > 0, depth < 30, inTime() else { return }
             let role = e.role
             if role == "AXLink" {
                 let name = e.string(kAXTitleAttribute) ?? e.string(kAXDescriptionAttribute) ?? ""
@@ -198,7 +205,8 @@ enum WindowList {
             case "AXSlider":
                 guard enabled, !name.isEmpty else { return [] }
                 let lo = (e.attr(kAXMinValueAttribute) as? NSNumber)?.doubleValue ?? 0, hi = (e.attr(kAXMaxValueAttribute) as? NSNumber)?.doubleValue ?? 100
-                return [Node(settable(e, kAXValueAttribute) ? .slider(min: lo, max: hi) : .text, label: name, value: value, element: e)]
+                // One with no range (a player with nothing in it) cannot be moved: its step would be nothing.
+                return [Node(hi > lo && settable(e, kAXValueAttribute) ? .slider(min: lo, max: hi) : .text, label: name, value: value, element: e)]
             case "AXTextField", "AXTextArea", "AXSearchField", "AXComboBox":
                 guard enabled || !value.isEmpty else { return [] }
                 let kind: Node.Kind = !enabled ? .text : settable(e, kAXValueAttribute) ? .field : settable(e, kAXFocusedAttribute) ? .focusField : .text
@@ -216,7 +224,9 @@ enum WindowList {
                 return [doc]
             case "AXTable", "AXOutline", "AXList":
                 var rows: [Node] = []
-                for row in e.elements(kAXChildrenAttribute).prefix(150) where row.role == "AXRow" {
+                for row in e.elements(kAXChildrenAttribute).prefix(150) {
+                    guard inTime() else { break }
+                    guard row.role == "AXRow" else { continue }
                     var budget = 40
                     var links: [Node] = [], parts: [String] = []
                     text(of: row, &budget, links: &links, parts: &parts, 0)
@@ -239,7 +249,8 @@ enum WindowList {
             }
         }
 
-        return grouped(window.elements(kAXChildrenAttribute).flatMap { node($0, 1) })
+        let nodes = grouped(window.elements(kAXChildrenAttribute).flatMap { node($0, 1) })
+        return cut ? nodes + [Node(.text, label: "", value: String(localized: "there is more in this window than could be listed", comment: "The last row of a window list that was cut short"))] : nodes
     }
 
     // MARK: The list
