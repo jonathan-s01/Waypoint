@@ -195,10 +195,12 @@ public final class PanesView {
     private func refreshParts() {
         guard refreshing == nil, Date().timeIntervalSince(refreshedAt) >= 10 else { return }
         refreshedAt = Date()
-        let matches = Handed(parts.map(\.match)), pid = pid
+        let matches = Handed(parts.map(\.match)), pid = pid, asked = variant
         refreshing = Task {
             let hits = await Task.detached(priority: .utility) { matches.value.map { PanesView.find($0, pid: pid, budget: 0.4).map { Handed($0) } } }.value
             refreshing = nil
+            // Another window came to the front meanwhile, with parts of its own: these numbers are the old window's.
+            guard variant == asked else { return }
             for (i, h) in hits.enumerated() { if let h { found[i] = (h.value, Date()); missed[i] = nil } }
             guard let f = API.focusObject?.element else { return }
             var ancestors: [AXUIElement] = []
