@@ -213,7 +213,9 @@ public final class AXHandler {
     var menuGapTarget: AXUIElement?
     var lastAnnouncement = ("", Date.distantPast)
     var announcementStream = AnnouncementStream()
-    var lastFieldValue: (AXUIElement, String)?
+    /// The field, its text and its caret at the last change looked at (announceGhostText), and the number of the newest look.
+    var lastFieldValue: (AXUIElement, String, Int)?
+    var ghostCheck = 0
     var lastRefocus: (AXUIElement, Date)?
 }
 

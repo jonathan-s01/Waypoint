@@ -203,6 +203,16 @@ func typingRecorderTests() {
         expect(TextNews.isLive(pid: 7003, now: t0.addingTimeInterval(10)), false)
         expect(TextNews.isLive(pid: 7004, now: t0), false)
     }
+    test("typing: a hint after the caret is told from the rest of the line") {
+        func ghost(_ was: String, _ wasAt: Int, _ now: String, _ at: Int) -> String? { AXHandler.ghostText(was: was, caretWas: wasAt, value: now, caret: at) }
+        expect(ghost("/comp", 5, "/compact optional focus", 8), "optional focus", "a hint that came with the command")
+        expect(ghost("hello world", 11, "hello xworld", 7), nil, "back into the line with the arrows, then a letter")
+        expect(ghost("hello world ", 12, "hello xworld ", 7), nil, "white space at the end changes nothing")
+        expect(ghost("", 0, "a", 1), nil, "typing")
+        expect(ghost("say", 3, "say()", 4), nil, "one closing bracket is not a hint")
+        expect(ghost("ab", 99, "ab hint", -4), "ab hint", "a caret out of range is held to the text")
+    }
+
     test("text news: the character a Backspace removed is the one the text lost, whatever the caret said") {
         expect(EditableText.lostCharacter(before: "hey ther eh", after: "hey ther e"), "h")
         expect(EditableText.lostCharacter(before: "doing", after: "doin"), "g")
