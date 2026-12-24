@@ -20519,6 +20519,9 @@
         }
       }
     },
+    "Looking for %@ took too long" : {
+      "comment" : "Spoken message: %@ is the letters typed; the list was not searched to its end"
+    },
     "Looking for a paired braille display. macOS may ask whether TurnOver can use Bluetooth." : {
       "comment" : "Bluetooth braille displays turned on",
       "extractionState" : "stale",
@@ -41596,6 +41599,9 @@
         }
       }
     },
+    "the bookmarks could not be saved. The change lasts until Waypoint restarts" : {
+      "comment" : "Spoken message"
+    },
     "The braille panel (VO-Command-F9)" : {
       "comment" : "A VoiceOver feature",
       "localizations" : {
@@ -42291,6 +42297,9 @@
           }
         }
       }
+    },
+    "the keys could not be saved. The change lasts until Waypoint restarts" : {
+      "comment" : "Spoken message"
     },
     "The last item in the window (VO-Command-End)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -43712,6 +43721,9 @@
           }
         }
       }
+    },
+    "there is more in this window than could be listed" : {
+      "comment" : "The last row of a window list that was cut short"
     },
     "There is no text on the clipboard" : {
       "comment" : "Spoken message",

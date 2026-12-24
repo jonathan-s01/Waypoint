@@ -121,6 +121,23 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 - Typing: letters stopped being spoken in a text field (GitHub Copilot's message box) when a background app (Siri AI,
   Notification Centre) held the focus while the keys went to the app in front. The field that is moving after each key
   now takes the focus, as it already did when the held element was in the same app. Not yet tried by ear.
+- A review of all of Waypoint's own code (24 Dec 2026). None of it has been tried by ear yet:
+  - Two crashes: an app that gives an impossible caret position, or an impossible place on the screen, no longer ends
+    Waypoint.
+  - Typing a letter in the middle of a line no longer reads out the rest of the line as if it were a hint.
+  - Bookmarks, hub places and app keys: a file that cannot be read is kept to one side, where it was written over. If
+    something cannot be saved, you hear so. A key taken away from a command stays away after a restart.
+  - Your place in an app is kept for each of its windows after a restart, and is noted without holding up the next app.
+  - Mouse clicks no longer wait while Waypoint is busy. The off and on key works as soon as the permission is given.
+  - Outlook's calendar: two events with the same title on one day are two stops. N says if no new event opened, and J
+    closes the pop-up when the event has no Join button.
+  - A list opened from search results is a plain list: typing in it searched the old results.
+  - The actions menu, the window list and the letter jump stop looking after a set time. A window list cut short says
+    so, and a letter jump that ran out of time says that, not that nothing starts with the letter.
+  - Less work at each key in chat boxes and long documents, and in Skim. The first opening of Anywhere is quicker.
+  - The 30 seconds of typing kept for a marked moment: nothing is kept while a password field has the keyboard, only
+    your own account can open the files, and old ones are removed when Waypoint starts.
+
 ## 2.0, build 25.3
 
 ### New to try
