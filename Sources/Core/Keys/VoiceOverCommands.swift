@@ -77,8 +77,14 @@ public enum VoiceOverCommands {
         DispatchQueue.global(qos: .userInitiated).async {
             let list = Process(); list.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts"); list.arguments = ["list", "--show-identifiers"]
             let pipe = Pipe(); list.standardOutput = pipe; list.standardError = FileHandle.nullDevice
-            try? list.run(); list.waitUntilExit()
-            let text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            // Read before the wait: the tool stops at a full pipe (64 KB, a long list of shortcuts), and waited for
+            // first it never ended. A tool that did not start is not waited for: that raises (24 Dec 2026).
+            var text = ""
+            do {
+                try list.run()
+                text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+                list.waitUntilExit()
+            } catch { Log.warning("user keys: the shortcuts tool could not be started: \(error.localizedDescription)") }
             guard let line = text.split(separator: "\n").first(where: { $0.contains(id) }), let open = line.lastIndex(of: "(") else {
                 onMain { Speech.speakMessage(String(localized: "That shortcut isn't on this Mac", comment: "Spoken message")) }; return
             }

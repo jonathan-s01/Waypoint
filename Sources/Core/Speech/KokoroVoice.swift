@@ -294,11 +294,12 @@ public enum KokoroVoice {
     nonisolated static func render(_ text: String, voice: String, rate: Float, deliver: @escaping @Sendable (AVAudioPCMBuffer?) -> Void) -> (@Sendable () -> Void)? {
         guard ready.value else { return nil }
         let id: UInt32 = { nextID.lock.lock(); defer { nextID.lock.unlock() }; let i = nextID.unsafeValue; nextID.unsafeValue &+= 1; return i }()
-        handlers.lock.lock(); handlers.unsafeValue[id] = deliver; handlers.lock.unlock()
         // The speed from the speech rate; the EQ and the volume are the speech player's, as for any voice.
         let request: [String: Any] = ["id": id, "text": text, "voice": voice, "speed": speed(forRate: rate)]
         guard let json = try? JSONSerialization.data(withJSONObject: request) else { return nil }
         guard let handle = input.value else { return nil }
+        // Kept only for a request that is sent: one kept and never sent was never let go.
+        handlers.lock.lock(); handlers.unsafeValue[id] = deliver; handlers.lock.unlock()
         // Written on a queue of its own, never the speech queue's: with say all handing over paragraph after paragraph
         // (and cancels), the helper's pipe filled while it was busy, the write waited, and the speech queue with it,
         // then the main thread, and TurnOver was restarted (19 Oct 2026, say all and arrows). A failed write is the

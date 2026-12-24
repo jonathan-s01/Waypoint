@@ -226,7 +226,15 @@ final class TurnOverApp {
                 let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/open"); p.arguments = ["-n", Bundle.main.bundlePath]
                 try? FileManager.default.createDirectory(at: AppPaths.file("restarting").deletingLastPathComponent(), withIntermediateDirectories: true)
                 FileManager.default.createFile(atPath: AppPaths.file("restarting").path, contents: nil)
-                try? p.run(); Thread.sleep(forTimeInterval: 0.5); exit(0)
+                // Gone only once the new one is on its way: leaving when it could not be started left no reader at all
+                // (the "restarting" flag also tells the quit not to bring VoiceOver back; 24 Dec 2026).
+                do { try p.run() } catch {
+                    try? FileManager.default.removeItem(at: AppPaths.file("restarting"))
+                    Log.error("could not restart: \(error.localizedDescription)")
+                    Speech.speakMessage(String(localized: "Waypoint could not restart", comment: "Spoken message"))
+                    return
+                }
+                Thread.sleep(forTimeInterval: 0.5); exit(0)
             }
             restart()
         }
