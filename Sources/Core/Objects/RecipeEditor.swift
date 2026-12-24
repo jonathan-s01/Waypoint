@@ -54,7 +54,7 @@ nonisolated public enum RecipeEditorLogic {
         roleScore(role: c.role, subrole: c.subrole)
             + (steady(c.identifier) ? 15 : 0)
             + (c.name.isEmpty ? 0 : 10)
-            + min(20, Int(c.areaFraction * 40))
+            + (c.areaFraction > 0 ? Int(min(0.5, c.areaFraction) * 40) : 0)
     }
 
     /// An element that is nothing to jump to: no name, no identifier, a small control or line of text.
@@ -154,12 +154,6 @@ enum RecipeEditor {
 
     // MARK: The walk
 
-    nonisolated private static func frame(of value: AnyObject?) -> CGRect {
-        guard let value, CFGetTypeID(value) == AXValueGetTypeID() else { return .zero }
-        var r = CGRect.zero
-        return AXValueGetValue(value as! AXValue, .cgRect, &r) ? r : .zero
-    }
-
     /// The window level by level (a deep app would use the cap before its bars otherwise), with a deadline and a cap;
     /// the rows of a list are not entered. Off the main thread. Existing parts are found again here too.
     nonisolated static func walk(root: AXUIElement, pid: pid_t, parts: [RecipeView.Panes.Part]) -> Snapshot {
@@ -176,7 +170,7 @@ enum RecipeEditor {
             head += 1
             let a = e.attrs(names)
             let role = a[kAXRoleAttribute] as? String ?? "?"
-            let f = frame(of: a["AXFrame"])
+            let f = ScreenFrame.rect(a["AXFrame"])
             if depth == 0 { window = f }
             else {
                 var name = [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute, kAXPlaceholderValueAttribute].lazy

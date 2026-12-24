@@ -21,6 +21,8 @@ func recipeEditorTests() {
         check(L.score(.init(role: "AXGroup", identifier: "sidebar")) > bare, "set by the app")
         check(L.score(.init(role: "AXGroup", identifier: "_NS:12")) == bare, "made up by AppKit")
         check(L.score(.init(role: "AXGroup", areaFraction: 0.5)) > bare, "large")
+        for f in [Double.infinity, 1e300, 4, 1] { expect(L.score(.init(role: "AXGroup", areaFraction: f)), L.score(.init(role: "AXGroup", areaFraction: 0.5)), "\(f)") }
+        for f in [Double.nan, -1, -Double.infinity] { expect(L.score(.init(role: "AXGroup", areaFraction: f)), bare, "\(f)") }
     }
     test("recipe editor: tiny unnamed controls are left out, a big group is not") {
         check(L.isNoise(.init(role: "AXButton", areaFraction: 0.001)), "a tiny unnamed button")

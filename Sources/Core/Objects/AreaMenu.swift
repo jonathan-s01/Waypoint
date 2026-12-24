@@ -27,12 +27,6 @@ public enum AreaMenu {
 
     // MARK: The walk
 
-    nonisolated private static func frame(of value: AnyObject?) -> CGRect {
-        guard let value, CFGetTypeID(value) == AXValueGetTypeID() else { return .zero }
-        var r = CGRect.zero
-        return AXValueGetValue(value as! AXValue, .cgRect, &r) ? r : .zero
-    }
-
     nonisolated private static func text(_ value: AnyObject?) -> String {
         if let s = value as? String { return s.count > 60 ? String(s.prefix(60)) : s }
         if let n = value as? NSNumber { return n.stringValue }
@@ -59,7 +53,7 @@ public enum AreaMenu {
             let a = e.attrs(names)
             let role = a[kAXRoleAttribute] as? String ?? "?"
             let sub = a[kAXSubroleAttribute] as? String ?? ""
-            let f = frame(of: a["AXFrame"])
+            let f = ScreenFrame.rect(a["AXFrame"])
             if parent < 0 { window = f }
             var name = [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute, kAXPlaceholderValueAttribute].lazy.compactMap { (a[$0] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? ""
             if name.count > 80 { name = String(name.prefix(80)) }

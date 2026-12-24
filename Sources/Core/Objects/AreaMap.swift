@@ -19,7 +19,7 @@ nonisolated public struct AreaElement: Sendable {
     public var value: String
     public var frame: CGRect
     public init(parent: Int, role: String, subrole: String = "", name: String = "", value: String = "", frame: CGRect) {
-        self.parent = parent; self.role = role; self.subrole = subrole; self.name = name; self.value = value; self.frame = frame
+        self.parent = parent; self.role = role; self.subrole = subrole; self.name = name; self.value = value; self.frame = ScreenFrame.usable(frame) ?? .zero
     }
 }
 
@@ -112,7 +112,7 @@ nonisolated public enum AreaMap {
 
     public static func classify(_ els: [AreaElement], window: CGRect) -> [Area] {
         let n = els.count
-        guard n > 0, window.width > 0, window.height > 0 else { return [Area(name: "Global", kind: .global, frame: window, element: nil, tools: [])] }
+        guard n > 0, ScreenFrame.usable(window) != nil, window.width > 0, window.height > 0 else { return [Area(name: "Global", kind: .global, frame: window, element: nil, tools: [])] }
         let W = window.width, H = window.height
         var kids = [[Int]](repeating: [], count: n)
         for i in 0..<n { let p = els[i].parent; if p >= 0, p < i { kids[p].append(i) } }

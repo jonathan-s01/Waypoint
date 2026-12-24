@@ -267,7 +267,7 @@ open class TurnOverObject: ScriptableObject {
         guard let p = e.attr(kAXPositionAttribute), let z = e.attr(kAXSizeAttribute) else { return nil }
         var pt = CGPoint.zero, sz = CGSize.zero
         guard axValue(p, .cgPoint, &pt), axValue(z, .cgSize, &sz) else { return nil }
-        return CGRect(origin: pt, size: sz)
+        return ScreenFrame.usable(CGRect(origin: pt, size: sz))
     }
 
     private lazy var _description: String? = {
