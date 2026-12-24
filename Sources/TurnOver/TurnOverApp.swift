@@ -636,7 +636,7 @@ final class TurnOverApp {
         pendingMuteRetry = nil
         Watchdog.shared.active = true
         Core.activate()
-        WaypointPause.listen { [weak self] chord in self?.waypointChord(chord) }   // a no-op once listening; tries again if the permission came late
+        WaypointPause.listen { [weak self] chord in self?.waypointChord(chord) }   // a no-op once listening
         guard activation == generation, !active, pendingMuteRetry == nil else { return }
         guard canTakeOver() else { deactivate(); return }
         // 10 Dec 2026: core setup can outlast the helper's three-second lease.

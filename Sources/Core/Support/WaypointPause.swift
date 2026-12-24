@@ -13,6 +13,7 @@
 // comes back when it goes off; with Waypoint off it only turns VoiceOver on or off); with Right Shift, Waypoint off
 // or on; with Right Shift and Right Command, a complete restart of the app.
 import Foundation
+import ApplicationServices
 import CoreGraphics
 
 nonisolated public enum WaypointPause {
@@ -66,6 +67,8 @@ nonisolated public enum WaypointPause {
 
     private static let handler = Locked<(@MainActor (Chord) -> Void)?>(nil)
     private static let tap = Locked<CFMachPort?>(nil)
+    /// The thread that makes the tap and then runs it is there (one is enough).
+    private static let threadRuns = Locked(false)
     private static let swallowingKeyUp = Locked(false)
     private static let silentUntil = Locked(Date.distantPast)
 
@@ -74,19 +77,28 @@ nonisolated public enum WaypointPause {
     public static var echoSilenced: Bool { isPaused || Date() < silentUntil.value }
 
     /// Starts listening; calling it again does nothing once it runs. Needs the same Accessibility and Input Monitoring
-    /// permission as the reader's keys: without it the tap is not made, and the next call tries again.
+    /// permission as the reader's keys. Without it the tap is tried again every few seconds: this chord is the only way
+    /// back on by key, and while Waypoint is off nothing else would call this again.
     public static func listen(_ onChord: @escaping @MainActor (Chord) -> Void) {
         handler.value = onChord
-        guard tap.value == nil else { return }
+        threadRuns.lock.lock()
+        let runs = threadRuns.unsafeValue
+        threadRuns.unsafeValue = true
+        threadRuns.lock.unlock()
+        guard !runs else { return }
         let thread = Thread {
-            guard tap.value == nil else { return }
             let mask = CGEventMask(1 << CGEventType.keyDown.rawValue | 1 << CGEventType.keyUp.rawValue)
-            guard let port = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap,
-                                               eventsOfInterest: mask, callback: tapCallback,
-                                               userInfo: nil) else {
-                Log.error("waypoint off/on: could not create the key tap (Accessibility or Input Monitoring not granted?)")
-                return
+            func make() -> CFMachPort? {
+                CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap,
+                                  eventsOfInterest: mask, callback: tapCallback, userInfo: nil)
             }
+            var made = make()
+            if made == nil { Log.error("waypoint off/on: could not create the key tap (Accessibility or Input Monitoring not granted?); trying again until it can be") }
+            while made == nil {
+                Thread.sleep(forTimeInterval: 3)
+                if AXIsProcessTrusted() { made = make() }
+            }
+            guard let port = made else { return }
             tap.value = port
             CFRunLoopAddSource(CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
             CGEvent.tapEnable(tap: port, enable: true)
