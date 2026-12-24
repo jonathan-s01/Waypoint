@@ -137,6 +137,17 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
   - Less work at each key in chat boxes and long documents, and in Skim. The first opening of Anywhere is quicker.
   - The 30 seconds of typing kept for a marked moment: nothing is kept while a password field has the keyboard, only
     your own account can open the files, and old ones are removed when Waypoint starts.
+- A second review, of the whole program with TurnOver's own code (24 Dec 2026). None of it has been tried by ear yet:
+  - Several crashes: odd answers from an app (a list that got shorter, a value that is no number, an impossible place in
+    the text), VO-F3 on some text, Up in a page's own menu, and a finger the trackpad reported twice.
+  - Undoing the copy of VoiceOver's settings puts back everything but the Commander keys. The copied voice went on
+    speaking, and links, misspellings, text attributes and punctuation stayed as copied.
+  - Less work in the background in Claude and other chat apps, on each arrow press in media apps, and on Tab in Finder
+    with its sidebar hidden.
+  - Restart leaves Waypoint running if the new copy cannot start. A plugin update that fails keeps the old version.
+  - Word: with no tracked changes, moving to the next one says so, where it said there was no spelling error.
+  - A held arrow in the review layer's chord does its command once. A phrase that could not be saved says so.
+  - `build.sh`: an install that fails keeps the reader that was there.
 
 ## 2.0, build 25.3
 
