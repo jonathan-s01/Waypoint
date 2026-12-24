@@ -16,16 +16,23 @@ import ApplicationServices
 public enum ClaudeTranscript {
     public static let bundleID = "com.anthropic.claudefordesktop"
 
+    private static var lastChat: (pid: pid_t, chat: AXUIElement)?
+
     /// The "Chat messages" group of the front window.
     public static func chat(pid: pid_t) -> AXUIElement? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 1.0)
         guard let window = app.element(kAXFocusedWindowAttribute) ?? app.elements(kAXWindowsAttribute).first else { return nil }
+        // The one found last, while it is still the transcript of this window: the walk is up to 3000 elements, on the
+        // main thread, at every progress line that comes (24 Dec 2026).
+        if let last = lastChat, last.pid == pid, last.chat.string(kAXDescriptionAttribute) == "Chat messages",
+           last.chat.element(kAXWindowAttribute)?.isSame(window) == true { return last.chat }
+        lastChat = nil
         var queue = [window]
         var visited = 0
         while !queue.isEmpty, visited < 3000 {
             let e = queue.removeFirst(); visited += 1
-            if e.string(kAXDescriptionAttribute) == "Chat messages" { return e }
+            if e.string(kAXDescriptionAttribute) == "Chat messages" { lastChat = (pid, e); return e }
             queue.append(contentsOf: e.elements(kAXChildrenAttribute))
         }
         return nil

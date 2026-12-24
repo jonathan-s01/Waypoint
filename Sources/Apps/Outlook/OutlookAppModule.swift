@@ -707,7 +707,9 @@ final class OutlookAppModule: AppModule {
         cursor = nil; details = [:]
         var presses = 0
         var last = first
-        while presses < 45 {
+        // Six seconds at most: a slow Outlook could otherwise hold every key for the best part of a minute (24 Dec 2026).
+        let until = Date().addingTimeInterval(6)
+        while presses < 45, Date() < until {
             _ = AXUIElementPerformAction(button, kAXPressAction as CFString)
             presses += 1
             let before = last

@@ -761,22 +761,38 @@ public final class ChatView {
     /// While the app is in front: read each new message that arrives in the open conversation (not the one just sent).
     public func startWatching() {
         stopWatching()
+        absentUntil = [:]
         lastSeen = latestWords()
         lastTitle = find(spec.titleID).map(Self.words)
         watch = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.checkNew() } }
+        watch?.tolerance = 0.2
+    }
+
+    /// A part as the watcher asks for it: one that was not there is looked for again only after five seconds. With no
+    /// conversation open, the title, the box and the messages were each searched for through the whole window (up to
+    /// 3000 elements), every second, on the main thread (24 Dec 2026). The keys still look at once, by `find`.
+    private var absentUntil: [String: Date] = [:]
+    private func watched(_ id: String) -> AXUIElement? {
+        if found[id] == nil, let until = absentUntil[id], Date() < until { return nil }
+        let e = find(id)
+        absentUntil[id] = e == nil ? Date().addingTimeInterval(5) : nil
+        return e
     }
 
     public func stopWatching() { watch?.invalidate(); watch = nil }
 
     private func latestWords() -> String? {
-        messages().last { !Self.isTimeStamp($0) && $0.role != "AXHeading" }.map(Self.words)
+        guard let t = watched(spec.transcriptID) else { return nil }
+        // From the newest back, so that one or two rows are asked about, not every message held, each second.
+        let rows = spec.partMatch.isEmpty ? t.elements(kAXChildrenAttribute) : items(in: t, spec.isMessage)
+        return rows.last { (!spec.partMatch.isEmpty || spec.isMessage($0)) && !Self.isTimeStamp($0) && $0.role != "AXHeading" }.map(Self.words)
     }
 
     private func checkNew() {
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return }
-        let title = find(spec.titleID).map(Self.words)
+        let title = watched(spec.titleID).map(Self.words)
         if title != lastTitle { lastTitle = title; lastSeen = latestWords(); return }   // another conversation opened
-        if let c = composer, let v = c.attr(kAXValueAttribute) as? String, !v.isEmpty { composerHadText = Date() }
+        if let c = watched(spec.composerID), let v = c.attr(kAXValueAttribute) as? String, !v.isEmpty { composerHadText = Date() }
         guard let now = latestWords(), now != lastSeen else { return }
         let previous = lastSeen
         lastSeen = now
