@@ -172,8 +172,10 @@ package final class FinderAppModule: AppModule {
     private func sidebar() -> AXUIElement? {
         guard let w = window() else { return nil }
         func find(_ e: AXUIElement, _ d: Int) -> AXUIElement? {
-            if e.role == "AXOutline", (e.string(kAXDescriptionAttribute) ?? "").lowercased() == "sidebar" { return e }
-            guard d < 8 else { return nil }
+            let role = e.role
+            if role == "AXOutline", (e.string(kAXDescriptionAttribute) ?? "").lowercased() == "sidebar" { return e }
+            // Never into the files: with the sidebar hidden, Tab asked about every row and cell of the folder (24 Dec 2026).
+            guard d < 8, !["AXOutline", "AXBrowser", "AXTable", "AXList"].contains(role) else { return nil }
             for c in e.elements(kAXChildrenAttribute) where c.role != "AXToolbar" { if let f = find(c, d + 1) { return f } }
             return nil
         }
@@ -186,7 +188,9 @@ package final class FinderAppModule: AppModule {
     /// The window's file view (list, icon, column or table view), outside the toolbar and the sidebar.
     static func fileView(in window: AXUIElement) -> AXUIElement? {
         func find(_ e: AXUIElement, _ d: Int) -> AXUIElement? {
-            if ["AXOutline", "AXBrowser", "AXTable", "AXList"].contains(e.role), (e.string(kAXDescriptionAttribute) ?? "").lowercased() != "sidebar" { return e }
+            if ["AXOutline", "AXBrowser", "AXTable", "AXList"].contains(e.role) {
+                return (e.string(kAXDescriptionAttribute) ?? "").lowercased() == "sidebar" ? nil : e
+            }
             guard d < 8 else { return nil }
             for c in e.elements(kAXChildrenAttribute) where c.role != "AXToolbar" { if let f = find(c, d + 1) { return f } }
             return nil
