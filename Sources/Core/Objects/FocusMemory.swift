@@ -191,36 +191,84 @@ public enum FocusMemory {
     /// The focus is `e` (AXHandler.present): cheap, called for every focus change.
     public static func note(_ e: AXUIElement, pid: pid_t) { lastFocus[pid] = e; Places.noted(e, pid: pid) }
 
+    /// What an application's last focus says of where the user was.
+    nonisolated private enum Departure: Sendable {
+        /// Nothing: a menu, or an element that is gone.
+        case nothing
+        /// Only the window (by title), the page or a scroll area: what was remembered for that window is forgotten.
+        case generic(window: String?)
+        case unusable(role: String)
+        case place(FocusFingerprint, role: String)
+    }
+
+    /// Reads the places of the applications left, one at a time and in order, off the main thread: a fingerprint is up to
+    /// 0.4 s of questions to an application, and it was asked on main at each switch, as the next one was being announced.
+    private static let departures = DispatchQueue(label: "waypoint.focusmemory.departures", qos: .userInitiated)
+
     /// An application has gone out of the front: its last focus is fingerprinted, unless it was a menu or said nothing
     /// (a window, a page), which also forgets what was remembered for that window.
     static func leaving(pid: pid_t) {
         WhatChanged.leaving(app: pid)
         PanesView.current(pid: pid)?.leftApp()
         guard appEnabled, let e = lastFocus[pid] else { return }
-        let role = e.role
-        guard role != "?" else { return }
-        let title = trimmed(e.string(kAXTitleAttribute)), description = trimmed(e.string(kAXDescriptionAttribute))
-        if isMenuRole(role) { return }
-        if isGeneric(role: role, title: title, description: description) {
-            if let w = e.element(kAXWindowAttribute) ?? (role == "AXWindow" ? e : nil) {
-                let key = normalise(trimmed(w.string(kAXTitleAttribute)))
-                places[pid]?[key] = nil
-                FocusMemoryStore.clearApp(pid: pid, windowTitle: key)
-            }
-            return
+        departures.async {
+            let d = departure(from: e)
+            onMain { record(d, pid: pid) }
         }
-        guard let fp = fingerprint(of: e, root: nil), fp.isUsable else { Log.io("focus memory: no usable fingerprint for \(role) in pid \(pid)"); return }
-        places[pid, default: [:]][fp.windowTitle] = fp
-        FocusMemoryStore.saveApp(pid: pid, fp)
-        if (places[pid]?.count ?? 0) > 8 { places[pid] = [fp.windowTitle: fp] }
-        Log.io("focus memory: remembered \(role) \"\(Log.words(fp.nodes.last?.text ?? ""))\" in window \"\(Log.words(fp.windowTitle))\" of pid \(pid), \(fp.nodes.count) levels")
     }
 
-    /// An application came to the front a moment ago. If it did not restore a place of its own (its focus is a window,
-    /// a page or an empty group), and the user has not pressed a key or opened a dialog, the remembered element gets the focus.
+    /// The same, finished on return: Waypoint is quitting.
+    static func leavingNow(pid: pid_t) {
+        guard appEnabled, let e = lastFocus[pid] else { return }
+        record(departure(from: e), pid: pid)
+    }
+
+    nonisolated private static func departure(from e: AXUIElement) -> Departure {
+        let role = e.role
+        guard role != "?", !isMenuRole(role) else { return .nothing }
+        if isGeneric(role: role, title: trimmed(e.string(kAXTitleAttribute)), description: trimmed(e.string(kAXDescriptionAttribute))) {
+            let window = e.element(kAXWindowAttribute) ?? (role == "AXWindow" ? e : nil)
+            return .generic(window: window.map { normalise(trimmed($0.string(kAXTitleAttribute))) })
+        }
+        guard let fp = fingerprint(of: e, root: nil), fp.isUsable else { return .unusable(role: role) }
+        return .place(fp, role: role)
+    }
+
+    private static func record(_ d: Departure, pid: pid_t) {
+        // The application quit, or the feature was turned off, while it was being read.
+        guard appEnabled, lastFocus[pid] != nil else { return }
+        switch d {
+        case .nothing: break
+        case .generic(let window):
+            guard let window else { return }
+            places[pid]?[window] = nil
+            FocusMemoryStore.clearApp(pid: pid, windowTitle: window)
+        case .unusable(let role): Log.io("focus memory: no usable fingerprint for \(role) in pid \(pid)")
+        case .place(let fp, let role):
+            places[pid, default: [:]][fp.windowTitle] = fp
+            FocusMemoryStore.saveApp(pid: pid, fp)
+            if (places[pid]?.count ?? 0) > 8 { places[pid] = [fp.windowTitle: fp] }
+            Log.io("focus memory: remembered \(role) \"\(Log.words(fp.nodes.last?.text ?? ""))\" in window \"\(Log.words(fp.windowTitle))\" of pid \(pid), \(fp.nodes.count) levels")
+        }
+    }
+
+    /// An application came to the front a moment ago. Its place is looked up after the applications being left have been
+    /// read, so a quick switch away and back finds the place just left.
     static func returned(pid: pid_t, activatedAt: Date) {
+        guard appEnabled else { return }
+        departures.async { onMain { restore(pid: pid, activatedAt: activatedAt) } }
+    }
+
+    /// What is remembered for an application's windows: this run's places, and the saved ones for its other windows.
+    nonisolated public static func known(live: [String: FocusFingerprint], saved: [String: FocusFingerprint]) -> [String: FocusFingerprint] {
+        saved.merging(live) { _, live in live }
+    }
+
+    /// If it did not restore a place of its own (its focus is a window,
+    /// a page or an empty group), and the user has not pressed a key or opened a dialog, the remembered element gets the focus.
+    private static func restore(pid: pid_t, activatedAt: Date) {
         guard appEnabled, AXHandler.shared.activePid == pid, !Places.holdsFocus(pid: pid) else { return }
-        let known = places[pid].flatMap { $0.isEmpty ? nil : $0 } ?? FocusMemoryStore.apps(pid: pid)
+        let known = known(live: places[pid] ?? [:], saved: FocusMemoryStore.apps(pid: pid))
         guard !known.isEmpty else { return }
         guard InputManager.lastKeyDownAt < activatedAt, !AXHandler.modalInFront(pid: pid), !AXHandler.shared.isMenuOpen else { return }
         let app = AXUIElementCreateApplication(pid)

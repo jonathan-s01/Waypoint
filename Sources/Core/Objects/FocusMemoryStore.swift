@@ -186,19 +186,21 @@ enum FocusMemoryStore {
     /// Waypoint is stopping: the front app's last focus never "left", so it is kept now.
     static func flushActive() {
         guard enabled else { return }
-        FocusMemory.leaving(pid: AXHandler.shared.activePid)
+        FocusMemory.leavingNow(pid: AXHandler.shared.activePid)
         writeNowBlocking()
     }
 
-    /// At quit the write must finish before the process goes.
+    /// At quit the write must finish before the process goes: it takes its turn after any write under way (which would
+    /// otherwise land on top of it with older places), and is waited for.
     private static func writeNowBlocking() {
-        guard let f = file, let data = FocusStoreLogic.encode(FocusStoreLogic.pruned(f, now: Date())) else { return }
-        do { try data.write(to: AppPaths.file(fileName), options: .atomic) }
-        catch { Log.io("focus memory: could not write \(fileName): \(error.localizedDescription)") }
+        writeNow()
+        ioQueue.sync {}
     }
 
+    /// After any write under way, so that one cannot bring the file back.
     static func forgetAll() {
         file = FocusStoreFile()
-        try? FileManager.default.removeItem(at: AppPaths.file(fileName))
+        let url = AppPaths.file(fileName)
+        ioQueue.sync { try? FileManager.default.removeItem(at: url) }
     }
 }
