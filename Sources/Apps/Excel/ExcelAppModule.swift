@@ -113,9 +113,7 @@ final class ExcelAppModule: AppModule {
     }
 
     nonisolated static func index(_ e: AXUIElement) -> (row: Int, col: Int)? {
-        guard let rv = e.attr("AXRowIndexRange"), let cv = e.attr("AXColumnIndexRange") else { return nil }
-        var r = CFRange(), c = CFRange()
-        guard axValue(rv, .cfRange, &r), axValue(cv, .cfRange, &c) else { return nil }
+        guard let r = cfRange(e.attr("AXRowIndexRange")), let c = cfRange(e.attr("AXColumnIndexRange")) else { return nil }
         return (r.location, c.location)
     }
 
@@ -163,9 +161,7 @@ final class ExcelCell: TurnOverObject {
 
     /// From the index ranges: column 1 is A, row 1 is 1.
     nonisolated static func address(of e: AXUIElement) -> String? {
-        guard let rv = e.attr("AXRowIndexRange"), let cv = e.attr("AXColumnIndexRange") else { return nil }
-        var r = CFRange(), c = CFRange()
-        guard axValue(rv, .cfRange, &r), axValue(cv, .cfRange, &c), c.location > 0 else { return nil }
+        guard let r = cfRange(e.attr("AXRowIndexRange")), let c = cfRange(e.attr("AXColumnIndexRange")), c.location > 0 else { return nil }
         return ExcelAddress.columnLetters(c.location) + "\(r.location)"
     }
 

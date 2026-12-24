@@ -95,7 +95,7 @@ extension VoiceOverKeysPlugin {
         add("describeOrWordAndCharacter", String(localized: "The item's description; in text, the word and character; twice, how many lines (VO-F3, VO-F3-F3)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+f3"]) { g in
             if let f = API.focusObject, f.hasNavigableText {
                 if count() > 0 { Speech.speakMessage(Self.lineCounts(f.element)); return }
-                Speech.speakMessage([Self.unitText(.word), Self.unitText(.character).map { Symbols.name(of: Character($0.isEmpty ? " " : $0)) }].compactMap { $0 }.joined(separator: ", "))
+                Speech.speakMessage([Self.unitText(.word), Self.unitText(.character).map(Self.characterName)].compactMap { $0 }.joined(separator: ", "))
                 return
             }
             // Not text: the item in the VoiceOver cursor, as VoiceOver's VO-F3 (it described the keyboard focus).
@@ -149,7 +149,10 @@ extension VoiceOverKeysPlugin {
         }
         add("saveLastPhrase", String(localized: "Save the last phrase to the Desktop; saves the last spoken phrase, with Waypoint's log, to a file on the Desktop (VO-Shift-Z)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+z"]) { _ in
             let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0].appendingPathComponent("TurnOver last phrase.txt")
-            try? (Speech.lastSpoken + "\n").write(to: desktop, atomically: true, encoding: .utf8)
+            do { try (Speech.lastSpoken + "\n").write(to: desktop, atomically: true, encoding: .utf8) } catch {
+                Log.warning("last phrase: could not be saved: \(error.localizedDescription)")
+                Speech.speakMessage(String(localized: "Could not save it: \(error.localizedDescription)", comment: "The last phrase was not saved to the Desktop: %@ is why")); return
+            }
             Speech.speakMessage(String(localized: "saved on the Desktop", comment: "Spoken message"))
         }
 
@@ -200,6 +203,13 @@ extension VoiceOverKeysPlugin {
         info.expand(unit)
         let t = info.text.trimmingCharacters(in: .newlines)
         return t.isEmpty ? nil : t
+    }
+
+    /// A character's name; an attachment's place is read as its words, more than one character, and is said as it is
+    /// (made a single Character it ended the reader, 24 Dec 2026).
+    package static func characterName(_ text: String) -> String {
+        guard text.count == 1, let c = text.first else { return text.isEmpty ? Symbols.name(of: " ") : text }
+        return Symbols.name(of: c)
     }
 
     static let alphabet: [Character: String] = [
@@ -286,9 +296,14 @@ extension VoiceOverKeysPlugin {
     }
     static func columnFromHere(_ cell: AXUIElement, _ table: AXUIElement) -> [String] {
         guard let col = index(cell, "AXColumnIndexRange"), let row = index(cell, "AXRowIndexRange") else { return [text(cell)] }
-        return table.elements(kAXRowsAttribute).compactMap { r in
-            r.elements(kAXChildrenAttribute).first { $0.role == "AXCell" && index($0, "AXColumnIndexRange") == col && (index($0, "AXRowIndexRange") ?? -1) >= row }
-        }.map(text)
+        // A second at most: a long table is several questions a row, asked on main (24 Dec 2026).
+        let until = Date().addingTimeInterval(1)
+        var out: [String] = []
+        for r in table.elements(kAXRowsAttribute) {
+            guard Date() < until else { Log.io("column from here: stopped after a second, \(out.count) cells read"); break }
+            if let c = r.elements(kAXChildrenAttribute).first(where: { $0.role == "AXCell" && index($0, "AXColumnIndexRange") == col && (index($0, "AXRowIndexRange") ?? -1) >= row }) { out.append(text(c)) }
+        }
+        return out.isEmpty ? [text(cell)] : out
     }
     static func sortButton(_ cell: AXUIElement, _ table: AXUIElement) -> AXUIElement? {
         guard let col = index(cell, "AXColumnIndexRange"),
@@ -322,11 +337,10 @@ extension VoiceOverKeysPlugin {
         let n = (e.attr(kAXNumberOfCharactersAttribute) as? Int) ?? 0
         let total = (e.param(kAXLineForIndexParameterizedAttribute, max(0, n - 1) as CFNumber) as? Int).map { $0 + 1 } ?? 0
         var visible = 0
-        if let rv = e.attr(kAXVisibleCharacterRangeAttribute) {
-            var r = CFRange(); axValue(rv, .cfRange, &r)
+        if let r = cfRange(e.attr(kAXVisibleCharacterRangeAttribute)) {
             let a = e.param(kAXLineForIndexParameterizedAttribute, r.location as CFNumber) as? Int ?? 0
             let b = e.param(kAXLineForIndexParameterizedAttribute, max(r.location, r.location + r.length - 1) as CFNumber) as? Int ?? a
-            visible = b - a + 1
+            visible = b >= a ? b - a + 1 : 0
         }
         return total == 1 ? String(localized: "1 line, \(String(visible)) visible", comment: "A text's lines, and how many show")
             : String(localized: "\(String(total)) lines, \(String(visible)) visible", comment: "A text's lines, and how many show")

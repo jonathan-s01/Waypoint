@@ -37,4 +37,9 @@ func oddAnswersTests() {
         check(looks.count <= 8, "\(looks.count) looks in half a minute, not 300")
         check(zip(looks, looks.dropFirst()).allSatisfy { $1 - $0 <= 8.2 }, "and never given up")
     }
+    test("word and character: what is more than one character is said as it is") {
+        expect(VoiceOverKeysPlugin.characterName("a"), Symbols.name(of: "a"))
+        expect(VoiceOverKeysPlugin.characterName(""), Symbols.name(of: " "))
+        expect(VoiceOverKeysPlugin.characterName("image, sunset"), "image, sunset")
+    }
 }

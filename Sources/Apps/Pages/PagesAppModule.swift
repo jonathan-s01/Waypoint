@@ -226,9 +226,7 @@ final class PagesAppModule: AppModule {
     /// end of a page.
     static func copy(holding caret: Int, in copies: [AXUIElement]) -> AXUIElement? {
         let parts: [(copy: AXUIElement, share: CFRange)] = copies.compactMap { a in
-            guard let v = a.attr("AXSharedCharacterRange"), CFGetTypeID(v) == AXValueGetTypeID() else { return nil }
-            var r = CFRange(); axValue(v, .cfRange, &r)
-            return (a, r)
+            cfRange(a.attr("AXSharedCharacterRange")).map { (a, $0) }
         }
         return (parts.first { caret >= $0.share.location && caret < $0.share.location + $0.share.length }
             ?? parts.first { caret == $0.share.location + $0.share.length })?.copy
@@ -245,22 +243,17 @@ final class PagesAppModule: AppModule {
     static func body(holding offset: Int, near text: AXUIElement) -> AXUIElement? {
         guard let layout = text.element(kAXParentAttribute)?.element(kAXParentAttribute) else { return nil }
         return bodies(in: layout).first { a in
-            guard let v = a.attr("AXSharedCharacterRange"), CFGetTypeID(v) == AXValueGetTypeID() else { return false }
-            var r = CFRange(); axValue(v, .cfRange, &r)
+            guard let r = cfRange(a.attr("AXSharedCharacterRange")) else { return false }
             return offset >= r.location && offset < r.location + r.length
         }
     }
 
     static func selection(_ e: AXUIElement?) -> CFRange? {
-        guard let e, let v = e.attr(kAXSelectedTextRangeAttribute), CFGetTypeID(v) == AXValueGetTypeID() else { return nil }
-        var r = CFRange(); axValue(v, .cfRange, &r)
-        return r
+        cfRange(e?.attr(kAXSelectedTextRangeAttribute))
     }
 
     static func caret(_ e: AXUIElement?) -> Int? {
-        guard let e, let v = e.attr(kAXSelectedTextRangeAttribute), CFGetTypeID(v) == AXValueGetTypeID() else { return nil }
-        var r = CFRange(); axValue(v, .cfRange, &r)
-        return r.location
+        selection(e)?.location
     }
 
     /// The body text the keyboard is in, if it is: the page's copy now holding the caret. (The one TurnOver met
@@ -301,8 +294,7 @@ final class PagesAppModule: AppModule {
               let r = PagesLines.lineRange(caret: caret, length: length, lastCharacter: length > 0 ? Self.text(text, length - 1, 1)?.last : nil,
                                      lineForIndex: { text.param(kAXLineForIndexParameterizedAttribute, $0 as CFNumber) as? Int },
                                      rangeForLine: { l in
-                                         guard let rv = text.param(kAXRangeForLineParameterizedAttribute, l as CFNumber), CFGetTypeID(rv) == AXValueGetTypeID() else { return nil }
-                                         var r = CFRange(); axValue(rv, .cfRange, &r); return r
+                                         cfRange(text.param(kAXRangeForLineParameterizedAttribute, l as CFNumber))
                                      }),
               let line = Self.text(text, r.location, r.length) else { return nil }
         var offset = r.location

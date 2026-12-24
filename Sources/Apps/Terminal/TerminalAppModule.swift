@@ -128,8 +128,7 @@ final class TerminalText: TurnOverObject {
         (element.param(kAXLineForIndexParameterizedAttribute, NSNumber(value: i)) as? NSNumber)?.intValue
     }
     private func lineRange(_ line: Int) -> CFRange? {
-        guard let v = element.param(kAXRangeForLineParameterizedAttribute, NSNumber(value: line)) else { return nil }
-        var r = CFRange(); axValue(v, .cfRange, &r); return r
+        cfRange(element.param(kAXRangeForLineParameterizedAttribute, NSNumber(value: line)))
     }
     private func lineText(_ line: Int) -> String? {
         guard let r = lineRange(line) else { return nil }

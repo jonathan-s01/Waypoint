@@ -470,6 +470,7 @@ public final class ScreenRecognition {
     /// The model's view in place of Vision's, in silence: rows have their kinds now ("Save, button"), so the place is
     /// kept by the control's box, not its words.
     private func merge(_ r: Result) {
+        guard r.text.length > 0 else { return }   // nothing in it: what is open stays, as for a refresh
         let here = result.flatMap { old in rowIndex(caret).map { old.rows[$0].items[0].rect } }
         result = r
         if let here, let row = r.rows.first(where: { $0.items.first?.rect == here }) { caret = row.range.location }
