@@ -142,10 +142,13 @@ public enum ToolbarKeys {
         return out
     }
 
-    /// The first control of the window outside its toolbar that can take the keyboard.
+    /// The first control of the window outside its toolbar that can take the keyboard. Asked on the main thread, so for a
+    /// second at most: a window of many rows that take no keyboard was walked whole (24 Dec 2026).
     static func firstContent(in window: AXUIElement) -> AXUIElement? {
+        let deadline = Date().addingTimeInterval(1)
         func find(_ e: AXUIElement, _ depth: Int) -> AXUIElement? {
             for c in e.elements(kAXChildrenAttribute) {
+                guard Date() < deadline else { return nil }
                 let r = c.role
                 if r == "AXToolbar" || r == "AXMenuBar" { continue }
                 var settable: DarwinBoolean = false
