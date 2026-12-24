@@ -782,6 +782,9 @@ func nvdaStoreTests() {
         check(slow.timedOut, "a program that takes too long is stopped")
         let big = ToolProcess.run(["-c", "head -c 200000 /dev/zero"], timeout: 10, tool: URL(fileURLWithPath: "/bin/sh"), limit: 1000)
         check(big.status != 0 && big.out.isEmpty, "output over the cap is refused")
+        let long = ToolProcess.run(["-c", "/usr/bin/seq 1 200000"], timeout: 20, tool: URL(fileURLWithPath: "/bin/sh"))
+        let numbers = String(decoding: long.out, as: UTF8.self).split(separator: "\n")
+        check(numbers.count == 200_000 && numbers.enumerated().allSatisfy { $1 == String($0 + 1) }, "a long answer arrives whole and in order")
         check(ToolProcess.run([], timeout: 1, tool: nil).couldNotStart, "no tool is said plainly")
     }
 }
