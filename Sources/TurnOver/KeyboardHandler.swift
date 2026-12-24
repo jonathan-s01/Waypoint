@@ -402,18 +402,15 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
         return flags.intersection(mods) == s.flags.intersection(mods)
     }
 
-    /// Coexisting, a game TurnOver leads in front (Steam's Big Picture): keys that pass go to the game's process alone,
-    /// so VoiceOver's own tap never sees them. VoiceOver took the arrows as Quick Nav, found nothing in Big Picture,
-    /// landed its cursor in Finder and brought Finder forward: "it slides off the app" (16 Oct 2026).
-    nonisolated(unsafe) static var redirectPid: pid_t?
     /// Coexisting: the app TurnOver reads in front. The arrows TurnOver lets through or sends go to it alone while
     /// VoiceOver's Quick Nav may be on, so VoiceOver never takes them: it did, and every list in TurnOver's apps went
     /// dead, VoiceOver's cursor moving silently instead (19 Oct 2026). Arrows only, and never with Command:
     /// Command Tab and the rest stay the system's (keys to the process alone broke Command Tab in a game, 16 Oct 2026).
-    nonisolated(unsafe) static var frontPid: pid_t = 0
+    /// Set on main as the app in front changes, read on the keyboard thread for every arrow.
+    nonisolated static let frontPid = Locked<pid_t>(0)
     nonisolated static func arrowTarget(code: Int64, flags: CGEventFlags) -> pid_t? {
         VoiceOverArrowRouting.target(code: code, flags: flags, coexisting: Coexist.on,
-                                     mayBeOn: ArrowQuickNav.voiceOverMayBeOn.value, front: frontPid,
+                                     mayBeOn: ArrowQuickNav.voiceOverMayBeOn.value, front: frontPid.value,
                                      menuOpen: TurnOverMenu.anyOpen.value, focused: API.focusedPid,
                                      appMenuOpen: AXHandler.anyMenuOpen.value)
     }
@@ -767,6 +764,8 @@ nonisolated final class KeyboardHandler: @unchecked Sendable {
             SayAll.stop(byGesture: true)
         }
         if let first = layerArrowHeld, first != code, let firstName = Self.arrowNames[first] {
+            // The second arrow held, repeating, is not another chord (as in quickNavArrow, 10 Dec 2026).
+            if repeating { return .some(nil) }
             layerArrowChorded = true
             quarantined.insert(code)
             onMain { Log.io("input chord \(firstName)+\(name) (review layer)"); ReviewLayerArrows.chord(firstName, name) }

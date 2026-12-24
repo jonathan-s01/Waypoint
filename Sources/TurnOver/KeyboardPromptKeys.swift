@@ -6,7 +6,7 @@ import TurnOverCore
 extension KeyboardHandler {
     nonisolated func passPromptKey(_ event: CGEvent, physicalCode: Int64, as other: Int64) -> Unmanaged<CGEvent>? {
         keypadRouter.passedToApplication(code: physicalCode)
-        return KeypadApplicationDelivery.deliverPromptDown(event, physicalCode: physicalCode, deliveredCode: other, pid: Self.redirectPid)
+        return KeypadApplicationDelivery.deliverPromptDown(event, physicalCode: physicalCode, deliveredCode: other, pid: nil)
     }
 
     nonisolated func dropsPromptRepeat(_ type: CGEventType, _ event: CGEvent) -> Bool {
