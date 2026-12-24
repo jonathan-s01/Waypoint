@@ -69,6 +69,24 @@ public enum TerminalQuiet {
     }
 }
 
+/// What a shell prompt says (pure, for the tests).
+nonisolated package enum TerminalPrompt {
+    /// What differs between two prompts: what is left when their common start and common end are taken away, in whole
+    /// names: from Audio to Audible is "Audible", not "ble" (24 Dec 2026).
+    package static func changedPart(from old: String, to new: String) -> String {
+        let o = old.trimmingCharacters(in: .whitespaces), n = new.trimmingCharacters(in: .whitespaces)
+        if o == n { return "" }
+        func boundary(_ c: Character) -> Bool { !c.isLetter && !c.isNumber && !"-_.".contains(c) }
+        var head = o.commonPrefix(with: n)
+        while let c = head.last, !boundary(c) { head.removeLast() }
+        let oRest = String(o.dropFirst(head.count)), nRest = String(n.dropFirst(head.count))
+        var tail = String(String(oRest.reversed()).commonPrefix(with: String(nRest.reversed())).reversed())
+        while let c = tail.first, !boundary(c) { tail.removeFirst() }
+        let middle = String(nRest.dropLast(tail.count)).trimmingCharacters(in: .whitespaces)
+        return middle.isEmpty ? n : middle
+    }
+}
+
 final class TerminalText: TurnOverObject {
     /// What TurnOver knows of one terminal (tab or window), kept across the fresh objects made for each event.
     final class State {
@@ -159,17 +177,6 @@ final class TerminalText: TurnOverObject {
         }
         for mark in [" %", " $", " #"] where line.hasSuffix(mark) { return line }
         return nil
-    }
-
-    /// What differs between two prompts: what is left when their common start and common end are taken away.
-    static func changedPart(from old: String, to new: String) -> String {
-        let o = old.trimmingCharacters(in: .whitespaces), n = new.trimmingCharacters(in: .whitespaces)
-        if o == n { return "" }
-        let head = o.commonPrefix(with: n)
-        let oRest = String(o.dropFirst(head.count)), nRest = String(n.dropFirst(head.count))
-        let tail = String(String(oRest.reversed()).commonPrefix(with: String(nRest.reversed())).reversed())
-        let middle = String(nRest.dropLast(tail.count)).trimmingCharacters(in: .whitespaces)
-        return middle.isEmpty ? n : middle
     }
 
     /// A line that is the shell's prompt coming back: the same start (user@host) and the same last character
@@ -288,7 +295,7 @@ final class TerminalText: TurnOverObject {
             // the folder), and only the part that changed is read: "Audible", not the whole user@host line.
             if let last = output.last, isPrompt(last) {
                 output.removeLast()
-                let changed = Self.changedPart(from: s.prompt, to: last)
+                let changed = TerminalPrompt.changedPart(from: s.prompt, to: last)
                 s.prompt = last
                 if !changed.isEmpty { output.append(changed) }
             }
