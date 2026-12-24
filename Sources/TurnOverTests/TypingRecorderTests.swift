@@ -17,6 +17,31 @@ func typingRecorderTests() {
         expect(TypingRecorder.excerpt("abc", caret: nil, length: 0), "(3 chars) abc")
         expect(TypingRecorder.excerpt("abc", caret: 9, length: 0), "(3 chars) abc")
     }
+    test("typing recorder: a caret or length no text could have is taken as unreadable, not read") {
+        for (caret, length) in [(-1, 0), (0, -1), (2, -2), (Int.max, 1), (1, Int.max), (Int.min, Int.min), (4, 0)] {
+            expect(TypingRecorder.excerpt("abc", caret: caret, length: length), "(3 chars) abc", "caret \(caret), length \(length)")
+        }
+        expect(TypingRecorder.excerpt("abc", caret: 3, length: 0), "(3 chars, caret 3) abc▮", "the very end is a place")
+        expect(TypingRecorder.excerpt("abc", caret: 1, length: 1, around: Int.max / 4), "(3 chars, caret 1+1) a▮b▮c")
+    }
+    test("typing recorder: a long text is asked for around the caret only") {
+        expect(TypingRecorder.window(caret: 5000, length: 0, total: 10_000), NSRange(location: 4940, length: 120))
+        expect(TypingRecorder.window(caret: 10, length: 5, total: 10_000), NSRange(location: 0, length: 75))
+        expect(TypingRecorder.window(caret: 10_000, length: 0, total: 10_000), NSRange(location: 9940, length: 60))
+        for (caret, length) in [(-1, 0), (0, -1), (10_001, 0), (Int.max, Int.max), (9_999, 2), (0, 9_000)] {
+            check(TypingRecorder.window(caret: caret, length: length, total: 10_000) == nil, "caret \(caret), length \(length)")
+        }
+    }
+    test("typing recorder: marks older than two days are removed, newer ones stay") {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("typing-marks-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let old = dir.appendingPathComponent("old.txt"), new = dir.appendingPathComponent("new.txt")
+        for f in [old, new] { try Data("x".utf8).write(to: f) }
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-3 * 24 * 3600)], ofItemAtPath: old.path)
+        TypingRecorder.removeOld(in: dir)
+        expect(try FileManager.default.contentsOfDirectory(atPath: dir.path), ["new.txt"])
+    }
     test("typing recorder: a mark keeps 30 seconds each side, in time order") {
         let mark = Date(timeIntervalSince1970: 1000)
         func entry(_ s: TimeInterval, _ t: String) -> TypingRecorder.Entry { .init(at: mark.addingTimeInterval(s), kind: "KEY", text: t) }
