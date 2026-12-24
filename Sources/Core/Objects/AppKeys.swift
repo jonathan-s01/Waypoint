@@ -16,6 +16,41 @@ nonisolated public enum AppKeysLogic {
         public var added: [String: [String: [String]]] = [:]
         public var removed: [String: [String: [String]]] = [:]
         public init() {}
+        /// A file with one of the two missing (edited by hand) is read for the other.
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            added = try c.decodeIfPresent([String: [String: [String]]].self, forKey: .added) ?? [:]
+            removed = try c.decodeIfPresent([String: [String: [String]]].self, forKey: .removed) ?? [:]
+        }
+
+        /// A key given to a command.
+        public mutating func give(_ key: String, to command: String, in app: String) {
+            added[app, default: [:]][command, default: []].removeAll { $0 == key }
+            added[app, default: [:]][command, default: []].append(key)
+            removed[app]?[command]?.removeAll { $0 == key }
+            tidy(command, app)
+        }
+
+        /// A key taken from a command. It is written down as taken away even when it had been given: it can be one of the
+        /// command's own as well, and forgetting only the gift brought it back at the app's next start.
+        public mutating func take(_ key: String, from command: String, in app: String) {
+            added[app]?[command]?.removeAll { $0 == key }
+            if removed[app]?[command]?.contains(key) != true { removed[app, default: [:]][command, default: []].append(key) }
+            tidy(command, app)
+        }
+
+        /// Back to the command's own keys.
+        public mutating func forget(_ command: String, in app: String) {
+            added[app]?[command] = nil; removed[app]?[command] = nil
+            tidy(command, app)
+        }
+
+        private mutating func tidy(_ command: String, _ app: String) {
+            if added[app]?[command]?.isEmpty == true { added[app]?[command] = nil }
+            if removed[app]?[command]?.isEmpty == true { removed[app]?[command] = nil }
+            if added[app]?.isEmpty == true { added[app] = nil }
+            if removed[app]?.isEmpty == true { removed[app] = nil }
+        }
     }
 
     /// The keys a command has now: its own ones minus those taken away, then the ones given.
@@ -38,17 +73,12 @@ nonisolated public enum AppKeysLogic {
 
 enum AppKeys {
     private static var file: URL { AppPaths.file("app-keys.json") }
-    private static var saved: AppKeysLogic.Saved = load()
+    private static var saved: AppKeysLogic.Saved = KeptFile.load(file, as: AppKeysLogic.Saved.self) ?? .init()
 
-    private static func load() -> AppKeysLogic.Saved {
-        guard let data = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(AppKeysLogic.Saved.self, from: data) else { return .init() }
-        return s
-    }
-
-    private static func store() {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        if let data = try? encoder.encode(saved) { try? data.write(to: file, options: .atomic) }
+    /// Writes the changes, then says `done`, or that they could not be written.
+    private static func store(saying done: String) {
+        Speech.speakMessage(KeptFile.save(saved, to: file) ? done
+            : String(localized: "the keys could not be saved. The change lasts until Waypoint restarts", comment: "Spoken message"))
     }
 
     private static func id(_ raw: String) -> String { normalizeGestureIdentifier(raw) }
@@ -111,10 +141,8 @@ enum AppKeys {
         }
         if saved.added[module.bundleIdentifier]?[s.name] != nil || saved.removed[module.bundleIdentifier]?[s.name] != nil {
             items.append(MenuItem(verbatim: String(localized: "Back to its own keys", comment: "An item in the app keys list"), .action {
-                saved.added[module.bundleIdentifier]?[s.name] = nil
-                saved.removed[module.bundleIdentifier]?[s.name] = nil
-                store()
-                Speech.speakMessage(String(localized: "its own keys again. Applies the next time \(module.appName) starts", comment: "Spoken message: %@ is the app"))
+                saved.forget(s.name, in: module.bundleIdentifier)
+                store(saying: String(localized: "its own keys again. Applies the next time \(module.appName) starts", comment: "Spoken message: %@ is the app"))
                 show(module)
             }))
         }
@@ -165,27 +193,17 @@ enum AppKeys {
                 show(module); return
             }
             let k = id(UserGestures.storedIdentifier(of: g))
-            let b = module.bundleIdentifier
-            saved.added[b, default: [:]][s.name, default: []].removeAll { $0 == k }
-            saved.added[b, default: [:]][s.name, default: []].append(k)
-            saved.removed[b]?[s.name]?.removeAll { $0 == k }
-            store()
+            saved.give(k, to: s.name, in: module.bundleIdentifier)
             module.bindGesture(k, to: s.name)
-            Speech.speakMessage(String(localized: "\(g.displayName) now does \(s.description). Saved", comment: "A key given to a command: the key, the command"))
+            store(saying: String(localized: "\(g.displayName) now does \(s.description). Saved", comment: "A key given to a command: the key, the command"))
             show(module)
         }
     }
 
     private static func takeAway(_ k: String, from s: Script, _ module: AppModule) {
-        let b = module.bundleIdentifier
-        if saved.added[b]?[s.name]?.contains(k) == true {
-            saved.added[b]?[s.name]?.removeAll { $0 == k }
-        } else {
-            saved.removed[b, default: [:]][s.name, default: []].append(k)
-        }
-        store()
+        saved.take(k, from: s.name, in: module.bundleIdentifier)
         module.unbindGesture(k, from: s.name)
-        Speech.speakMessage(String(localized: "\(UserGestures.spoken(k)) no longer does \(s.description). Saved", comment: "A key taken from a command: the key, the command"))
+        store(saying: String(localized: "\(UserGestures.spoken(k)) no longer does \(s.description). Saved", comment: "A key taken from a command: the key, the command"))
     }
 
     // MARK: The user's own keys

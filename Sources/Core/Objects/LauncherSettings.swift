@@ -52,10 +52,11 @@ public enum LauncherSettings {
                 Speech.speakMessage(String(localized: "The \(b.key) key is already used in this layer; nothing changed", comment: "Spoken message: %@ is a key"))
                 return
             }
-            if let old, old != b.key { store.remove(key: old, layer: layer) }
-            if !store.set(b, layer: layer) { Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message")) }
+            if !(old.map { store.move(from: $0, to: b, layer: layer) } ?? store.set(b, layer: layer)) { Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message")) }
         case "delete":
-            if let k = patch["key"] as? String { store.remove(key: k, layer: layer) }
+            if let k = patch["key"] as? String, store.table.binding(layer: layer, key: k) != nil, !store.remove(key: k, layer: layer) {
+                Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message"))
+            }
         case "reset":
             if !store.resetToDefaults() { Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message")) }
         case "reload":

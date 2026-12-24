@@ -104,16 +104,17 @@ enum Hub {
     private static var file: URL { AppPaths.file("hub-bookmarks.json") }
 
     static func loadBookmarks() {
-        guard let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode([Bookmark].self, from: data) else { return }
+        guard let saved = KeptFile.load(file, as: [Bookmark].self) else { return }
         bookmarks = saved
         syncBookmarks()
     }
 
-    private static func saveBookmarks() {
+    /// False when it could not be written, which has then been said: the caller does not say it was done.
+    private static func saveBookmarks() -> Bool {
         syncBookmarks()
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        if let data = try? encoder.encode(bookmarks) { try? data.write(to: file, options: .atomic) }
+        let ok = KeptFile.save(bookmarks, to: file)
+        if !ok { Speech.speakMessage(String(localized: "the bookmarks could not be saved. The change lasts until Waypoint restarts", comment: "Spoken message")) }
+        return ok
     }
 
     private static func syncBookmarks() {
@@ -138,7 +139,9 @@ enum Hub {
             return
         }
         Speech.speakMessage(String(localized: "opening \(b.name)", comment: "Spoken message"))
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, _ in }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+            if let error { onMain { Speech.speakMessage(String(localized: "could not open \(b.name): \(error.localizedDescription)", comment: "An app could not open: the app, then why")) } }
+        }
     }
 
     /// The bookmarks list: the first row bookmarks the app in front; each bookmark below can be removed.
@@ -154,7 +157,7 @@ enum Hub {
             items.append(MenuItem(verbatim: b.name, .submenu {
                 [MenuItem(verbatim: String(localized: "Remove \(b.name)", comment: "A hub choice"), .action {
                     bookmarks.removeAll { $0 == b }
-                    saveBookmarks()
+                    guard saveBookmarks() else { return }
                     Speech.speakMessage(String(localized: "removed \(b.name)", comment: "Spoken message"))
                 })]
             }))
@@ -169,7 +172,7 @@ enum Hub {
             let clean = text.trimmingCharacters(in: .whitespaces)
             bookmarks.removeAll { $0.name == clean }
             bookmarks.append(Bookmark(name: clean, bundle: bundle))
-            saveBookmarks()
+            guard saveBookmarks() else { return }
             let letter = HubLogic.letter(of: clean)
             let shared = entries.filter { $0.key == letter }.count > 1
             Speech.speakMessage(letter.isEmpty ? String(localized: "bookmarked \(clean). It has no letter", comment: "Spoken message")

@@ -16,18 +16,10 @@ enum TypeThrough {
     static let defaultsKey = "waypoint.typeThrough.fields"
     static let commandKey = "kb:turnover+command+shift+enter"
 
-    private static var loaded: [String: TypeThroughLogic.Place]?
+    private static let kept = RememberedTable<TypeThroughLogic.Place>(key: defaultsKey)
     private static var table: [String: TypeThroughLogic.Place] {
-        get {
-            if let loaded { return loaded }
-            let t = UserDefaults.standard.data(forKey: defaultsKey).flatMap { try? JSONDecoder().decode([String: TypeThroughLogic.Place].self, from: $0) } ?? [:]
-            loaded = t
-            return t
-        }
-        set {
-            loaded = newValue
-            if let data = try? JSONEncoder().encode(newValue) { UserDefaults.standard.set(data, forKey: defaultsKey) }
-        }
+        get { kept.value }
+        set { kept.value = newValue }
     }
 
     /// The field the mode is on for.

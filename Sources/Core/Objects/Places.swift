@@ -33,23 +33,13 @@ enum Places {
     }
 
     private static func load() -> [PlaceRecord] {
-        let url = AppPaths.file(fileName)
-        guard let data = try? Data(contentsOf: url) else { return [] }
-        if let list = PlacesLogic.decode(data) { return list }
-        // A file this version cannot read is kept aside, not overwritten by the next bookmark.
-        let aside = url.deletingLastPathComponent().appendingPathComponent("places.unreadable.json")
-        try? FileManager.default.removeItem(at: aside)
-        try? FileManager.default.moveItem(at: url, to: aside)
-        Log.io("places: \(fileName) could not be read; kept as places.unreadable.json")
-        return []
+        KeptFile.load(AppPaths.file(fileName), decode: PlacesLogic.decode) ?? []
     }
 
     @discardableResult
     private static func save(_ list: [PlaceRecord]) -> Bool {
         stored = list
-        guard let data = PlacesLogic.encode(list) else { return false }
-        do { try data.write(to: AppPaths.file(fileName), options: .atomic); return true }
-        catch { Log.io("places: could not write \(fileName): \(error.localizedDescription)"); return false }
+        return KeptFile.save(PlacesLogic.encode(list), to: AppPaths.file(fileName))
     }
 
     private static func off() {

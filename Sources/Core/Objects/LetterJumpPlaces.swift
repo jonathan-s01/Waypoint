@@ -49,26 +49,15 @@ public enum LetterJumpPlaces {
         let on = !(choice(places, in: table) ?? true)
         var t = table
         t[places[0].key] = Place(on: on, at: now)
-        if t.count > limit {
-            for k in t.sorted(by: { $0.value.at < $1.value.at }).prefix(t.count - limit).map(\.key) { t[k] = nil }
-        }
-        return (t, on, places[0].scope)
+        return (RememberedTableLogic.trimmed(t, limit: limit, by: \.at), on, places[0].scope)
     }
 
     // MARK: Where the keyboard is
 
-    private static var loaded: [String: Place]?
+    private static let kept = RememberedTable<Place>(key: defaultsKey)
     private static var table: [String: Place] {
-        get {
-            if let loaded { return loaded }
-            let t = UserDefaults.standard.data(forKey: defaultsKey).flatMap { try? JSONDecoder().decode([String: Place].self, from: $0) } ?? [:]
-            loaded = t
-            return t
-        }
-        set {
-            loaded = newValue
-            if let data = try? JSONEncoder().encode(newValue) { UserDefaults.standard.set(data, forKey: defaultsKey) }
-        }
+        get { kept.value }
+        set { kept.value = newValue }
     }
 
     private static func here() -> [(key: String, scope: Scope)] {
