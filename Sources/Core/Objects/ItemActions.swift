@@ -43,6 +43,12 @@ public enum ItemActions {
 
     private static var generation = 0
 
+    /// How long looking through one item for its actions, buttons and menu may take. These are questions to the
+    /// application on the main thread, and a slow one with a big item held up everything the reader does; past this the
+    /// list has what was found by then.
+    private static let lookTime: TimeInterval = 0.7
+    private static func soon() -> Date { Date().addingTimeInterval(lookTime) }
+
     public static func open() {
         // A chat app's own message list keeps its own actions (WhatsApp, Messages).
         if GlobalCommands.contextMenuHandler?() == true { return }
@@ -199,10 +205,11 @@ public enum ItemActions {
     /// The buttons of the nearest container that has a few: climbing from the text, the first ancestor holding 1 to
     /// 15 buttons is the message (more is the whole conversation, or the page).
     static func nearbyButtons(from at: AXUIElement, root: AXUIElement) -> [(element: AXUIElement, title: String)] {
+        let deadline = soon()
         var e = at.element(kAXParentAttribute); var hops = 0
-        while let x = e, hops < 8, !x.isSame(root) {
+        while let x = e, hops < 8, Date() < deadline, !x.isSame(root) {
             if x.string(kAXSubroleAttribute)?.hasPrefix("AXLandmark") == true { return [] }
-            let found = buttons(in: x)
+            let found = buttons(in: x, by: deadline)
             if found.count > 15 { return [] }
             if !found.isEmpty { return found }
             e = x.element(kAXParentAttribute); hops += 1
@@ -210,10 +217,10 @@ public enum ItemActions {
         return []
     }
 
-    private static func buttons(in root: AXUIElement) -> [(element: AXUIElement, title: String)] {
+    private static func buttons(in root: AXUIElement, by deadline: Date) -> [(element: AXUIElement, title: String)] {
         var out: [(element: AXUIElement, title: String)] = []
         var queue: [(AXUIElement, Int)] = [(root, 0)]; var visited = 0
-        while !queue.isEmpty, visited < 400, out.count <= 15 {
+        while !queue.isEmpty, visited < 400, out.count <= 15, Date() < deadline {
             let (x, depth) = queue.removeFirst(); visited += 1
             if buttonRoles.contains(x.role) {
                 let name = title(of: x)
@@ -231,7 +238,9 @@ public enum ItemActions {
     /// The item's actions and its parts' named ones (a notification's Close and Show, a message's reactions).
     static func ownActions(of e: AXUIElement) -> [(owner: AXUIElement, action: String, title: String)] {
         var found: [(owner: AXUIElement, action: String, title: String)] = []
+        let deadline = soon()
         func collect(_ x: AXUIElement, _ depth: Int) {
+            guard depth == 0 || Date() < deadline else { return }
             var names: CFArray?
             AXUIElementCopyActionNames(x, &names)
             for a in ((names as? [String]) ?? []) {
@@ -252,6 +261,7 @@ public enum ItemActions {
     /// its middle. Never a right click on a whole window or page, which would open whatever is under its centre.
     static func menuSources(for e: AXUIElement) -> [MenuSource] {
         var out: [MenuSource] = []
+        let deadline = soon()
         var names: CFArray?
         AXUIElementCopyActionNames(e, &names)
         if ((names as? [String]) ?? []).contains("AXShowMenu") { out.append(.showMenu(e)) }
@@ -259,7 +269,7 @@ public enum ItemActions {
         // click at the group's centre opened the folder's menu instead (9 Nov 2026, macOS 27).
         else if let part = fillingPartWithMenu(of: e) { out.append(.showMenu(part)) }
         var queue: [(AXUIElement, Int)] = e.elements(kAXChildrenAttribute).map { ($0, 1) }; var visited = 0
-        while !queue.isEmpty, visited < 120 {
+        while !queue.isEmpty, visited < 120, Date() < deadline {
             let (x, depth) = queue.removeFirst(); visited += 1
             if ["AXMenuButton", "AXPopUpButton"].contains(x.role) { out.append(.pressButton(x)); break }
             if depth < 3 { queue.append(contentsOf: x.elements(kAXChildrenAttribute).map { ($0, depth + 1) }) }
@@ -274,7 +284,8 @@ public enum ItemActions {
     static func fillingPartWithMenu(of e: AXUIElement) -> AXUIElement? {
         guard let f = TurnOverObject.frame(e), f.width > 0, f.height > 0 else { return nil }
         var queue: [(AXUIElement, Int)] = e.elements(kAXChildrenAttribute).prefix(20).map { ($0, 1) }
-        while !queue.isEmpty {
+        let deadline = soon()
+        while !queue.isEmpty, Date() < deadline {
             let (x, depth) = queue.removeFirst()
             var names: CFArray?
             AXUIElementCopyActionNames(x, &names)
@@ -331,8 +342,9 @@ public enum ItemActions {
     }
 
     /// The menu's items, through the groups some pages put them in; separators (no title) left out.
-    /// With `readSubmenus`, each submenu's items are read too (three levels), for a list that browses them.
-    static func menuItems(_ menu: AXUIElement, readSubmenus: Bool = false, level: Int = 0) -> [(element: AXUIElement, item: Harvested)] {
+    /// With `readSubmenus`, each submenu's items are read too (three levels), for a list that browses them, until
+    /// `deadline`; a submenu not read by then is still listed, and opens in the app.
+    static func menuItems(_ menu: AXUIElement, readSubmenus: Bool = false, level: Int = 0, deadline: Date = Date().addingTimeInterval(1.5)) -> [(element: AXUIElement, item: Harvested)] {
         var out: [(element: AXUIElement, item: Harvested)] = []
         func walk(_ x: AXUIElement, _ depth: Int) {
             for c in x.elements(kAXChildrenAttribute) {
@@ -340,7 +352,7 @@ public enum ItemActions {
                     let t = title(of: c)
                     guard !t.isEmpty else { continue }
                     let sub = c.elements(kAXChildrenAttribute).first { $0.role == "AXMenu" }
-                    let kids = (readSubmenus && level < 3) ? sub.map { menuItems($0, readSubmenus: true, level: level + 1).map(\.item) } ?? [] : []
+                    let kids = (readSubmenus && level < 3 && Date() < deadline) ? sub.map { menuItems($0, readSubmenus: true, level: level + 1, deadline: deadline).map(\.item) } ?? [] : []
                     out.append((c, Harvested(title: t, enabled: (c.attr(kAXEnabledAttribute) as? Bool) ?? true, submenu: sub != nil, children: kids)))
                 } else if depth < 3, c.role != "AXMenu" { walk(c, depth + 1) }
             }

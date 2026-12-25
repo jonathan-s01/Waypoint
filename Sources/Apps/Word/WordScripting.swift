@@ -40,6 +40,50 @@ nonisolated package final class WordAutomationState: Sendable {
     }
 }
 
+/// Word's answers about a paragraph and its font, in words. Nil when Word gave none (no answer in time) or the
+/// selection mixes them (missing value or 9999999): the report after a key said "left aligned" or "track changes off"
+/// for both (24 Dec 2026).
+nonisolated package enum WordAnswers {
+    /// Spaces taken out: "line space1 pt5" and "line space 1pt5" both seen.
+    private static func folded(_ raw: String) -> String? {
+        let v = raw.lowercased().replacingOccurrences(of: " ", with: "")
+        return v.isEmpty || v.contains("missing") || v.contains("9999999") ? nil : v
+    }
+    package static func number(_ raw: String) -> Double? {
+        guard folded(raw) != nil else { return nil }
+        return Double(raw.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    }
+    package static func alignment(_ raw: String) -> String? {
+        guard let a = folded(raw) else { return nil }
+        return a.contains("center") ? TextFormat.word("centred") : a.contains("right") ? TextFormat.word("right aligned")
+            : a.contains("distribute") ? TextFormat.word("distributed") : a.contains("justify") ? TextFormat.word("justified")
+            : a.contains("left") ? TextFormat.word("left aligned") : nil
+    }
+    package static func lineSpacing(rule: String, points: String) -> String? {
+        guard let l = folded(rule) else { return nil }
+        let size = number(points)
+        let said = size.map { $0 == $0.rounded() ? String(format: "%.0f", $0) : String(format: "%.1f", $0) }
+        if l.contains("double") { return TextFormat.word("double spacing") }
+        if l.contains("1pt5") || l.contains("onepointfive") || l.contains("oneandahalf") { return TextFormat.word("1.5 line spacing") }
+        if l.contains("single") { return TextFormat.word("single spacing") }
+        if l.contains("atleast") { return said.map { String(localized: "line spacing at least \($0) points", comment: "Paragraph line spacing: %@ is the size") } ?? TextFormat.word("line spacing at least") }
+        if l.contains("exactly") { return said.map { String(localized: "line spacing exactly \($0) points", comment: "Paragraph line spacing: %@ is the size") } ?? TextFormat.word("exact line spacing") }
+        if l.contains("multiple"), let size {
+            let lines = size / 12
+            return String(localized: "line spacing \(lines == lines.rounded() ? String(format: "%.0f", lines) : String(format: "%.2g", lines)) lines", comment: "Paragraph line spacing in lines: %@ is how many")
+        }
+        return nil
+    }
+    package static func trackChanges(_ raw: String) -> String? {
+        switch raw {
+        case "true": return String(localized: "track changes on", comment: "Spoken message")
+        case "false": return String(localized: "track changes off", comment: "Spoken message")
+        default: return nil
+        }
+    }
+    static var none: String { String(localized: "not available", comment: "Spoken message") }
+}
+
 final class WordScript {
     private let queue = DispatchQueue(label: "turnover.wordscript", qos: .userInitiated)
 
@@ -177,7 +221,7 @@ final class WordScript {
         }
     }
 
-    struct FontState { let bold: Bool; let italic: Bool; let underline: Bool; let size: Int }
+    struct FontState { let bold: Bool; let italic: Bool; let underline: Bool; let size: Double? }
     func fontState(_ report: @escaping @MainActor (FontState) -> String) {
         queue.async {
             let r = self.run("""
@@ -187,58 +231,38 @@ final class WordScript {
             end tell
             """)
             let p = (r ?? "").components(separatedBy: "|")
-            guard p.count >= 4 else { return }
-            let state = FontState(bold: p[0] == "true", italic: p[1] == "true", underline: !(p[2].contains("none") || p[2] == "false"), size: Int(Double(p[3]) ?? 0))
+            guard p.count >= 4 else { DispatchQueue.main.async { Speech.speakMessage(WordAnswers.none) }; return }
+            let state = FontState(bold: p[0] == "true", italic: p[1] == "true", underline: !(p[2].contains("none") || p[2] == "false"), size: WordAnswers.number(p[3]))
             DispatchQueue.main.async { Speech.speakMessage(report(state)) }
         }
     }
     func alignment() {
         queue.async {
             let r = self.run("tell application \"Microsoft Word\" to return (alignment of paragraph format of selection) as text") ?? ""
-            let words = r.contains("center") ? TextFormat.word("centred") : r.contains("right") ? TextFormat.word("right aligned") : r.contains("justify") ? TextFormat.word("justified") : TextFormat.word("left aligned")
-            DispatchQueue.main.async { Speech.speakMessage(words) }
+            DispatchQueue.main.async { Speech.speakMessage(WordAnswers.alignment(r) ?? WordAnswers.none) }
         }
     }
     func lineSpacing() {
-        queue.async {
-            let r = self.run("tell application \"Microsoft Word\" to return (line spacing rule of paragraph format of selection) as text") ?? ""
-            let words = r.contains("double") ? TextFormat.word("double spacing") : r.contains("1pt5") || r.contains("one and a half") ? TextFormat.word("1.5 line spacing")
-                : r.contains("single") ? TextFormat.word("single spacing") : String(localized: "line spacing \(r)", comment: "Word's line spacing rule, as Word names it")
-            DispatchQueue.main.async { Speech.speakMessage(words) }
-        }
+        queue.async { let words = self.spacingWords() ?? WordAnswers.none; DispatchQueue.main.async { Speech.speakMessage(words) } }
+    }
+    nonisolated private func spacingWords() -> String? {
+        let rule = run("tell application \"Microsoft Word\" to return (line spacing rule of paragraph format of selection) as text") ?? ""
+        let points = run("tell application \"Microsoft Word\" to return (line spacing of paragraph format of selection) as text") ?? ""
+        return WordAnswers.lineSpacing(rule: rule, points: points)
     }
     /// Alignment and line spacing in words, for the detailed formatting report (VO-T twice; a tester): Word
     /// doesn't give them to accessibility.
     func paragraphFormat(_ completion: @escaping @MainActor (String) -> Void) {
         queue.async {
             let a = self.run("tell application \"Microsoft Word\" to return (alignment of paragraph format of selection) as text") ?? ""
-            let l = self.run("tell application \"Microsoft Word\" to return (line spacing rule of paragraph format of selection) as text") ?? ""
-            let pts = self.run("tell application \"Microsoft Word\" to return (line spacing of paragraph format of selection) as text") ?? ""
-            // Word's words, spaces taken out ("line space1 pt5" and "line space 1pt5" both seen); a selection of
-            // paragraphs that differ comes back as missing value or 9999999 (code review, 13 Oct: raw values were said).
-            let aw = a.lowercased().replacingOccurrences(of: " ", with: ""), lw = l.lowercased().replacingOccurrences(of: " ", with: "")
-            func mixed(_ v: String) -> Bool { v.isEmpty || v.contains("missing") || v.contains("9999999") }
-            let align = mixed(aw) ? "" : aw.contains("center") ? TextFormat.word("centred") : aw.contains("right") ? TextFormat.word("right aligned")
-                : aw.contains("distribute") ? TextFormat.word("distributed") : aw.contains("justify") ? TextFormat.word("justified") : aw.contains("left") ? TextFormat.word("left aligned") : ""
-            let points = Double(pts.replacingOccurrences(of: ",", with: ".")).map { $0 == $0.rounded() ? String(Int($0)) : String(format: "%.1f", $0) }
-            let space: String
-            if mixed(lw) { space = "" }
-            else if lw.contains("double") { space = TextFormat.word("double spacing") }
-            else if lw.contains("1pt5") || lw.contains("onepointfive") { space = TextFormat.word("1.5 line spacing") }
-            else if lw.contains("single") { space = TextFormat.word("single spacing") }
-            else if lw.contains("atleast") { space = points.map { String(localized: "line spacing at least \($0) points", comment: "Paragraph line spacing: %@ is the size") } ?? TextFormat.word("line spacing at least") }
-            else if lw.contains("exactly") { space = points.map { String(localized: "line spacing exactly \($0) points", comment: "Paragraph line spacing: %@ is the size") } ?? TextFormat.word("exact line spacing") }
-            else if lw.contains("multiple"), let p = Double(pts.replacingOccurrences(of: ",", with: ".")) {
-                let lines = p / 12; space = String(localized: "line spacing \(lines == lines.rounded() ? String(Int(lines)) : String(format: "%.2g", lines)) lines", comment: "Paragraph line spacing in lines: %@ is how many")
-            } else { space = "" }
-            let words = [align, space].filter { !$0.isEmpty }.joined(separator: ", ")
+            let words = [WordAnswers.alignment(a), self.spacingWords()].compactMap { $0 }.joined(separator: ", ")
             DispatchQueue.main.async { completion(words) }
         }
     }
     func trackChanges() {
         queue.async {
             let r = self.run("tell application \"Microsoft Word\" to return (track revisions of active document) as text") ?? ""
-            DispatchQueue.main.async { Speech.speakMessage(r == "true" ? String(localized: "track changes on", comment: "Spoken message") : String(localized: "track changes off", comment: "Spoken message")) }
+            DispatchQueue.main.async { Speech.speakMessage(WordAnswers.trackChanges(r) ?? WordAnswers.none) }
         }
     }
     struct Comment { let author: String; let text: String; let start: Int }
@@ -258,8 +282,9 @@ final class WordScript {
             """) ?? ""
             let list = r.split(separator: "\n").compactMap { line -> Comment? in
                 let p = line.components(separatedBy: "\t")
-                guard p.count >= 3, let start = Int(p[2]) else { return nil }
-                return Comment(author: p[0], text: p[1], start: start)
+                // The comment's own words can hold a tab; the author is first and the place last.
+                guard p.count >= 3, let start = Int(p[p.count - 1]) else { return nil }
+                return Comment(author: p[0], text: p[1..<(p.count - 1)].joined(separator: " "), start: start)
             }
             DispatchQueue.main.async { completion(list) }
         }

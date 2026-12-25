@@ -143,7 +143,13 @@ public enum LetterJump {
         let hit = target(count: all.count, current: current, text: q.text, cycling: q.cycling,
                          name: { label(of: all[$0]) }, expired: { Date().timeIntervalSince(started) > deadline })
         guard let i = hit else {
-            if Date().timeIntervalSince(started) > deadline { Log.io("letter jump: gave up after \(deadline) s in \(all.count) items") }
+            // Out of time is not an answer: something further on may well start with it.
+            if Date().timeIntervalSince(started) > deadline {
+                Log.io("letter jump: gave up after \(deadline) s in \(all.count) items")
+                Tones.edge()
+                Speech.speakMessage(String(localized: "Looking for \(q.text) took too long", comment: "Spoken message: %@ is the letters typed; the list was not searched to its end"))
+                return
+            }
             Log.io("letter jump: nothing starts with \(q.text) in \(all.count) items")
             Tones.edge()
             Speech.speakMessage(String(localized: "Nothing starts with \(q.text)", comment: "Spoken message: %@ is the letters typed"))

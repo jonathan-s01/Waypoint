@@ -129,6 +129,7 @@ public enum Launcher {
         d.set(NSNumber(value: h.hold1), forKey: hold1Key)
         d.set(NSNumber(value: h.hold2), forKey: hold2Key)
         Log.io("launcher: hold 1 \(h.hold1), hold 2 \(h.hold2)")
+        SettingsBridge.refreshWindow()   // it went on showing the old keys: the window is in front all the while
     }
 
     static func resetKeys() {

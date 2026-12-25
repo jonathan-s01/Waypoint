@@ -562,7 +562,7 @@ final class LeadWatcher {
                 guard let self, self.gameActivations.visit?.arrived == visit.arrived,
                       self.gameActivations.lastRequest == requested,
                       let front = NSWorkspace.shared.frontmostApplication,
-                      front != visit.app, KeyboardHandler.frontPid != front.processIdentifier else { return }
+                      front != visit.app, KeyboardHandler.frontPid.value != front.processIdentifier else { return }
                 self.appActivated(front)
             }
             return true
@@ -661,9 +661,7 @@ final class LeadWatcher {
         if Coexist.on, gameAtToggle != nil, LeadPolicy.turnsVoiceOverOff(bundle: bundle), shouldLead(bundle) {
             gameAtToggle = app   // Steam → Big Picture → game shares one off switch and the original six-second window.
         }
-        // Keys sent to the game's process alone trapped Command Tab in Big Picture (16 Oct 2026).
-        KeyboardHandler.redirectPid = nil
-        KeyboardHandler.frontPid = app.processIdentifier
+        KeyboardHandler.frontPid.value = app.processIdentifier
         KeyboardHandler.frontAppEpoch.value &+= 1   // drop partial keyboard chords on an app switch
         // TurnOver's own windows (the update window, alerts) are VoiceOver's: TurnOver does not read itself. A menu-bar
         // app is not a regular one, so it is let through here by name; it went unread (5 Oct 2026, the update window).
@@ -806,7 +804,7 @@ final class LeadWatcher {
         decide: { [unowned self] unsettled in
             guard let front = NSWorkspace.shared.frontmostApplication else { return }
             // Only if the front app's routing is already set (an activation for it was seen): else it decides itself.
-            guard KeyboardHandler.frontPid == front.processIdentifier else { self.appActivated(front); return }
+            guard KeyboardHandler.frontPid.value == front.processIdentifier else { self.appActivated(front); return }
             let own = front.bundleIdentifier == Bundle.main.bundleIdentifier
             let directKey = InputManager.directKey(bundle: front.bundleIdentifier, name: front.localizedName)
             let direct = front.activationPolicy == .regular && config.applications.directApps.contains(directKey)

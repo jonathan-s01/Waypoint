@@ -690,7 +690,8 @@ final class SettingsAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             // Let Escape cancel field editing or dismiss a menu before closing the window.
-            guard let window = NSApp.keyWindow,
+            // A sheet (a launcher key being edited, a question) has its own Cancel.
+            guard let window = NSApp.keyWindow, window.sheetParent == nil, window.attachedSheet == nil,
                   SettingsEscape.closesWindow(keyCode: event.keyCode, modifiers: event.modifierFlags,
                     editing: window.firstResponder is NSText, menuOpen: NSApp.mainMenu?.highlightedItem != nil) else { return event }
             window.performClose(nil)
@@ -720,7 +721,11 @@ struct TurnOverSettingsApp: App {
         UserDefaults.standard.set(2, forKey: "AppleKeyboardUIMode")
     }
     var body: some Scene {
-        WindowGroup("Waypoint Settings") { ContentView().environmentObject(model) }
+        WindowGroup("Waypoint Settings") {
+            // Coming back to the window: what was changed meanwhile by key or menu, or the next change here undoes it.
+            ContentView().environmentObject(model)
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.ask() }
+        }
             .windowResizability(.contentSize)
     }
 }

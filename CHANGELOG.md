@@ -121,6 +121,52 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
 - Typing: letters stopped being spoken in a text field (GitHub Copilot's message box) when a background app (Siri AI,
   Notification Centre) held the focus while the keys went to the app in front. The field that is moving after each key
   now takes the focus, as it already did when the held element was in the same app. Not yet tried by ear.
+- A review of all of Waypoint's own code (24 Dec 2026). None of it has been tried by ear yet:
+  - Two crashes: an app that gives an impossible caret position, or an impossible place on the screen, no longer ends
+    Waypoint.
+  - Typing a letter in the middle of a line no longer reads out the rest of the line as if it were a hint.
+  - Bookmarks, hub places and app keys: a file that cannot be read is kept to one side, where it was written over. If
+    something cannot be saved, you hear so. A key taken away from a command stays away after a restart.
+  - Your place in an app is kept for each of its windows after a restart, and is noted without holding up the next app.
+  - Mouse clicks no longer wait while Waypoint is busy. The off and on key works as soon as the permission is given.
+  - Outlook's calendar: two events with the same title on one day are two stops. N says if no new event opened, and J
+    closes the pop-up when the event has no Join button.
+  - A list opened from search results is a plain list: typing in it searched the old results.
+  - The actions menu, the window list and the letter jump stop looking after a set time. A window list cut short says
+    so, and a letter jump that ran out of time says that, not that nothing starts with the letter.
+  - Less work at each key in chat boxes and long documents, and in Skim. The first opening of Anywhere is quicker.
+  - The 30 seconds of typing kept for a marked moment: nothing is kept while a password field has the keyboard, only
+    your own account can open the files, and old ones are removed when Waypoint starts.
+- A second review, of the whole program with TurnOver's own code (24 Dec 2026). None of it has been tried by ear yet:
+  - Several crashes: odd answers from an app (a list that got shorter, a value that is no number, an impossible place in
+    the text), VO-F3 on some text, Up in a page's own menu, and a finger the trackpad reported twice.
+  - Undoing the copy of VoiceOver's settings puts back everything but the Commander keys. The copied voice went on
+    speaking, and links, misspellings, text attributes and punctuation stayed as copied.
+  - A password typed from the tools panel or the window list is no longer said aloud, letter by letter: the field gets
+    the keyboard instead.
+  - The instructions for an AI making a plugin name Waypoint's own plugin tool, not one inside TurnOver.app.
+  - Only an app you chose in Waypoint can have keys tried in it by an AI making a plugin. Another program could add one.
+  - Terminal, with its speech on, says the whole name of the folder you changed to, where it could say only its end.
+  - Less work in the background in Claude and other chat apps, on each arrow press in media apps, and on Tab in Finder
+    with its sidebar hidden.
+  - Restart leaves Waypoint running if the new copy cannot start. A plugin update that fails keeps the old version.
+  - Word: with no tracked changes, moving to the next one says so, where it said there was no spelling error.
+  - A held arrow in the review layer's chord does its command once. A phrase that could not be saved says so.
+  - `build.sh`: an install that fails keeps the reader that was there.
+  - Word: a question Word did not answer is not said as "left aligned" or "off", and half a font size is said. In a long
+    document, the previous misspelling or tracked change is the one before the caret.
+  - Kindle: an arrow held at the end of a page turns one page.
+  - Calendar and Outlook: the event you saved or opened is found by its whole title, not another that starts the same.
+    A week's move in Calendar's Day view goes the whole week.
+  - Pages: two headings one after the other are both found. The arrows and Escape are a dialog's own again while a table
+    was being read.
+  - Mail: two quick arrows no longer read a message a second time.
+  - Settings: opening the window keeps the profile of the app you came from, and it shows what is in use when you come
+    back to it. Copying VoiceOver's settings changes the voice when a natural voice was speaking.
+  - Find in a text you are editing finds a word right at the caret, and in a large window says when it ran out of time.
+  - NVDA+F10 twice copies the text it selected. A mouse button held by a command is let go when Waypoint quits.
+  - Steam: pages opened later are read, "top" and "bottom" are heard, and Restart Steam waits until Steam has quit.
+
 ## 2.0, build 25.3
 
 ### New to try

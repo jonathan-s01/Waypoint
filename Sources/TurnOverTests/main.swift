@@ -38,6 +38,9 @@ Recipes.load(builtIn: URL(fileURLWithPath: #filePath).deletingLastPathComponent(
 Speech.sink = { _ in }
 
 pureTests()
+appEndedTests()
+pluginFilesTests()
+oddAnswersTests()
 finderQuickLookTests()
 finderSortTests()
 listReloadTests()
@@ -154,6 +157,7 @@ windowListTests()
 recipeEditorTests()
 appKeysTests()
 focusStoreTests()
+keptFileTests()
 launcherTests()
 volumeTests()
 pluginTests()

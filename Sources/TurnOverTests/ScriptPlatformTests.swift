@@ -248,6 +248,8 @@ func scriptPlatformTests() {
         fire(plugins, .gainFocus, el(notes)); settle(0.3)
         expect(apps(), baseline + 2, "back in an app it is told again")
         expect(mac.stored()["last"] as? String, "Notes", "and hears the focus")
+        plugins.checkQuit()   // some app quit
+        check(ready(entry), "an app quitting does not end it")
     }
 
     test("script platform: every request of an everywhere script is judged against the app really in front") {

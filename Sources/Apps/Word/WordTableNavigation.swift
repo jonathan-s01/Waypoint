@@ -56,6 +56,7 @@ extension WordAppModule {
                 let doc = WordDocument(element: page)
                 guard let s = doc.script(named: name) else { Tones.edge(); Speech.speakMessage(String(localized: "not in a document", comment: "Spoken message")); return }
                 Log.io("Word: \(name) from a table cell, through the page")
+                WordTableCell.last = nil   // as for a table: kept, the next arrow went back into the table (24 Dec 2026)
                 s.handler(g)
             }
         }

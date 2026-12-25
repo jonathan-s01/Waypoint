@@ -336,6 +336,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HandOver.shutdown.begin()   // first: no hand-over may turn VoiceOver off from here on (18 Nov 2026)
         ScreenCurtain.off()   // macOS would restore the displays anyway; say so in the log
         app?.shutDown()   // the tap first: nothing of TurnOver's takes a key once it is going
+        NVDAMouse.releaseAll()
         KeypadApplicationDelivery.finishForExit()
         // TurnOver gone: VoiceOver comes back so the user is never left with no speech (the guide promised it;
         // quitting used to leave VoiceOver off, 3 Oct 2026).

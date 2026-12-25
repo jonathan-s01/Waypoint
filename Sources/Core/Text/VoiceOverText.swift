@@ -13,8 +13,7 @@ extension VoiceOverKeysPlugin {
         let n = caret.storyLength()
         var target = last ? n : 0
         var unit: TextUnit = .line
-        if visible, let v = f.element.attr(kAXVisibleCharacterRangeAttribute), CFGetTypeID(v) == AXValueGetTypeID() {
-            var r = CFRange(); axValue(v, .cfRange, &r)
+        if visible, let r = cfRange(f.element.attr(kAXVisibleCharacterRangeAttribute)) {
             target = last ? max(r.location, r.location + r.length - 1) : r.location
             unit = .word
         }

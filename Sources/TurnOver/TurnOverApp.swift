@@ -226,7 +226,20 @@ final class TurnOverApp {
                 let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/open"); p.arguments = ["-n", Bundle.main.bundlePath]
                 try? FileManager.default.createDirectory(at: AppPaths.file("restarting").deletingLastPathComponent(), withIntermediateDirectories: true)
                 FileManager.default.createFile(atPath: AppPaths.file("restarting").path, contents: nil)
-                try? p.run(); Thread.sleep(forTimeInterval: 0.5); exit(0)
+                // Gone only once the new one is on its way: leaving when it could not be started left no reader at all
+                // (the "restarting" flag also tells the quit not to bring VoiceOver back; 24 Dec 2026).
+                @MainActor func failed(_ why: String) {
+                    try? FileManager.default.removeItem(at: AppPaths.file("restarting"))
+                    Log.error("could not restart: \(why)")
+                    Speech.speakMessage(String(localized: "Waypoint could not restart", comment: "Spoken message"))
+                }
+                do { try p.run() } catch { failed(error.localizedDescription); return }
+                // `open` ends once the new copy is started, or at once with an error when it can't be (moved, damaged,
+                // refused by macOS). Still going after a second and a half, it is taken to be on its way.
+                let until = Date().addingTimeInterval(1.5)
+                while p.isRunning, Date() < until { Thread.sleep(forTimeInterval: 0.02) }
+                if !p.isRunning, p.terminationStatus != 0 { failed("open ended with \(p.terminationStatus)"); return }
+                exit(0)
             }
             restart()
         }
@@ -636,7 +649,7 @@ final class TurnOverApp {
         pendingMuteRetry = nil
         Watchdog.shared.active = true
         Core.activate()
-        WaypointPause.listen { [weak self] chord in self?.waypointChord(chord) }   // a no-op once listening; tries again if the permission came late
+        WaypointPause.listen { [weak self] chord in self?.waypointChord(chord) }   // a no-op once listening
         guard activation == generation, !active, pendingMuteRetry == nil else { return }
         guard canTakeOver() else { deactivate(); return }
         // 10 Dec 2026: core setup can outlast the helper's three-second lease.

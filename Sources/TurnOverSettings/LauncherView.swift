@@ -207,7 +207,7 @@ struct LauncherEditor: View {
     init(edit: LauncherEdit, taken: Set<String>, save: @escaping (LauncherBinding) -> Void, cancel: @escaping () -> Void) {
         _edit = State(initialValue: edit)
         self.taken = taken; self.save = save; self.cancel = cancel
-        _timeoutText = State(initialValue: edit.binding.timeout.map { String(Int($0)) } ?? "")
+        _timeoutText = State(initialValue: edit.binding.timeout.map { String(format: "%g", $0) } ?? "")
         _rateText = State(initialValue: edit.binding.repeatRate.map { String(format: "%g", $0) } ?? "")
         _delayText = State(initialValue: edit.binding.repeatDelay.map { String(format: "%g", $0) } ?? "")
     }
@@ -262,7 +262,7 @@ struct LauncherEditor: View {
                 Spacer()
                 Button("Save") {
                     var saved = edit.binding
-                    saved.timeout = saved.kind == "shell" ? Double(timeoutText.trimmingCharacters(in: .whitespaces)) : nil
+                    saved.timeout = saved.kind == "shell" ? Double(timeoutText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) : nil
                     saved.repeatRate = Double(rateText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
                     saved.repeatDelay = Double(delayText.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
                     save(saved)

@@ -351,7 +351,7 @@ nonisolated public enum ElementMatcher {
         if let c = cached, Date().timeIntervalSince(c.at) < 2 { chosen = c.element }
         else {
             var plain = m; plain.nth = nil
-            let all = find(plain, pid: pid, limit: max(50, abs(n)))
+            let all = find(plain, pid: pid, limit: matchesNeeded(nth: n))
             chosen = n < 0 ? (all.count + n >= 0 ? all[all.count + n] : nil) : (n - 1 < all.count ? all[n - 1] : nil)
             nthLock.lock(); nthCache[key] = (chosen, Date()); if nthCache.count > 200 { nthCache.removeAll() }; nthLock.unlock()
         }
@@ -360,6 +360,10 @@ nonisolated public enum ElementMatcher {
     /// The most elements a search visits, and so the furthest an `nth` can reach. Zero is not a place.
     static let maxVisits = 6000
     public static func validNth(_ n: Int) -> Bool { n != 0 && n.magnitude <= UInt(maxVisits) }
+    /// How many matches a search must gather to know the nth (24 Dec 2026). Counted from the start it can stop there:
+    /// it used to look for fifty, so a key for the first match still walked the whole window. Counted from the end it
+    /// needs them all: stopping at fifty made "the last" the fiftieth.
+    public static func matchesNeeded(nth n: Int) -> Int { n > 0 ? n : maxVisits }
     private static let nthLock = NSLock()
     nonisolated(unsafe) private static var nthCache: [String: (element: AXUIElement?, at: Date)] = [:]   // under `nthLock`
 
@@ -404,7 +408,7 @@ nonisolated public enum ElementMatcher {
     public static func findOne(_ m: ElementMatch, pid: pid_t, budget: TimeInterval = 0.6, hideSecure: Bool = false) -> AXUIElement? {
         let n = m.nth ?? 1
         guard validNth(n) else { return nil }   // nth 0 once indexed all[-1]; a huge one once overflowed abs()
-        let all = find(m, pid: pid, limit: max(50, n), budget: budget, hideSecure: hideSecure)
+        let all = find(m, pid: pid, limit: matchesNeeded(nth: n), budget: budget, hideSecure: hideSecure)
         guard !all.isEmpty else { return nil }
         if n < 0 { return all.count + n >= 0 ? all[all.count + n] : nil }
         return n - 1 < all.count ? all[n - 1] : nil

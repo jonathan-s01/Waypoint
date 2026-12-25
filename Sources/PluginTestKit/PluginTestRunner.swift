@@ -49,7 +49,7 @@ public enum PluginTestRunner {
             let element: AXUIElement?
             if let m = c.item {
                 var plain = m; plain.nth = nil
-                let all = ElementMatcher.find(plain, pid: AXReplay.floor, limit: max(50, abs(m.nth ?? 1)), budget: 5)
+                let all = ElementMatcher.find(plain, pid: AXReplay.floor, limit: ElementMatcher.matchesNeeded(nth: m.nth ?? 1), budget: 5)
                 let n = m.nth ?? 1
                 element = n < 0 ? (all.count + n >= 0 ? all[all.count + n] : nil) : (n - 1 < all.count ? all[n - 1] : nil)
             } else { element = AXReplay.focus }

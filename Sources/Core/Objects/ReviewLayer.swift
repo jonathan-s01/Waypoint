@@ -172,10 +172,11 @@ public enum ReviewLayer {
     private static func remember() {
         guard !contextKey.isEmpty else { return }
         var all = stored()
-        let state = ["on": arrowQuickNav ? 1 : 0, "kind": arrowKind ?? -1]
+        let state = ["on": arrowQuickNav ? 1 : 0, "kind": arrowKind ?? -1, "at": Int(Date().timeIntervalSince1970)]
         all[contextKey] = state
         all[String(contextKey.prefix { $0 != "|" })] = state
-        UserDefaults.standard.set(all, forKey: contextsKey)
+        // Every window title a browser or an editor has had is a key of its own: the oldest go.
+        UserDefaults.standard.set(RememberedTableLogic.trimmed(all, limit: 300) { $0["at"] ?? 0 }, forKey: contextsKey)
     }
 
     /// The focus moved to another app or window: the layer's Quick Nav takes that context's state (on, item by item, when new).

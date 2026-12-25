@@ -17,6 +17,7 @@ public enum LauncherSettings {
 
     static func state() -> [String: Any] {
         let store = Launcher.store
+        store.reloadIfChanged()
         var status = "ok"
         switch store.status {
         case .corrupt(let why): status = "The launcher file could not be read (\(why)), so the default keys are in use. The file is untouched; your next change here keeps a copy of it first."
@@ -40,6 +41,7 @@ public enum LauncherSettings {
     /// One change from the window: {"op": "set" | "delete" | "reset" | "reload" | "enabled" | "capture" | "resetHolds", ...}.
     static func apply(_ patch: [String: Any]) {
         let store = Launcher.store
+        store.reloadIfChanged()   // a hand edit since: the change is made to it, not to the keys before it
         let layer = (patch["layer"] as? NSNumber)?.intValue == 2 ? 2 : 1
         switch patch["op"] as? String {
         case "set":
@@ -52,10 +54,11 @@ public enum LauncherSettings {
                 Speech.speakMessage(String(localized: "The \(b.key) key is already used in this layer; nothing changed", comment: "Spoken message: %@ is a key"))
                 return
             }
-            if let old, old != b.key { store.remove(key: old, layer: layer) }
-            if !store.set(b, layer: layer) { Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message")) }
+            if !(old.map { store.move(from: $0, to: b, layer: layer) } ?? store.set(b, layer: layer)) { Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message")) }
         case "delete":
-            if let k = patch["key"] as? String { store.remove(key: k, layer: layer) }
+            if let k = patch["key"] as? String, store.table.binding(layer: layer, key: k) != nil, !store.remove(key: k, layer: layer) {
+                Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message"))
+            }
         case "reset":
             if !store.resetToDefaults() { Speech.speakMessage(String(localized: "The launcher file could not be saved", comment: "Spoken message")) }
         case "reload":

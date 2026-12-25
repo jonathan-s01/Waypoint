@@ -87,15 +87,18 @@ extension VoiceOverKeysPlugin {
                 let columnWords = cols == 1 ? String(localized: "1 column", comment: "A table's size") : String(localized: "\(cols) columns", comment: "A table's size")
                 Speech.speakMessage("\(rowWords), \(columnWords)"); return
             }
-            let r = Self.index(cell, "AXRowIndexRange").map { $0 + 1 }, c = Self.index(cell, "AXColumnIndexRange").map { $0 + 1 }
-            Speech.speakMessage([r.map(Phrases.row), c.map(Phrases.column)].compactMap { $0 }.joined(separator: ", "))
+            // Not every table numbers its cells: then by where the row is among the rows, and the cell in its row.
+            let r = (Self.index(cell, "AXRowIndexRange") ?? cell.element(kAXParentAttribute).flatMap { p in table.elements(kAXRowsAttribute).firstIndex { $0.isSame(p) } }).map { $0 + 1 }
+            let c = (Self.index(cell, "AXColumnIndexRange") ?? Self.rowCells(cell).firstIndex { $0.isSame(cell) }).map { $0 + 1 }
+            let words = [r.map(Phrases.row), c.map(Phrases.column)].compactMap { $0 }.joined(separator: ", ")
+            Speech.speakMessage(words.isEmpty ? String(localized: "position not known", comment: "Spoken message: a table's cell with no row or column number") : words)
         }
 
         // MARK: Orientation (F-keys)
         add("describeOrWordAndCharacter", String(localized: "The item's description; in text, the word and character; twice, how many lines (VO-F3, VO-F3-F3)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+f3"]) { g in
             if let f = API.focusObject, f.hasNavigableText {
                 if count() > 0 { Speech.speakMessage(Self.lineCounts(f.element)); return }
-                Speech.speakMessage([Self.unitText(.word), Self.unitText(.character).map { Symbols.name(of: Character($0.isEmpty ? " " : $0)) }].compactMap { $0 }.joined(separator: ", "))
+                Speech.speakMessage([Self.unitText(.word), Self.unitText(.character).map(Self.characterName)].compactMap { $0 }.joined(separator: ", "))
                 return
             }
             // Not text: the item in the VoiceOver cursor, as VoiceOver's VO-F3 (it described the keyboard focus).
@@ -149,7 +152,10 @@ extension VoiceOverKeysPlugin {
         }
         add("saveLastPhrase", String(localized: "Save the last phrase to the Desktop; saves the last spoken phrase, with Waypoint's log, to a file on the Desktop (VO-Shift-Z)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+z"]) { _ in
             let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0].appendingPathComponent("TurnOver last phrase.txt")
-            try? (Speech.lastSpoken + "\n").write(to: desktop, atomically: true, encoding: .utf8)
+            do { try (Speech.lastSpoken + "\n").write(to: desktop, atomically: true, encoding: .utf8) } catch {
+                Log.warning("last phrase: could not be saved: \(error.localizedDescription)")
+                Speech.speakMessage(String(localized: "Could not save it: \(error.localizedDescription)", comment: "The last phrase was not saved to the Desktop: %@ is why")); return
+            }
             Speech.speakMessage(String(localized: "saved on the Desktop", comment: "Spoken message"))
         }
 
@@ -200,6 +206,13 @@ extension VoiceOverKeysPlugin {
         info.expand(unit)
         let t = info.text.trimmingCharacters(in: .newlines)
         return t.isEmpty ? nil : t
+    }
+
+    /// A character's name; an attachment's place is read as its words, more than one character, and is said as it is
+    /// (made a single Character it ended the reader, 24 Dec 2026).
+    package static func characterName(_ text: String) -> String {
+        guard text.count == 1, let c = text.first else { return text.isEmpty ? Symbols.name(of: " ") : text }
+        return Symbols.name(of: c)
     }
 
     static let alphabet: [Character: String] = [
@@ -269,8 +282,7 @@ extension VoiceOverKeysPlugin {
         (cell.element(kAXParentAttribute)?.elements(kAXChildrenAttribute) ?? []).filter { $0.role == "AXCell" }
     }
     static func rowHeader(_ cell: AXUIElement, _ table: AXUIElement) -> String? {
-        let row = index(cell, "AXRowIndexRange")
-        if let h = table.elements("AXRowHeaderUIElements").first(where: { index($0, "AXRowIndexRange") == row }) { return text(h) }
+        if let row = index(cell, "AXRowIndexRange"), let h = table.elements("AXRowHeaderUIElements").first(where: { index($0, "AXRowIndexRange") == row }) { return text(h) }
         return rowCells(cell).first.map(text).flatMap { $0.isEmpty ? nil : $0 }
     }
     static func columnHeader(_ cell: AXUIElement, _ table: AXUIElement) -> String? {
@@ -286,9 +298,20 @@ extension VoiceOverKeysPlugin {
     }
     static func columnFromHere(_ cell: AXUIElement, _ table: AXUIElement) -> [String] {
         guard let col = index(cell, "AXColumnIndexRange"), let row = index(cell, "AXRowIndexRange") else { return [text(cell)] }
-        return table.elements(kAXRowsAttribute).compactMap { r in
-            r.elements(kAXChildrenAttribute).first { $0.role == "AXCell" && index($0, "AXColumnIndexRange") == col && (index($0, "AXRowIndexRange") ?? -1) >= row }
-        }.map(text)
+        // A second at most: a long table is several questions a row, asked on main (24 Dec 2026).
+        let until = Date().addingTimeInterval(1)
+        var out: [String] = []
+        // From the cell's own row: asked from the first, the second could run out above a cell far down (24 Dec 2026).
+        let rows = table.elements(kAXRowsAttribute)
+        let own = cell.element(kAXParentAttribute).flatMap { p in rows.firstIndex { $0.isSame(p) } } ?? 0
+        for r in rows[own...] {
+            guard Date() < until else {
+                Log.io("column from here: stopped after a second, \(out.count) cells read")
+                return (out.isEmpty ? [text(cell)] : out) + [String(localized: "and more", comment: "Spoken: the text goes on")]
+            }
+            if let c = r.elements(kAXChildrenAttribute).first(where: { $0.role == "AXCell" && index($0, "AXColumnIndexRange") == col && (index($0, "AXRowIndexRange") ?? -1) >= row }) { out.append(text(c)) }
+        }
+        return out.isEmpty ? [text(cell)] : out
     }
     static func sortButton(_ cell: AXUIElement, _ table: AXUIElement) -> AXUIElement? {
         guard let col = index(cell, "AXColumnIndexRange"),
@@ -322,11 +345,10 @@ extension VoiceOverKeysPlugin {
         let n = (e.attr(kAXNumberOfCharactersAttribute) as? Int) ?? 0
         let total = (e.param(kAXLineForIndexParameterizedAttribute, max(0, n - 1) as CFNumber) as? Int).map { $0 + 1 } ?? 0
         var visible = 0
-        if let rv = e.attr(kAXVisibleCharacterRangeAttribute) {
-            var r = CFRange(); axValue(rv, .cfRange, &r)
+        if let r = cfRange(e.attr(kAXVisibleCharacterRangeAttribute)) {
             let a = e.param(kAXLineForIndexParameterizedAttribute, r.location as CFNumber) as? Int ?? 0
             let b = e.param(kAXLineForIndexParameterizedAttribute, max(r.location, r.location + r.length - 1) as CFNumber) as? Int ?? a
-            visible = b - a + 1
+            visible = b >= a ? b - a + 1 : 0
         }
         return total == 1 ? String(localized: "1 line, \(String(visible)) visible", comment: "A text's lines, and how many show")
             : String(localized: "\(String(total)) lines, \(String(visible)) visible", comment: "A text's lines, and how many show")
@@ -922,8 +944,11 @@ extension VoiceOverKeysPlugin {
 
     nonisolated(unsafe) static var mouseIsDown = false   // main thread only
     static func stickyMouse() {
-        guard let e = cursorElement(), let r = TurnOverObject.frame(e) else { return }
-        let p = CGPoint(x: r.midX, y: r.midY)
+        // Held, it is always let go: where the pointer is, when the item has gone (24 Dec 2026).
+        let frame = cursorElement().flatMap { TurnOverObject.frame($0) }
+        guard let p = frame.map({ CGPoint(x: $0.midX, y: $0.midY) }) ?? (mouseIsDown ? mouseLocation() : nil) else {
+            Speech.speakMessage(String(localized: "no object", comment: "Spoken message")); return
+        }
         let type: CGEventType = mouseIsDown ? .leftMouseUp : .leftMouseDown
         if mouseIsDown { CGEvent(mouseEventSource: nil, mouseType: .leftMouseDragged, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap) }
         CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)

@@ -11,6 +11,8 @@ nonisolated public final class Locked<T>: @unchecked Sendable {
         get { lock.lock(); defer { lock.unlock() }; return _value }
         set { lock.lock(); _value = newValue; lock.unlock() }
     }
+    /// A read and a write as one step. (`value.append(…)` is two, and copies the whole value each time.)
+    public func change<R>(_ body: (inout T) -> R) -> R { lock.lock(); defer { lock.unlock() }; return body(&_value) }
     /// The value with `lock` already held by the caller (a read and a write that must be one step).
     public var unsafeValue: T { get { _value } set { _value = newValue } }
 }

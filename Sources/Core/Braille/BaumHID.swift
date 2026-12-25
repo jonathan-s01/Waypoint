@@ -153,7 +153,9 @@ public final class BrailleDisplays {
         p.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
         p.arguments = ["scrod"]
         p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
-        try? p.run(); p.waitUntilExit()
+        // Waited for only once started: waiting on a program that did not start raises (24 Dec 2026).
+        do { try p.run() } catch { Log.warning("braille: VoiceOver's braille server could not be asked to quit: \(error.localizedDescription)"); return false }
+        p.waitUntilExit()
         if p.terminationStatus == 0 { Log.info("braille: VoiceOver's braille server asked to quit, so TurnOver can connect to the display") }
         return p.terminationStatus == 0
     }

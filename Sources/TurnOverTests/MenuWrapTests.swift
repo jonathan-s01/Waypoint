@@ -13,6 +13,17 @@ func menuWrapTests() {
         expect(MenuWrap.target(enabledShowing: [], down: false), nil, "an empty menu")
     }
 
+    test("menu wrap: a page's menu that lost items is still stepped through inside its ends") {
+        expect(MenuWrap.step(from: -1, count: 4, down: true), 0, "Down from before the first")
+        expect(MenuWrap.step(from: -1, count: 4, down: false), 3, "Up from before the first")
+        expect(MenuWrap.step(from: 3, count: 4, down: true), 0, "Down wraps")
+        expect(MenuWrap.step(from: 0, count: 4, down: false), 3, "Up wraps")
+        expect(MenuWrap.step(from: 2, count: 4, down: false), 1, "Up")
+        expect(MenuWrap.step(from: 10, count: 5, down: false), 4, "Up from an item that has gone: the last there is")
+        expect(MenuWrap.step(from: 10, count: 5, down: true), 0, "Down from an item that has gone: round to the first")
+        expect(MenuWrap.step(from: 2, count: 0, down: true), 0, "nothing left")
+    }
+
     test("menu wrap: only a plain, single press with somewhere to go wraps") {
         check(MenuWrap.shouldWrap(isRepeat: false, hasBefore: true, inMenuBar: false, stoppableCount: 2), "an ordinary menu")
         check(!MenuWrap.shouldWrap(isRepeat: true, hasBefore: true, inMenuBar: false, stoppableCount: 5), "a held key stops at the end")

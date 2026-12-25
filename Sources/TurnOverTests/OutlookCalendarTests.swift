@@ -38,6 +38,17 @@ func outlookCalendarTests() {
         let got = L.ordered([e("late", fri, top: 900), e("sat", sat, top: 100), e("other early", fri, pane: 1, top: 273), e("all", fri, allDay: true, pane: 1, top: 197), e("mid", fri, top: 480), e("tie b", fri, pane: 1, top: 480)])
         expect(got.map(\.title), ["all", "other early", "mid", "tie b", "late", "sat"])
     }
+    test("outlook calendar: two events with one title on one day are two stops, each with its own time") {
+        let fri = L.day("Fri, Nov 27, 2026")
+        func e(_ t: String, top: Double) -> L.Found { L.Found(title: t, online: false, allDay: false, calendar: "c", day: fri, paneOrder: 0, top: top) }
+        let events = [e("Standup", top: 600), e("Lunch", top: 400), e("Standup", top: 200)]
+        expect(L.order(events), [2, 1, 0])
+        let got = L.numbered(L.order(events).map { events[$0] })
+        expect(Set(got.map(\.key)).count, 3, "no two alike")
+        expect(got.map(\.occurrence), [0, 0, 1])
+        expect(L.numbered(got), got, "numbering again changes nothing")
+        expect(got[0].key, e("Standup", top: 0).key, "a lone event's key is as it was, wherever it is on the grid")
+    }
     test("outlook calendar: what is said on arriving at an event") {
         let said = L.spoken(title: "Standup", time: "9:00 AM to 9:15 AM", place: nil, online: true, calendar: "Team", allDay: false, position: 2, of: 5, multipleCalendars: true)
         check(said.hasPrefix("9:00 AM to 9:15 AM, Standup, Teams meeting, Team, "), "time, title, kind, calendar: \(said)")

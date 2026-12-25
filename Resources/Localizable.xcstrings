@@ -634,6 +634,9 @@
     "%@ could not be fetched: its download is larger than TurnOver will read, 50 megabytes. Nothing was changed." : {
       "comment" : "A download was too big; the placeholder is the add-on's name"
     },
+    "%@ could not be removed" : {
+      "comment" : "A settings profile not removed: its name"
+    },
     "%@ could not be removed: %@" : {
       "comment" : "A plugin not removed: %1$@ is its name, %2$@ the error",
       "localizations" : {
@@ -1723,6 +1726,9 @@
         }
       }
     },
+    "%@ not found in 3 seconds; there is more to search" : {
+      "comment" : "Find ran out of time: %@ is what was searched for"
+    },
     "%@ now does %@. Saved" : {
       "comment" : "A key given to a command: the key, the command",
       "localizations" : {
@@ -2209,7 +2215,7 @@
       }
     },
     "%@ selected" : {
-      "comment" : "A long selection: %@ is the count of characters\nSelected text, read: %@ is the text",
+      "comment" : "A long selection: %@ is the count of characters\nSelected text, read: %@ is the text\nSeveral rows are selected: %@ is how many",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -10969,6 +10975,9 @@
           }
         }
       }
+    },
+    "Could not save it: %@" : {
+      "comment" : "The last phrase was not saved to the Desktop: %@ is why"
     },
     "Could not save the change" : {
       "comment" : "Spoken message",
@@ -20004,6 +20013,7 @@
     },
     "line spacing %@" : {
       "comment" : "Word's line spacing rule, as Word names it",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -20518,6 +20528,9 @@
           }
         }
       }
+    },
+    "Looking for %@ took too long" : {
+      "comment" : "Spoken message: %@ is the letters typed; the list was not searched to its end"
     },
     "Looking for a paired braille display. macOS may ask whether TurnOver can use Bluetooth." : {
       "comment" : "Bluetooth braille displays turned on",
@@ -26502,6 +26515,9 @@
         }
       }
     },
+    "Not saved: your earlier changes for this app cannot be read. %@" : {
+      "comment" : "A plugin change not saved, so the damaged file is not overwritten: %@ is what is wrong with it"
+    },
     "not selected" : {
       "comment" : "A state that is absent",
       "localizations" : {
@@ -26518,6 +26534,9 @@
           }
         }
       }
+    },
+    "not selected, %@ selected" : {
+      "comment" : "A row taken out of a selection of several: %@ is how many are still selected"
     },
     "Not typed. The keyboard is not in this password field yet. Trying again; then type." : {
       "comment" : "Spoken message",
@@ -29842,6 +29861,9 @@
         }
       }
     },
+    "position not known" : {
+      "comment" : "Spoken message: a table's cell with no row or column number"
+    },
     "Position, such as 3 of 10" : {
       "comment" : "A piece of an item's announcement, in the reading order",
       "localizations" : {
@@ -29891,6 +29913,9 @@
           }
         }
       }
+    },
+    "press again to copy" : {
+      "comment" : "Spoken message: the text from the mark to here is ready to copy"
     },
     "press keys" : {
       "comment" : "Part of the reason a plugin needs a higher review"
@@ -38362,6 +38387,9 @@
         }
       }
     },
+    "Steam did not quit, so it was not restarted." : {
+      "comment" : "Steam speech"
+    },
     "Steam does not seem to be installed." : {
       "comment" : "Steam speech",
       "localizations" : {
@@ -38670,6 +38698,9 @@
           }
         }
       }
+    },
+    "stopped before the day you asked for" : {
+      "comment" : "Spoken message: Outlook's calendar was too slow to go the whole way"
     },
     "stopped watching hot spot %@" : {
       "comment" : "A hot spot: its number",
@@ -41596,6 +41627,9 @@
         }
       }
     },
+    "the bookmarks could not be saved. The change lasts until Waypoint restarts" : {
+      "comment" : "Spoken message"
+    },
     "The braille panel (VO-Command-F9)" : {
       "comment" : "A VoiceOver feature",
       "localizations" : {
@@ -42291,6 +42325,9 @@
           }
         }
       }
+    },
+    "the keys could not be saved. The change lasts until Waypoint restarts" : {
+      "comment" : "Spoken message"
     },
     "The last item in the window (VO-Command-End)" : {
       "comment" : "A command, as the key list and keyboard help say it",
@@ -43712,6 +43749,9 @@
           }
         }
       }
+    },
+    "there is more in this window than could be listed" : {
+      "comment" : "The last row of a window list that was cut short"
     },
     "There is no text on the clipboard" : {
       "comment" : "Spoken message",
@@ -48279,6 +48319,9 @@
     },
     "Waypoint commands, %@." : {
       "comment" : "The Waypoint layer as a list: how many"
+    },
+    "Waypoint could not restart" : {
+      "comment" : "Spoken message"
     },
     "Waypoint could not start" : {
       "comment" : "An alert's title"

@@ -142,7 +142,7 @@ open class TurnOverObject: ScriptableObject {
 
     /// A progress indicator's value as speech ("55 percent"); nil for no value. Values up to 1 are fractions.
     public static func progressSpeech(_ value: AnyObject?) -> String? {
-        guard let n = (value as? NSNumber)?.doubleValue, n >= 0, n.isFinite else { return nil }
+        guard let n = (value as? NSNumber)?.doubleValue, n >= 0, n <= 101 else { return nil }   // (a number past what an Int holds ended TurnOver, 24 Dec 2026)
         let pct = Int((n <= 1 ? n * 100 : n).rounded())
         return pct <= 100 ? String(localized: "\(pct) percent", comment: "Spoken progress of a progress bar") : nil
     }
@@ -267,7 +267,7 @@ open class TurnOverObject: ScriptableObject {
         guard let p = e.attr(kAXPositionAttribute), let z = e.attr(kAXSizeAttribute) else { return nil }
         var pt = CGPoint.zero, sz = CGSize.zero
         guard axValue(p, .cgPoint, &pt), axValue(z, .cgSize, &sz) else { return nil }
-        return CGRect(origin: pt, size: sz)
+        return ScreenFrame.usable(CGRect(origin: pt, size: sz))
     }
 
     private lazy var _description: String? = {
@@ -289,6 +289,7 @@ open class TurnOverObject: ScriptableObject {
     /// (every empty search box paid up to 28 round trips on the focus: code review, 16 Oct 2026).
     nonisolated(unsafe) private static var deepIncrementorPids: Set<pid_t> = []
     nonisolated(unsafe) private static var shallowIncrementorPids: Set<pid_t> = []
+    static func forgetIncrementors(of pid: pid_t) { deepIncrementorPids.remove(pid); shallowIncrementorPids.remove(pid) }
     private var incrementorValue: String? {
         guard [.editableText, .spinButton].contains(role) else { return nil }
         let deep = !Self.shallowIncrementorPids.contains(pid)
@@ -317,14 +318,15 @@ open class TurnOverObject: ScriptableObject {
                 if let s = element.string("AXValueDescription"), !s.isEmpty { return s }
                 // A slider from 0 to 1 is a fraction: said as a percentage, as VoiceOver says it (9 Oct 2026).
                 if role == .slider, let lo = element.attr(kAXMinValueAttribute) as? NSNumber, let hi = element.attr(kAXMaxValueAttribute) as? NSNumber,
-                   lo.doubleValue == 0, hi.doubleValue == 1 { return Phrases.percent(Int((n.doubleValue * 100).rounded())) }
+                   lo.doubleValue == 0, hi.doubleValue == 1, let said = Phrases.percent(n.doubleValue, from: 0, to: 1) { return said }
                 // A progress bar is always a percentage of its range, as VoiceOver and NVDA say it: an installer's
                 // download was "0.9" (18 Oct 2026).
                 if role == .progressBar {
                     let lo = (element.attr(kAXMinValueAttribute) as? NSNumber)?.doubleValue ?? 0
                     let hi = (element.attr(kAXMaxValueAttribute) as? NSNumber)?.doubleValue ?? (n.doubleValue <= 1 ? 1 : 100)
-                    if hi > lo { return Phrases.percent(Int(((n.doubleValue - lo) / (hi - lo) * 100).rounded())) }
+                    if let said = Phrases.percent(n.doubleValue, from: lo, to: hi) { return said }
                 }
+                guard n.doubleValue.isFinite else { return nil }   // "nan" and "inf" tell nothing
                 return n.doubleValue == n.doubleValue.rounded() ? "\(n.intValue)" : String(format: "%.1f", n.doubleValue)
             default: return n.stringValue
             }

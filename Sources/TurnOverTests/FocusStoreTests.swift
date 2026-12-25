@@ -53,6 +53,11 @@ func focusStoreTests() {
         let v2 = Data(#"{"version":2,"apps":{},"regions":{}}"#.utf8)
         check(FocusStoreLogic.decode(v2) == nil, "another version")
     }
+    test("focus memory: a window saved before a restart is still known after another was left, and this run's place wins") {
+        let known = FocusMemory.known(live: ["inbox": fp("new")], saved: ["inbox": fp("old"), "drafts": fp("draft", window: "drafts")])
+        expect(known["inbox"], fp("new"))
+        expect(known["drafts"], fp("draft", window: "drafts"))
+    }
     test("focus store: the region key is the bundle and the part") {
         expect(FocusStoreLogic.regionKey(bundle: "com.microsoft.teams2", part: "messages"), "com.microsoft.teams2|messages")
     }

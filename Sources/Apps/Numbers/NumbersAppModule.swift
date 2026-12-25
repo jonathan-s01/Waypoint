@@ -101,9 +101,7 @@ final class NumbersAppModule: AppModule {
     // MARK: Reading cells
 
     static func range(_ e: AXUIElement, _ name: String) -> Int? {
-        guard let v = e.attr(name), CFGetTypeID(v) == AXValueGetTypeID() else { return nil }
-        var r = CFRange(); axValue(v, .cfRange, &r)
-        return r.location
+        cfRange(e.attr(name))?.location
     }
 
     /// A cell's words without Numbers' notes about it ("Month, Column header cell, Row header cell" is "Month").

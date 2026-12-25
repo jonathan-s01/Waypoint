@@ -192,12 +192,26 @@ extension AXHandler {
     /// TurnOver is opening a menu in this application: a focus to its window just now is the menu's side effect.
     public func menuAboutToOpen(pid: pid_t) { lastMenuClosed = (pid, Date()) }
 
+    func dropMenus(where gone: (AXUIElement) -> Bool) {
+        if openMenus.contains(where: gone) { openMenus.removeAll(where: gone) }
+        lookedMenus.removeAll { gone($0.menu) }
+    }
+
     func appTerminated(_ pid: pid_t) {
         if let obs = observers.removeValue(forKey: pid) { removeSource(obs) }
         ForeignChildren.forget(pid)
         AppModuleHandler.shared.remove(pid: pid)
         BrowseModeHandler.shared.forget(pid: pid)
         FocusMemory.forget(pid: pid)
+        AXHealth.forget(pid: pid)
+        Speech.forgetBundle(of: pid)
+        TurnOverObject.forgetIncrementors(of: pid)
+        Core.saidNotResponding[pid] = nil
+        lastNewsAt[pid] = nil
+        hiddenAgentReports[pid] = nil
+        // An app that ended with a menu open sends no notice of its closing. Left here, the keyboard thread took every
+        // arrow for the menu's until some other menu opened and closed (24 Dec 2026).
+        dropMenus { $0.pid == pid }
         if API.focusObject?.pid == pid { API.setFocusObject(nil, ancestors: []) }
         if activePid == pid { activePid = 0 }
     }
@@ -243,14 +257,19 @@ extension AXHandler {
         nonisolated(unsafe) let refcon = Unmanaged.passUnretained(self).toOpaque()
         nonisolated(unsafe) let observer = obs
         let names = Self.notifications
-        let register: @Sendable (ArraySlice<String>) -> [String] = { some in
-            some.filter { AXObserverAddNotification(observer, app, $0 as CFString, refcon) != .success }
+        // `worthAsking`: not one the application says it does not have.
+        let register: @Sendable (ArraySlice<String>) -> [(name: String, worthAsking: Bool)] = { some in
+            some.compactMap { n in
+                let r = AXObserverAddNotification(observer, app, n as CFString, refcon)
+                return r == .success ? nil : (n, r != .notificationUnsupported && r != .notificationAlreadyRegistered)
+            }
         }
         // An application still starting refuses them all (Word, opened cold: no focus, sheet or caret news ever came,
         // 2 Oct 2026). Ask again as it settles.
-        let settle: @MainActor @Sendable ([String]) -> Void = { [weak self] failed in
+        let settle: @MainActor @Sendable ([(name: String, worthAsking: Bool)]) -> Void = { [weak self] failed in
             guard let self else { return }
-            if failed.count > names.count / 2 { self.retryNotifications(pid: pid, obs: obs, names: failed, delays: [1, 2, 4, 8]) }
+            let again = Self.askedAgain(failed: failed, of: names.count)
+            if !again.isEmpty { self.retryNotifications(pid: pid, obs: obs, names: again, delays: [1, 2, 4, 8]) }
         }
         // A slow app is signed up off the main thread: 27 questions to a Godot game in front held TurnOver for nearly
         // 4 s each time it came forward (18 Oct 2026). Slow: the two questions above, or the first notification, took
@@ -273,6 +292,19 @@ extension AXHandler {
         observers[pid] = obs
         ForeignChildren.check(pid: pid)
         Log.info("observing pid \(pid) (settings \(setsMs) ms, first notification \(firstMs) ms, in all \(Int(Date().timeIntervalSince(t0) * 1000)) ms)\(ForeignChildren.contains(pid) ? "; its windows list each other's elements (Qt Quick): filtered" : "")")
+    }
+
+    /// The notifications TurnOver cannot read an application without: the focus, its window, the caret and the value.
+    nonisolated static let essentialNotifications: Set<String> = [
+        kAXFocusedUIElementChangedNotification, kAXFocusedWindowChangedNotification, kAXSelectedTextChangedNotification, kAXValueChangedNotification,
+    ]
+
+    /// Which refused notifications are asked for again. Most refused: all of them (the application is still starting).
+    /// A few: only the essential ones it did not say it lacks. One question timing out as a busy application came
+    /// forward left its focus or caret unheard for as long as it ran (24 Dec 2026).
+    nonisolated package static func askedAgain(failed: [(name: String, worthAsking: Bool)], of total: Int) -> [String] {
+        if failed.count > total / 2 { return failed.map(\.name) }
+        return failed.filter { $0.worthAsking && essentialNotifications.contains($0.name) }.map(\.name)
     }
 
     func retryNotifications(pid: pid_t, obs: AXObserver, names: [String], delays: [Double]) {

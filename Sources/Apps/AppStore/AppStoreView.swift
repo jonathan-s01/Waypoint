@@ -215,17 +215,31 @@ public final class AppStoreView {
         let selection = new.retainingPageSelection(from: old, index: pageIndex)
         pageIndex = selection.index
         if !selection.retained { purchaseConfirmation.reset() }
+        if !new.page.isEmpty, let r = resume {
+            resume = nil
+            if r.key == new.key {
+                let matches = AppStoreEntryIdentity.indices(for: r.entry, in: new.page)
+                pageIndex = matches.count == 1 ? matches[0] : min(r.index, new.page.count - 1)
+            }
+        }
         sideIndex = min(sideIndex, max(0, new.sidebar.count - 1))
     }
 
     public func stop() {
         active = false; modelOwner.stop(); purchaseConfirmation.reset()
-        resultsEnd(); catalog?.cancel()
+        resultsEnd(); catalog?.cancel(); searching = false
+        // A search not answered yet is over: kept, its results stayed at "asking the catalog" for good (24 Dec 2026).
+        if let c = catalog, !c.ready { catalog = nil; catalogDrives = false }
     }
 
-    public func beginSession() { active = true; invalidatePage() }
+    public func beginSession() { active = true; invalidatePage(); resume = nil }
+
+    /// Where the reading was when the page was let go, to go back to if the same page is read again: a button that
+    /// opens nothing ("more", Update All) sent it silently to the top (24 Dec 2026).
+    private var resume: (key: String, entry: Entry, index: Int)?
 
     private func invalidatePage() {
+        if page.indices.contains(pageIndex) { resume = (pageKey, page[pageIndex], pageIndex) }
         modelOwner.invalidate(); purchaseConfirmation.reset()
         checkedAt = .distantPast; sidebarBuiltAt = .distantPast
     }
@@ -476,7 +490,12 @@ public final class AppStoreView {
         guard !loading || flatDrives else { queue(retry); return false }
         if hasCard { area = .page }
         if area == .sidebar, sidebar.isEmpty || Date().timeIntervalSince(sidebarBuiltAt) > 1 {
-            buildSidebar(then: retry); return false
+            buildSidebar { [weak self] in
+                guard let self else { return }
+                if !sidebar.isEmpty { retry() }   // read again at once while empty, it went round for ever
+                else { Speech.speakMessage(String(localized: "still reading the page; try again in a moment", comment: "Spoken message")) }
+            }
+            return false
         }
         if area == .page, !flatDrives, page.isEmpty {
             buildPage { [weak self] in
@@ -1198,7 +1217,8 @@ public final class AppStoreView {
                 if now != before, !early.isEmpty, !flatDrives, early != announced { Speech.speakMessage(early) }
                 buildPage { [weak self] in
                     guard let self, canUseResult, modelOwner.session == generation, moves == start || fromSearch else { return }
-                    pageIndex = back ? min(lastPositions[pageTitle] ?? 0, max(0, page.count - 1)) : 0
+                    if back { pageIndex = min(lastPositions[pageTitle] ?? 0, max(0, page.count - 1)) }
+                    else if now != before || thenFocusPage { pageIndex = 0 }
                     settleResults(key: pageKey, wave: 1)
                     // Focusing the page and action preparation remain separate from model construction (#119).
                     if thenFocusPage, let (_, list) = pageRoot() { _ = list.set(kAXFocusedAttribute, kCFBooleanTrue) }

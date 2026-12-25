@@ -83,8 +83,20 @@ nonisolated public enum Phrases {
     /// "deleted more": text deleted, as typing echo says it.
     public static func deleted(_ text: String) -> String { String(localized: "deleted \(text)", comment: "Text deleted: %@ is the text") }
 
+    /// "3 selected"; "not selected, 3 selected" when a row was taken out of the selection.
+    public static func selectedCount(_ n: Int, afterRemoving removed: Bool) -> String {
+        removed ? String(localized: "not selected, \(String(n)) selected", comment: "A row taken out of a selection of several: %@ is how many are still selected")
+            : String(localized: "\(String(n)) selected", comment: "Several rows are selected: %@ is how many")
+    }
     /// "45 percent".
     public static func percent(_ n: Int) -> String { String(localized: "\(n) percent", comment: "A percentage: 45 percent") }
+    /// An application's value as a percentage of its range. Nil when it is no number at all (0 divided by 0, infinite) or
+    /// far outside the range: Swift ends the program when such a number is made an Int (24 Dec 2026).
+    public static func percent(_ value: Double, from low: Double, to high: Double) -> String? {
+        let share = ((value - low) / (high - low) * 100).rounded()
+        guard high > low, (high - low).isFinite, share.isFinite, abs(share) <= 1_000_000 else { return nil }
+        return percent(Int(share))
+    }
 
     /// "on" or "off", as a setting is.
     public static func onOff(_ on: Bool) -> String { on ? State.on.displayString : State.off.displayString }

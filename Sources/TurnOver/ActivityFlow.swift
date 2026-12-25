@@ -17,7 +17,7 @@ final class ActivityFlow {
     private(set) var running = false
 
     var marker: Marker { (try? JSONDecoder().decode(Marker.self, from: Data(contentsOf: markerURL))) ?? Marker(installed: false, apps: [], touched: []) }
-    private func save(_ m: Marker) { try? JSONEncoder().encode(m).write(to: markerURL) }
+    private func save(_ m: Marker) { try? JSONEncoder().encode(m).write(to: markerURL, options: .atomic) }
 
     /// Put the Activity in (apps) or take it out (nil), then say how it went. About six seconds; the Utility shows.
     /// A request made while one runs: kept, and done when the running one ends (Command Control Period twice within

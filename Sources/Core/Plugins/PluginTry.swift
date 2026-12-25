@@ -42,7 +42,9 @@ public enum PluginTry {
     nonisolated(unsafe) private static var granted: [String: Date] = [:]
     public static func grant(bundle: String, hours: Double = 3) {
         guard !bundle.isEmpty else { return }
-        var c = currentConsents().filter { $0.value > Date() }
+        // From what TurnOver granted, not the stored copy: one written there by another program came in with the next
+        // app the person did allow (24 Dec 2026).
+        var c = granted.filter { $0.value > Date() }
         c[bundle] = Date().addingTimeInterval(hours * 3600)
         granted = c
         store(c)

@@ -168,7 +168,7 @@ public enum ControlCentrePanel {
                 _ = AXUIElementPerformAction(element, (target > now ? kAXIncrementAction : kAXDecrementAction) as CFString)
                 Poll.pumping(every: 0.03, limit: 0.25) { current(element) != now }
             }, step: (high - low) / 16, min: low, max: high, format: { v in
-                String(localized: "\(Int(((v - low) / Swift.max(high - low, 0.0001) * 100).rounded())) percent", comment: "A slider's value")
+                Phrases.percent(v, from: low, to: high) ?? ""
             }))
         case "AXCheckBox", "AXRadioButton":
             var title = control.name

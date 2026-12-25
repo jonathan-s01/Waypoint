@@ -671,6 +671,8 @@ public enum Speech {
     /// every read and write is inside it, so the dictionary may be reached from any thread that speaks.
     nonisolated(unsafe) private static var bundleByPid: [pid_t: String] = [:]
     private static let bundleLock = NSLock()
+    /// The process ended; its id may come back as another program's.
+    static func forgetBundle(of pid: pid_t) { bundleLock.lock(); bundleByPid[pid] = nil; bundleLock.unlock() }
     static func bundleIdentifier(of pid: pid_t) -> String? {
         bundleLock.lock(); defer { bundleLock.unlock() }
         if let b = bundleByPid[pid] { return b.isEmpty ? nil : b }

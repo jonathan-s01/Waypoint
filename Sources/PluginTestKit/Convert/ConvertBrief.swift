@@ -84,7 +84,7 @@ nonisolated public enum ConvertBrief {
     private static func data(_ s: String) -> String { AddonConverter.plain(s, limit: 200) }
 
     static func brief(_ info: Info) -> String {
-        let tool = "/Applications/TurnOver.app/Contents/MacOS/turnover-plugin"
+        let tool = ToolProcess.command
         let unpressable = PluginPolicy.unpressableKey("turnover+control+x") ?? ""
         var s: [String] = []
         s.append("# Finish translating an NVDA add-on into a TurnOver plugin")

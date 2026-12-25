@@ -310,6 +310,21 @@ func areaMapTests() {
         let bad = L.Chord(hold: d.rightOption | d.rightShift, reverse: d.leftShift, word: d.leftOption)
         check(!L.isSecond(flags: d.rightOption | d.rightShift, chord: bad, turnOverKey: false), "isSecond")
     }
+    test("area map: a control with no real position does not end the reader") {
+        let window = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        let bad = [CGRect(x: CGFloat.infinity, y: 0, width: 10, height: 10), CGRect(x: 0, y: -CGFloat.infinity, width: 10, height: 10),
+                   CGRect(x: 0, y: CGFloat.nan, width: 10, height: 10), CGRect(x: 0, y: 1e300, width: 10, height: 10)]
+        var els = [AreaElement(parent: -1, role: "AXToolbar", frame: CGRect(x: 0, y: 0, width: 1000, height: 40))]
+        for (i, f) in bad.enumerated() {
+            check(ScreenFrame.usable(f) == nil, "\(f)")
+            els.append(AreaElement(parent: 0, role: "AXButton", name: "b\(i)", frame: f))
+        }
+        let areas = AreaMap.classify(els, window: window)
+        check(!areas.isEmpty, "areas")
+        for a in areas { _ = AreaMap.groups(of: a, in: els) }
+        expect(AreaMap.classify(els, window: bad[0]).count, 1, "a window with no real position is one area")
+        expect(ScreenFrame.usable(CGRect(x: -2000, y: 300, width: 900, height: 500_000)), CGRect(x: -2000, y: 300, width: 900, height: 500_000), "a second screen, a long page")
+    }
     test("part landing: the current item is told by its state, and a field's text is never a state") {
         check(PartLanding.isCurrent(role: "AXCheckBox", selected: nil, value: 1, ariaCurrent: nil), "Teams' current app: a toggle with value 1")
         check(!PartLanding.isCurrent(role: "AXCheckBox", selected: false, value: 0, ariaCurrent: nil), "another app's toggle")

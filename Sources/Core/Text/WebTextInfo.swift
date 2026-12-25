@@ -451,14 +451,9 @@ public final class WebTextInfo: TextInfo {
             // Chromium's dialogs and alerts (Google Docs' Share box; Day 3, 10 Oct 2026).
             case "AXApplicationDialog": return forEntering ? Role.dialog.displayString : nil
             case "AXApplicationAlertDialog", "AXApplicationAlert": return forEntering ? String(localized: "alert", comment: "A role: an alert") : nil
-            case "AXBlockQuote":
-                // A quoted message in Mail: "quote level 2" inside a quote, as VoiceOver says it (a tester).
-                var level = 1
-                var p = el.element(kAXParentAttribute); var hops = 0
-                while let x = p, hops < 40 { if x.string(kAXSubroleAttribute) == "AXBlockQuote" { level += 1 }; if x.role == "AXWebArea" { break }; p = x.element(kAXParentAttribute); hops += 1 }
-                // Said from the text's own AXBlockQuoteLevel instead (WebBuffer), which Mail's quotes have.
-                _ = level
-                return nil
+            // Said from the text's own AXBlockQuoteLevel instead (WebBuffer), which Mail's quotes have. (Its depth was still
+            // counted here, up to forty parents asked at each quote, and thrown away; 24 Dec 2026.)
+            case "AXBlockQuote": return nil
             default: return nil
             }
         case "AXMenuItem": return Role.menuItem.displayString

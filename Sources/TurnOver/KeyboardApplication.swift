@@ -33,7 +33,7 @@ extension KeyboardHandler {
     nonisolated func passOrRedirect(_ event: CGEvent, to owner: Int32? = nil,
                                     recording code: Int64? = nil, flags: CGEventFlags = []) -> Unmanaged<CGEvent>? {
         // Resolve once: ownership and posting must agree even if the foreground changes meanwhile.
-        let destination = owner ?? Self.redirectPid ?? Self.arrowTarget(code: event.getIntegerValueField(.keyboardEventKeycode), flags: event.flags)
+        let destination = owner ?? Self.arrowTarget(code: event.getIntegerValueField(.keyboardEventKeycode), flags: event.flags)
         if let code {
             let queued = KeypadApplicationDelivery.deliverDown(owner: ObjectIdentifier(self), code: code, flags: flags, event: event, pid: destination)
             keypadRouter.passedToApplication(code: code)

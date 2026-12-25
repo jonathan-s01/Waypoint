@@ -192,7 +192,7 @@ open class EditableText: TurnOverObject {
             usleep(looks < 3 ? 1000 : 2000)
             looks += 1
         }
-        Log.debug("caret did not move within \(Int(caretMoveTimeout * 1000)) ms")
+        Log.debug("caret did not move within \(Int(patience * 1000)) ms")
         return (false, caret)
     }
 
@@ -593,7 +593,9 @@ open class EditableText: TurnOverObject {
         }
         let sentAt = Date()
         let news = unit == .character && TextNews.isLive(pid: pid)
-        let textBefore = news ? element.string(kAXValueAttribute) : nil
+        // (Read again until it changes: every few milliseconds, a long text less often, a very long one not at all.)
+        let length = news ? old.storyLength() : 0
+        let textBefore = news && length < 200_000 ? element.string(kAXValueAttribute) : nil
         gesture.send()
         // An empty field: nothing to delete, and nothing to wait for. The wait was 300 ms of silence a press in
         // an empty prompt (Claude's: 127 times on 13 Nov 2026), and the next key waited behind it. A bump, as at any edge.
@@ -619,7 +621,7 @@ open class EditableText: TurnOverObject {
                     deleted = Self.lostCharacter(before: before, after: after)
                     how = "text"
                 }
-                if deleted == nil { usleep(3000) }
+                if deleted == nil { usleep(length < 20_000 ? 3000 : 25_000) }
             }
             if let d = deleted, d.count == 1 {
                 if how == "text" { TextNews.noteLostCharacter(d, pid: pid) }

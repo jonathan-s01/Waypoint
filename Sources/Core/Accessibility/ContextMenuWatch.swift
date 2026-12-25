@@ -153,6 +153,14 @@ extension AXHandler {
 
 /// The wrap-round decisions for a menu, kept pure.
 public enum MenuWrap {
+    /// The next or previous place in a page's own menu, round its ends; -1 is before the first. The page can take items
+    /// away while its menu is open (a suggestion list as it narrows), so a place past the end counts as the end: one
+    /// less than it could still be past the end, and stopped the reader (24 Dec 2026).
+    public static func step(from index: Int, count: Int, down: Bool) -> Int {
+        guard count > 0 else { return 0 }
+        if down { return index < 0 || index >= count - 1 ? 0 : index + 1 }
+        return index <= 0 ? count - 1 : min(index, count) - 1
+    }
     /// The index to land on: the first (Down wraps) or last (Up wraps) item that is enabled and showing.
     public static func target(enabledShowing: [Bool], down: Bool) -> Int? {
         down ? enabledShowing.firstIndex(of: true) : enabledShowing.lastIndex(of: true)

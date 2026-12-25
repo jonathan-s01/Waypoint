@@ -189,6 +189,30 @@ func launcherTests() {
         expect(copies.count, 1, "one copy kept")
         expect(copies.first.map { text(dir.appendingPathComponent($0)) } ?? "", broken, "the copy is the same")
     }
+    test("launcher store: the same corrupt file read again is copied once, a different one again") {
+        let dir = scratchDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("launcher.json")
+        func copies() -> Int { ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.contains(".corrupt-") }.count }
+        try "garbage".write(to: url, atomically: true, encoding: .utf8)
+        _ = LauncherLogic.keepCopyOfCorrupt(url, at: Date(timeIntervalSince1970: 1000))
+        _ = LauncherLogic.keepCopyOfCorrupt(url, at: Date(timeIntervalSince1970: 2000))
+        expect(copies(), 1)
+        try "other garbage".write(to: url, atomically: true, encoding: .utf8)
+        _ = LauncherLogic.keepCopyOfCorrupt(url, at: Date(timeIntervalSince1970: 3000))
+        expect(copies(), 2)
+    }
+    test("launcher store: a binding moved to another key is one save, so .bak is the table before the move") {
+        let dir = scratchDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("launcher.json")
+        let store = LauncherStore(url: url)
+        check(store.set(Binding(key: "w", kind: .app, name: "Word"), layer: 2), "saved")
+        let before = text(url)
+        check(store.move(from: "w", to: Binding(key: "9", kind: .app, name: "Word"), layer: 2), "moved")
+        expect(text(url.appendingPathExtension("bak")), before)
+        let after = LauncherStore(url: url)
+        check(after.table.binding(layer: 2, key: "w") == nil, "the old key is free")
+        expect(after.table.binding(layer: 2, key: "9")?.name, "Word")
+    }
     test("launcher store: saving after a corrupt file keeps that file as .bak first") {
         let dir = scratchDirectory(); defer { try? FileManager.default.removeItem(at: dir) }
         let url = dir.appendingPathComponent("launcher.json")

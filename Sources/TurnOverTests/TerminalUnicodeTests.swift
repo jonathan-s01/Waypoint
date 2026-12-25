@@ -5,6 +5,14 @@ import TurnOverCore
 import AXFixtures
 
 func terminalUnicodeTests() {
+    test("terminal: a changed prompt says the new folder's whole name") {
+        func changed(_ old: String, _ new: String) -> String { TerminalPrompt.changedPart(from: "sam@mac \(old) %", to: "sam@mac \(new) %") }
+        expect(changed("~", "Audible"), "Audible")
+        expect(changed("Audio", "Audible"), "Audible")
+        expect(changed("my-notes", "old-notes"), "old-notes")
+        expect(TerminalPrompt.changedPart(from: "sam@mac:~/Audio$", to: "sam@mac:~/Audible$"), "Audible")
+        expect(changed("Audio", "Audio"), "")
+    }
     func withTerminal(_ text: String, cursor: Int, knownLength: Bool = true,
                       _ body: (TurnOverObject, Locked<Int>, () -> [String]) -> Void) {
         BuiltInModules.register()

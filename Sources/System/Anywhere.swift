@@ -16,7 +16,9 @@ enum Anywhere {
 
     private static let recentKey = "waypoint.anywhere.recent"
     private static var pending: (id: String, at: Date)?
-    private static var installedCache: (at: Date, apps: [(name: String, path: String, id: String)])?
+    /// The result identifier of each installed app by its path. Reading it opens the app's bundle, a few hundred of them
+    /// the first time, so that is done off main as Waypoint starts (`warm`).
+    nonisolated private static let appIDs = Locked<[String: String]>([:])
 
     static var recents: [String] { UserDefaults.standard.stringArray(forKey: recentKey) ?? [] }
 
@@ -106,7 +108,7 @@ enum Anywhere {
         return out
     }
 
-    /// The top level of the Applications folders, read once in a while (a listing of a few hundred names).
+    /// The top level of the Applications folders.
     private static func installedApps(excluding running: Set<String>) -> [Candidate] {
         let place = String(localized: "installed", comment: "Anywhere: an app that is not open yet, said after a pause on it")
         var out: [Candidate] = []
@@ -123,22 +125,30 @@ enum Anywhere {
 
     /// An app is one result however it is reached: by its bundle identifier, as the same app can be at two paths
     /// (Safari is a link in /Applications to a copy the system keeps elsewhere, 21 Dec 2026, macOS 27.2).
-    private static func appID(bundle: String?, path: String) -> String { "app:" + (bundle ?? path) }
+    nonisolated private static func appID(bundle: String?, path: String) -> String { "app:" + (bundle ?? path) }
 
-    private static func installed() -> [(name: String, path: String, id: String)] {
-        if let c = installedCache, Date().timeIntervalSince(c.at) < 600 { return c.apps }
+    /// The folders are listed each time, so an app just installed is there.
+    nonisolated private static func installed() -> [(name: String, path: String, id: String)] {
         var apps: [(name: String, path: String, id: String)] = []
         var seen = Set<String>()
         for dir in ["/Applications", "/System/Applications", "/Applications/Utilities", "/System/Applications/Utilities"] {
             for file in (try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? [] where file.hasSuffix(".app") {
                 let path = dir + "/" + file
-                let id = appID(bundle: Bundle(path: path)?.bundleIdentifier, path: path)
+                let id = knownID(path)
                 if seen.insert(id).inserted { apps.append((name: (file as NSString).deletingPathExtension, path: path, id: id)) }
             }
         }
-        installedCache = (Date(), apps)
         return apps
     }
+
+    nonisolated private static func knownID(_ path: String) -> String {
+        if let id = appIDs.value[path] { return id }
+        let id = appID(bundle: Bundle(path: path)?.bundleIdentifier, path: path)
+        appIDs.lock.lock(); appIDs.unsafeValue[path] = id; appIDs.lock.unlock()
+        return id
+    }
+
+    static func warm() { DispatchQueue.global(qos: .utility).async { _ = installed() } }
 
     // MARK: Menu commands
 
@@ -236,6 +246,7 @@ enum Anywhere {
 final class AnywherePlugin: GlobalPlugin {
     required init() {
         super.init()
+        Anywhere.warm()
         script("anywhere", String(localized: "Anywhere: type to find an app, a menu command, an action or a Waypoint command, and run it", comment: "A command, as the key list and keyboard help say it"),
                gestures: ["kb:turnover+command+a"], category: "Waypoint") { _ in Anywhere.open() }
     }

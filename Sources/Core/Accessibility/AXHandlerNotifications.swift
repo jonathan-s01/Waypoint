@@ -258,7 +258,7 @@ extension AXHandler {
                 let added = all.filter { a in !before.contains { $0.isSame(a) } }
                 let removed = before.filter { b in !all.contains { $0.isSame(b) } }
                 guard focused, let target = added.last ?? removed.last ?? all.last else { return }
-                TurnOverObject.selectionNote = (removed.isEmpty || !added.isEmpty ? "" : "not selected, ") + "\(count) selected"
+                TurnOverObject.selectionNote = Phrases.selectedCount(count, afterRemoving: !removed.isEmpty && added.isEmpty)
                 lastSelectionReport = (target, Date())
                 EventHandler.queue(Event(.selection, ObjectFactory.make(target)))
                 return
@@ -341,17 +341,37 @@ extension AXHandler {
     /// command, and VoiceOver reads it. Typing and pasting put the caret after the new text.
     func announceGhostText(in field: AXUIElement, pid: pid_t) {
         guard pid == activePid, ["AXTextArea", "AXTextField"].contains(field.role) else { return }
-        // The caret is reported a moment after the value; read both once it has caught up.
+        ghostCheck += 1
+        let mine = ghostCheck
+        // The caret is reported a moment after the value; read both once it has caught up. One look for a run of
+        // letters typed fast: each one read the whole field.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [self] in
-            guard let value = field.string(kAXValueAttribute), value.utf16.count < 4000,
+            guard mine == ghostCheck else { return }
+            // (The count first: a long document's text was fetched at every letter only to be found too long.)
+            guard (field.int(kAXNumberOfCharactersAttribute) ?? 0) < 4000,
+                  let value = field.string(kAXValueAttribute), value.utf16.count < 4000,
                   let caret = cfRange(field.attr(kAXSelectedTextRangeAttribute)), caret.length == 0 else { lastFieldValue = nil; return }
-            let after = (value as NSString).substring(from: min(max(caret.location, 0), value.utf16.count)).trimmingCharacters(in: .whitespacesAndNewlines)
-            defer { lastFieldValue = (field, after) }
-            guard let (last, was) = lastFieldValue, last.isSame(field), was.isEmpty, after.count > 1,
+            defer { lastFieldValue = (field, value, caret.location) }
+            guard let (last, was, wasAt) = lastFieldValue, last.isSame(field),
+                  let ghost = Self.ghostText(was: was, caretWas: wasAt, value: value, caret: caret.location),
                   API.focusObject?.isSameElement(as: field) == true else { return }
-            Log.io("ghost text after the caret: \(Log.words(after))")
-            Speech.speakMessage(after)
+            Log.io("ghost text after the caret: \(Log.words(ghost))")
+            Speech.speakMessage(ghost)
         }
+    }
+
+    /// The hint that appeared after the caret, if one did: nothing was after the caret at the last change, something is
+    /// now, and it was not already the end of the text. Without the last, going back into a line with the arrows (no
+    /// change of value) and typing a letter there read out the rest of the line as a hint (review, 24 Dec 2026).
+    nonisolated package static func ghostText(was: String, caretWas: Int, value: String, caret: Int) -> String? {
+        func after(_ text: String, _ at: Int) -> String {
+            let t = text as NSString
+            return t.substring(from: min(max(at, 0), t.length)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let now = after(value, caret)
+        guard now.count > 1, after(was, caretWas).isEmpty,
+              !was.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix(now) else { return nil }
+        return now
     }
 
     /// The option a suggestion list has highlighted, one or two levels down.

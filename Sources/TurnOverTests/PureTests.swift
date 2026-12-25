@@ -1069,6 +1069,18 @@ func pureTests() {
         c.rate = 0.7
         _ = VoiceOverSettings.apply(c, undoSnapshot: snapshot)
         expect(try Data(contentsOf: snapshot), data, "a later copy must not replace the original Undo snapshot")
+        // Everything the copy can change goes back, not only the voice and the typing echo (24 Dec 2026).
+        config.documentFormatting.links = saved.documentFormatting.links == .tone ? .off : .tone
+        config.documentFormatting.reportFontAttributes = !saved.documentFormatting.reportFontAttributes
+        config.speech.symbolLevel = saved.speech.symbolLevel == .all ? .some : .all
+        config.keyboard.optionCommander = !saved.keyboard.optionCommander
+        _ = VoiceOverSettings.undo(from: snapshot)
+        expect(config.speech.rate, saved.speech.rate); expect(config.keyboard.speakTypedWords, saved.keyboard.speakTypedWords)
+        expect(config.documentFormatting.links, saved.documentFormatting.links, "links go back")
+        expect(config.documentFormatting.reportFontAttributes, saved.documentFormatting.reportFontAttributes, "text attributes go back")
+        expect(config.speech.symbolLevel, saved.speech.symbolLevel, "punctuation goes back")
+        expect(config.keyboard.optionCommander, saved.keyboard.optionCommander, "the Commander goes back")
+        check(!FileManager.default.fileExists(atPath: snapshot.path), "an Undo is used once")
     }
     // A tester's Keyboard Commander, from VoiceOver 4's settings on macOS 26 (25 Nov 2026): the keys and the apps
     // they open, nothing else. "M" (004d) and "m" (006d) are different keys, as are "D" and "d", "S" and "s".

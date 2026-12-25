@@ -101,6 +101,8 @@ nonisolated public enum TextFormat {
     public static var underlined: String { String(localized: "underlined", comment: "Text formatting") }
     /// "12 point".
     public static func points(_ size: Int) -> String { String(localized: "\(String(size)) point", comment: "A font size: 12 point") }
+    /// "10.5 point": the half is said.
+    public static func points(_ size: Double) -> String { String(localized: "\(size == size.rounded() ? String(format: "%.0f", size) : String(format: "%.1f", size)) point", comment: "A font size: 12 point") }
 
     /// A colour named by FormatField.name(ofColour:) ("dark red", "light grey"), in the reader's language.
     public static func colour(_ english: String) -> String {

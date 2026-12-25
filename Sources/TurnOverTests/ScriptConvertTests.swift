@@ -520,6 +520,8 @@ func scriptConvertTests() {
         check(brief.contains(PluginPolicy.unpressableKey("turnover+control+x") ?? "?"), "in the words PluginPolicy gives")
         check(brief.contains("letter"), "and the layer letter as the fallback")
         check(brief.contains("turnover-plugin snapshot") && brief.contains("Windows selectors do not carry over") && brief.contains("not for the Mac"), "Mac items come from a snapshot, and a Windows-only add-on is reported, not forced")
+        expect(ToolProcess.shellWord("/Applications/Waypoint.app/Contents/MacOS/turnover-plugin", home: "/Users/sam"), "/Applications/Waypoint.app/Contents/MacOS/turnover-plugin")
+        expect(ToolProcess.shellWord("/Users/sam/My Apps/tool", home: "/Users/sam"), "~/My\\ Apps/tool")
         check(brief.contains("turnover-plugin check .") && brief.contains("turnover-plugin test .") && brief.contains("turnover-plugin consent .") && brief.contains("tests/script/"), "how to check the work, and to write a test for each command")
         check(brief.contains("CONVERSION-NOTES.md") && brief.contains("convertedFrom") && brief.contains("converter's name"), "credit rules and the finish line")
         check(brief.contains("GPL v2"), "the add-on's licence is stated: \(brief)")
@@ -782,6 +784,9 @@ func nvdaStoreTests() {
         check(slow.timedOut, "a program that takes too long is stopped")
         let big = ToolProcess.run(["-c", "head -c 200000 /dev/zero"], timeout: 10, tool: URL(fileURLWithPath: "/bin/sh"), limit: 1000)
         check(big.status != 0 && big.out.isEmpty, "output over the cap is refused")
+        let long = ToolProcess.run(["-c", "/usr/bin/seq 1 200000"], timeout: 20, tool: URL(fileURLWithPath: "/bin/sh"))
+        let numbers = String(decoding: long.out, as: UTF8.self).split(separator: "\n")
+        check(numbers.count == 200_000 && numbers.enumerated().allSatisfy { $1 == String($0 + 1) }, "a long answer arrives whole and in order")
         check(ToolProcess.run([], timeout: 1, tool: nil).couldNotStart, "no tool is said plainly")
     }
 }

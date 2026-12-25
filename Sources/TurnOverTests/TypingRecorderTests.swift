@@ -17,6 +17,31 @@ func typingRecorderTests() {
         expect(TypingRecorder.excerpt("abc", caret: nil, length: 0), "(3 chars) abc")
         expect(TypingRecorder.excerpt("abc", caret: 9, length: 0), "(3 chars) abc")
     }
+    test("typing recorder: a caret or length no text could have is taken as unreadable, not read") {
+        for (caret, length) in [(-1, 0), (0, -1), (2, -2), (Int.max, 1), (1, Int.max), (Int.min, Int.min), (4, 0)] {
+            expect(TypingRecorder.excerpt("abc", caret: caret, length: length), "(3 chars) abc", "caret \(caret), length \(length)")
+        }
+        expect(TypingRecorder.excerpt("abc", caret: 3, length: 0), "(3 chars, caret 3) abc▮", "the very end is a place")
+        expect(TypingRecorder.excerpt("abc", caret: 1, length: 1, around: Int.max / 4), "(3 chars, caret 1+1) a▮b▮c")
+    }
+    test("typing recorder: a long text is asked for around the caret only") {
+        expect(TypingRecorder.window(caret: 5000, length: 0, total: 10_000), NSRange(location: 4940, length: 120))
+        expect(TypingRecorder.window(caret: 10, length: 5, total: 10_000), NSRange(location: 0, length: 75))
+        expect(TypingRecorder.window(caret: 10_000, length: 0, total: 10_000), NSRange(location: 9940, length: 60))
+        for (caret, length) in [(-1, 0), (0, -1), (10_001, 0), (Int.max, Int.max), (9_999, 2), (0, 9_000)] {
+            check(TypingRecorder.window(caret: caret, length: length, total: 10_000) == nil, "caret \(caret), length \(length)")
+        }
+    }
+    test("typing recorder: marks older than two days are removed, newer ones stay") {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("typing-marks-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let old = dir.appendingPathComponent("old.txt"), new = dir.appendingPathComponent("new.txt")
+        for f in [old, new] { try Data("x".utf8).write(to: f) }
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-3 * 24 * 3600)], ofItemAtPath: old.path)
+        TypingRecorder.removeOld(in: dir)
+        expect(try FileManager.default.contentsOfDirectory(atPath: dir.path), ["new.txt"])
+    }
     test("typing recorder: a mark keeps 30 seconds each side, in time order") {
         let mark = Date(timeIntervalSince1970: 1000)
         func entry(_ s: TimeInterval, _ t: String) -> TypingRecorder.Entry { .init(at: mark.addingTimeInterval(s), kind: "KEY", text: t) }
@@ -178,6 +203,16 @@ func typingRecorderTests() {
         expect(TextNews.isLive(pid: 7003, now: t0.addingTimeInterval(10)), false)
         expect(TextNews.isLive(pid: 7004, now: t0), false)
     }
+    test("typing: a hint after the caret is told from the rest of the line") {
+        func ghost(_ was: String, _ wasAt: Int, _ now: String, _ at: Int) -> String? { AXHandler.ghostText(was: was, caretWas: wasAt, value: now, caret: at) }
+        expect(ghost("/comp", 5, "/compact optional focus", 8), "optional focus", "a hint that came with the command")
+        expect(ghost("hello world", 11, "hello xworld", 7), nil, "back into the line with the arrows, then a letter")
+        expect(ghost("hello world ", 12, "hello xworld ", 7), nil, "white space at the end changes nothing")
+        expect(ghost("", 0, "a", 1), nil, "typing")
+        expect(ghost("say", 3, "say()", 4), nil, "one closing bracket is not a hint")
+        expect(ghost("ab", 99, "ab hint", -4), "ab hint", "a caret out of range is held to the text")
+    }
+
     test("text news: the character a Backspace removed is the one the text lost, whatever the caret said") {
         expect(EditableText.lostCharacter(before: "hey ther eh", after: "hey ther e"), "h")
         expect(EditableText.lostCharacter(before: "doing", after: "doin"), "g")

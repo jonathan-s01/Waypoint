@@ -355,6 +355,13 @@ fi
 wait_for_tests
 
 if [ "$NOINSTALL" != 1 ]; then
+  # Copied beside the installed one first, while the reader still runs: the old copy was removed before the new one was
+  # copied, so a copy that failed (a full disk) left no reader installed and none running (24 Dec 2026).
+  STAGED="/Applications/.$APPNAME.new"; OLD="/Applications/.$APPNAME.old"; SWAPFAILED=""
+  rm -rf "$STAGED"
+  if ! ditto "$APP" "$STAGED" || ! codesign --verify "$STAGED" >/dev/null 2>&1; then
+    rm -rf "$STAGED"; echo "the new bundle could not be copied; the installed reader is untouched"; exit 1
+  fi
   # A restart, not a quit: TurnOver leaves VoiceOver as it is (it turns VoiceOver on when it really goes).
   mkdir -p "$HOME/Library/Application Support/TurnOver" && touch "$HOME/Library/Application Support/TurnOver/restarting"
   # Never replace a working TurnOver with a broken bundle: on 8 Oct 2026 an install left no executable, and no screen
@@ -372,11 +379,18 @@ if [ "$NOINSTALL" != 1 ]; then
   if [ "$DEVELOPER" != 1 ] || [ ! -d "/Applications/TurnOver.app" ]; then pkill -f "com.turnover.key" 2>/dev/null || true; fi
   pkill -x turnover 2>/dev/null || true
   sleep 0.5
-  rm -rf "$INSTALL"
+  # Two renames, so the reader is missing for a moment only. A failed one puts the old copy back, and it is started below.
+  # An old copy found with nothing installed is a swap that was cut short: it is kept until the new one is in place.
+  if [ -e "$INSTALL" ]; then rm -rf "$OLD" || true; mv "$INSTALL" "$OLD" || true; fi
+  if [ ! -e "$INSTALL" ] && mv "$STAGED" "$INSTALL"; then rm -rf "$OLD" || true
+  else
+    echo "build.sh: the new copy could not be put in place; starting the one that was there" >&2
+    [ -e "$INSTALL" ] || mv "$OLD" "$INSTALL" || true
+    rm -rf "$STAGED" || true; SWAPFAILED=1
+  fi
   # The copy this fork's builds were installed as before the rename: the same identifier under another name, which
   # would leave two copies for macOS to choose between.
   [ "$APPNAME" = "Waypoint" ] && rm -rf "/Applications/TurnOver Developer.app"
-  ditto "$APP" "$INSTALL"
   # Launch Services can still think the just-replaced bundle has no executable ("cannot be opened because its
   # executable is missing", twice on 8 Oct 2026, with the file plainly there): try by path, then again a moment later.
   sleep 1
@@ -388,6 +402,7 @@ if [ "$NOINSTALL" != 1 ]; then
   if ! pgrep -x turnover >/dev/null; then echo "TurnOver did not start; starting VoiceOver"; open -a VoiceOver; fi
   sleep 2
   LOG=$(ls -t "$HOME/Library/Application Support/TurnOver/logs/turnover-"*.log 2>/dev/null | head -1)
+  [ -z "$SWAPFAILED" ] || { echo "NOT installed: the copy at $INSTALL is the earlier one"; exit 1; }
   echo "Installed and launched: $INSTALL"
   echo "Log: $LOG"
 fi

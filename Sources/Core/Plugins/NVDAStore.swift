@@ -281,35 +281,52 @@ nonisolated public enum ToolProcess {
         return candidates.first { fm.isExecutableFile(atPath: $0.path) }
     }
 
+    /// The tool as a command to type, for the instructions an AI or a person is given: this app's own copy. They named
+    /// TurnOver.app, which a Mac with only Waypoint does not have (24 Dec 2026). The home folder is left as ~.
+    public static var command: String { shellWord(toolURL?.path ?? "/Applications/TurnOver.app/Contents/MacOS/turnover-plugin") }
+
+    /// A path as one word of a shell command.
+    package static func shellWord(_ path: String, home: String = NSHomeDirectory()) -> String {
+        let inHome = path.hasPrefix(home + "/")
+        let rest = inHome ? String(path.dropFirst(home.count)) : path
+        return (inHome ? "~" : "") + rest.replacingOccurrences(of: #"([^A-Za-z0-9/._-])"#, with: #"\\$1"#, options: .regularExpression)
+    }
+
     public static func run(_ arguments: [String], timeout: TimeInterval, tool: URL? = toolURL, limit: Int = outputLimit) -> NVDAStore.ToolResult {
         guard let tool else { return NVDAStore.ToolResult(status: -1, out: Data(), couldNotStart: true) }
         let p = Process(), out = Pipe(), err = Pipe()
         p.executableURL = tool; p.arguments = arguments
         p.standardOutput = out; p.standardError = err; p.standardInput = FileHandle.nullDevice
         let outData = Locked(Data()), errData = Locked(Data()), over = Locked(false)
+        let atEnd = DispatchSemaphore(value: 0)   // signalled once by each pipe
         out.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
-            if d.isEmpty { h.readabilityHandler = nil; return }
-            outData.value.append(d)
-            if outData.value.count > limit { over.value = true; p.terminate() }
+            if d.isEmpty { h.readabilityHandler = nil; atEnd.signal(); return }
+            guard !over.value else { return }   // refused already: emptied, not kept
+            if outData.change({ $0.append(d); return $0.count > limit }) { over.value = true; p.terminate() }
         }
         err.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
-            if d.isEmpty { h.readabilityHandler = nil; return }
-            if errData.value.count < 20_000 { errData.value.append(d) }
+            if d.isEmpty { h.readabilityHandler = nil; atEnd.signal(); return }
+            errData.change { if $0.count < 20_000 { $0.append(d) } }
         }
         let done = DispatchSemaphore(value: 0)
         p.terminationHandler = { _ in done.signal() }
-        do { try p.run() } catch { return NVDAStore.ToolResult(status: -1, out: Data(), couldNotStart: true) }
+        do { try p.run() } catch {
+            out.fileHandleForReading.readabilityHandler = nil; err.fileHandleForReading.readabilityHandler = nil
+            return NVDAStore.ToolResult(status: -1, out: Data(), couldNotStart: true)
+        }
         var timedOut = false
         if done.wait(timeout: .now() + timeout) == .timedOut {
             timedOut = true
             p.terminate()
             if done.wait(timeout: .now() + 3) == .timedOut { kill(p.processIdentifier, SIGKILL); _ = done.wait(timeout: .now() + 3) }
         }
+        // Whatever was still in the pipes when it ended, read by the same handlers: read here as well, the last pieces
+        // could land out of order. Bounded, as a program it started may hold a pipe open (24 Dec 2026).
+        let limitOfWait = DispatchTime.now() + 3
+        for _ in 0..<2 { _ = atEnd.wait(timeout: limitOfWait) }
         out.fileHandleForReading.readabilityHandler = nil; err.fileHandleForReading.readabilityHandler = nil
-        // Whatever was still in the pipes when it ended.
-        outData.value.append((try? out.fileHandleForReading.readToEnd()) ?? Data())
         if over.value { return NVDAStore.ToolResult(status: 1, out: Data(), err: "the answer was larger than TurnOver will read") }
         return NVDAStore.ToolResult(status: p.terminationStatus, out: outData.value, err: String(decoding: errData.value, as: UTF8.self), timedOut: timedOut)
     }

@@ -162,6 +162,8 @@ public final class FindPrompt: @unchecked Sendable {
         findInWindow(s, forward: forward)
     }
 
+    /// Where the last match in edited text was selected: "next" goes on from it.
+    private static var landedAt: Int?
     /// Text being edited: from the caret; the match is selected and its line read.
     private static func findInText(_ obj: TurnOverObject, _ s: String, forward: Bool) -> Bool {
         guard let caret = try? obj.makeTextInfo(.caret) else { return false }
@@ -169,10 +171,14 @@ public final class FindPrompt: @unchecked Sendable {
         guard n > 0, n < 2_000_000 else { return false }
         let all = caret.textRange(0, n) as NSString
         let from = caret.start
+        // A match right at the caret counts, unless it is the one just found: the first word of a text, searched for from
+        // its top, was "not found" (24 Dec 2026).
+        let start = min(caret.isCollapsed && landedAt != from ? from : from + 1, all.length)
         let r = forward
-            ? all.range(of: s, options: .caseInsensitive, range: NSRange(location: min(from + 1, all.length), length: max(0, all.length - min(from + 1, all.length))))
+            ? all.range(of: s, options: .caseInsensitive, range: NSRange(location: start, length: all.length - start))
             : all.range(of: s, options: [.caseInsensitive, .backwards], range: NSRange(location: 0, length: min(from, all.length)))
         guard r.location != NSNotFound else { return false }
+        landedAt = r.location
         caret.setSelectionOffsets(r.location, r.location + r.length)
         if let line = try? obj.makeTextInfo(.bookmark(Bookmark(start: r.location, end: r.location))) {
             line.expand(.line)
@@ -242,7 +248,12 @@ public final class FindPrompt: @unchecked Sendable {
             let timedOut = Date() >= deadline
             DispatchQueue.main.async {
                 Log.io("find: \(visited) items searched\(timedOut ? ", stopped at 3 s" : "")")
-                guard let hit else { Speech.speakMessage(String(localized: "\(s) not found", comment: "Find found nothing: %@ is what was searched for")); Tones.searchNotFound(); return }
+                guard let hit else {
+                    // Out of time, the rest of the window has not been looked at: it may be there (24 Dec 2026).
+                    Speech.speakMessage(timedOut ? String(localized: "\(s) not found in 3 seconds; there is more to search", comment: "Find ran out of time: %@ is what was searched for")
+                        : String(localized: "\(s) not found", comment: "Find found nothing: %@ is what was searched for"))
+                    Tones.searchNotFound(); return
+                }
                 go(to: hit)
             }
         }

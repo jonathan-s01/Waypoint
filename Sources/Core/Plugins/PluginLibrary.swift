@@ -166,6 +166,7 @@ public enum PluginLibrary {
             guard let m = p.manifest, ids.contains(m.id), receipt(p.folder)?.id == m.id else { continue }
             try? fm.createDirectory(at: aside, withIntermediateDirectories: true)
             if (try? fm.moveItem(at: p.folder, to: aside.appendingPathComponent("\(m.id) \(stamp)"))) != nil { gone.append(m.name) }
+            else { Log.error("plugin library: \(m.id) is withdrawn but could not be moved aside; tried again at the next check") }
         }
         guard !gone.isEmpty else { return }
         ProfileStore.shared.reload(force: true)

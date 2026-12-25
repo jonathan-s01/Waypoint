@@ -65,10 +65,7 @@ public enum QuickNavPlaces {
         }
         write(first, overwrite: true)
         if app != first { write(app, overwrite: false) }
-        if t.count > limit {
-            for k in t.sorted(by: { $0.value.at < $1.value.at }).prefix(t.count - limit).map(\.key) { t[k] = nil }
-        }
-        return t
+        return RememberedTableLogic.trimmed(t, limit: limit, by: \.at)
     }
 
     /// What the sound says when a place is entered: nothing when it is off as it was; the mode's sound when it is on
@@ -104,18 +101,10 @@ public enum QuickNavPlaces {
 
     // MARK: Storage
 
-    private static var loaded: [String: Place]?
+    private static let kept = RememberedTable<Place>(key: defaultsKey)
     private static var table: [String: Place] {
-        get {
-            if let loaded { return loaded }
-            let t = UserDefaults.standard.data(forKey: defaultsKey).flatMap { try? JSONDecoder().decode([String: Place].self, from: $0) } ?? [:]
-            loaded = t
-            return t
-        }
-        set {
-            loaded = newValue
-            if let data = try? JSONEncoder().encode(newValue) { UserDefaults.standard.set(data, forKey: defaultsKey) }
-        }
+        get { kept.value }
+        set { kept.value = newValue }
     }
 
     // MARK: Where the keyboard is

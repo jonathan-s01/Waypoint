@@ -63,7 +63,7 @@ public enum NotificationCentrePanel {
     /// asks this first.
     static var isPanelAlive: Bool {
         guard let list = list() else { return false }
-        return list.role != nil
+        return list.role != "?"
     }
 
     /// When the reader stops (deactivation): what happens to the panel meanwhile is not seen, so nothing is assumed.

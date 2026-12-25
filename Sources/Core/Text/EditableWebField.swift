@@ -170,9 +170,12 @@ open class EditableWebField: EditableText, WebBridged {
     /// The caret by the field's index (AXSelectedTextRange), by the marker text and by AXIndexForTextMarker, when
     /// they disagree: the log says so, so a mark in another browser shows which of them drifts.
     private var lastDisagreement: [Int]?
+    private var comparedAt = Date.distantPast
     open override func event_caret() {
-        if let r = cfRange(element.attr(kAXSelectedTextRangeAttribute)), let sel = selectedMarkers(), let range = fieldMarkerRange(),
+        // Now and then, not at every caret move: it reads the whole field, only for the log (24 Dec 2026).
+        if Date().timeIntervalSince(comparedAt) >= 5, let r = cfRange(element.attr(kAXSelectedTextRangeAttribute)), let sel = selectedMarkers(), let range = fieldMarkerRange(),
            let text = element.param("AXStringForTextMarkerRange", range) as? String {
+            comparedAt = Date()
             let end = AXTextMarkerRangeCopyEndMarker(sel)
             let all = [r.location + r.length, offset(of: end, from: AXTextMarkerRangeCopyStartMarker(range), in: text) ?? -1, bridge.index(of: end) ?? -1]
             if Set(all).count > 1, lastDisagreement != all {

@@ -92,8 +92,17 @@ public final class BrowseModeHandler {
         documents.append(d)
         // Dead pages go first (Mail's message bodies come and go by the dozen; forty of them pushed Safari's tab
         // out and it was announced again from the top on return: code review, 16 Oct 2026). Then the oldest.
-        if documents.count > 40 { documents.removeAll { !$0.isKept }; if documents.count > 40 { documents.removeFirst() } }
+        // Never the page in hand, however old: its keys go to it until the focus leaves (24 Dec 2026).
+        var dropped: [BrowseModeDocument] = []
+        if documents.count > Self.documentLimit {
+            let current = API.focusTreeInterceptor
+            dropped = documents.filter { !$0.isKept && $0 !== current && $0 !== d }
+            if documents.count - dropped.count > Self.documentLimit,
+               let oldest = documents.first(where: { x in x !== current && x !== d && !dropped.contains { $0 === x } }) { dropped.append(oldest) }
+            documents.removeAll { x in dropped.contains { $0 === x } }
+        }
         lock.unlock()
+        for document in dropped { document.cancelBuffer() }   // a page let go reads no further
         Log.info("browse mode document for \"\(Log.words(w.name))\" in pid \(w.pid)")
         return d
     }
@@ -129,6 +138,7 @@ public final class BrowseModeHandler {
         chromiumCache[pid] = yes
         return yes
     }
+    static let documentLimit = 40
     static var chromiumCache: [pid_t: Bool] = [:]
     static let chromiumLock = NSLock()
 
@@ -187,7 +197,7 @@ public final class BrowseModeHandler {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [self] in
             saveScheduled = false
             positionsLock.lock(); let snapshot = positions; positionsLock.unlock()
-            if let data = try? JSONEncoder().encode(snapshot) { try? data.write(to: Self.positionsURL) }
+            if let data = try? JSONEncoder().encode(snapshot) { try? data.write(to: Self.positionsURL, options: .atomic) }
         }
     }
 
@@ -202,5 +212,7 @@ public final class BrowseModeHandler {
         documents.removeAll { $0.webArea.pid == pid }
         lock.unlock()
         for document in removed { document.cancelBuffer() }
+        // macOS gives the process id to another program in time, and what this one was says nothing of that one.
+        Self.chromiumLock.lock(); Self.chromiumCache[pid] = nil; Self.chromiumLock.unlock()
     }
 }

@@ -14,7 +14,10 @@ extension WordDocument {
         let el = info.textElement
         let n = info.storyLength()
         if n == 0 { Tones.edge(); Speech.speakMessage(forward ? String(localized: "no next spelling error", comment: "Spoken message") : String(localized: "no previous spelling error", comment: "Spoken message")); return true }   // nothing to search: answered without Word's script (it errored -1728 each press)
-        guard n > 0, let a = el.param(kAXAttributedStringForRangeParameterizedAttribute, axRangeValue(0, min(n, 50_000))) as? NSAttributedString else { return false }
+        // Backwards, the text before the caret: from the start, a long document's previous one was the last of its first
+        // 50,000 characters, however many came after it (24 Dec 2026).
+        let from = forward ? 0 : max(0, min(info.start, n) - 50_000)
+        guard n > 0, let a = el.param(kAXAttributedStringForRangeParameterizedAttribute, axRangeValue(from, min(n - from, 50_000))) as? NSAttributedString else { return false }
         var words: [NSRange] = []
         let ns = a.string as NSString
         a.enumerateAttribute(NSAttributedString.Key("AXMarkedMisspelled"), in: NSRange(location: 0, length: a.length)) { val, range, _ in
@@ -24,7 +27,7 @@ extension WordDocument {
             while r.length > 0, let c = ns.substring(with: NSRange(location: NSMaxRange(r) - 1, length: 1)).first, c.isWhitespace || c.isPunctuation { r.length -= 1 }
             if r.length > 0 { words.append(r) }
         }
-        let caret = info.start
+        let caret = info.start - from
         let target = forward ? words.first { $0.location > caret } : words.last { $0.location < caret }
         guard let r = target else {
             // Word lays out only the pages near the view, so "none beyond the caret here" is not "none in the
@@ -33,7 +36,7 @@ extension WordDocument {
             if forward, let here = words.first(where: { NSLocationInRange(caret, $0) }) { misspellingSearchFrom = NSMaxRange(here) }
             return false
         }
-        info.setCaretOffset(r.location)
+        info.setCaretOffset(from + r.location)
         initAutoSelectDetection()
         Speech.speakMessage(String(localized: "\(ns.substring(with: r)), misspelled", comment: "A misspelled word reached: %@ is the word"))
         return true

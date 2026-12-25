@@ -19,6 +19,9 @@ nonisolated package struct MailReadAhead {
     private var at = 0.0
     /// The reading TurnOver itself queued for `row` has not come through the event path yet.
     private var ownReadingPending = false
+    /// The rows read ahead just before `row`, each with its own reading still to come or not. Mail's news of one of
+    /// them comes after the next arrow: read as a correction, two quick arrows said C, B, C (24 Dec 2026).
+    private var passed: [(row: AXUIElement, pending: Bool)] = []
     /// Counts the rows read ahead: the check a moment later is only for the latest.
     package private(set) var serial = 0
 
@@ -39,6 +42,8 @@ nonisolated package struct MailReadAhead {
     /// `next` is being read ahead now.
     @discardableResult
     package mutating func readingAhead(_ next: AXUIElement, now: Double) -> Int {
+        if let row, now - at < Self.chainWindow { passed.append((row, ownReadingPending)) } else { passed = [] }
+        passed = passed.suffix(20).filter { !CFEqual($0.row, next) }
         row = next; at = now; ownReadingPending = true; serial += 1
         return serial
     }
@@ -47,10 +52,15 @@ nonisolated package struct MailReadAhead {
     /// once; Mail then confirming the same row is not read again; any other row is, and ends the expectation.
     package mutating func admits(_ eventRow: AXUIElement, now: Double) -> Bool {
         guard let row, now - at < Self.confirmWindow else { return true }
-        guard CFEqual(row, eventRow) else { clear(); return true }
+        guard CFEqual(row, eventRow) else {
+            guard let i = passed.firstIndex(where: { CFEqual($0.row, eventRow) }) else { clear(); return true }
+            let pending = passed[i].pending
+            passed[i].pending = false
+            return pending
+        }
         if ownReadingPending { ownReadingPending = false; return true }
         return false
     }
 
-    package mutating func clear() { row = nil; ownReadingPending = false }
+    package mutating func clear() { row = nil; ownReadingPending = false; passed = [] }
 }

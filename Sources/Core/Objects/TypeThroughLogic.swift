@@ -63,9 +63,6 @@ nonisolated public enum TypeThroughLogic {
     public static func remembering(_ on: Bool, key: String, in table: [String: Place], now: Date) -> [String: Place] {
         var t = table
         t[key] = Place(on: on, at: now)
-        if t.count > limit {
-            for k in t.sorted(by: { $0.value.at < $1.value.at }).prefix(t.count - limit).map(\.key) { t[k] = nil }
-        }
-        return t
+        return RememberedTableLogic.trimmed(t, limit: limit, by: \.at)
     }
 }

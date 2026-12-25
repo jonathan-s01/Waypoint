@@ -144,8 +144,7 @@ enum Uninstaller {
                 p.arguments = ["reset", service, id]
                 p.standardOutput = FileHandle.nullDevice
                 p.standardError = FileHandle.nullDevice
-                try? p.run()
-                p.waitUntilExit()
+                if (try? p.run()) != nil { p.waitUntilExit() }   // waiting on a program that did not start raises
             }
         }
     }

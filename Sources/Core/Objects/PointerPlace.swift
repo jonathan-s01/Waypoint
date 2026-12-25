@@ -30,24 +30,29 @@ nonisolated public enum PointerPlaceLogic {
 enum PointerPlace {
     static let enabledKey = "waypoint.pointerPlace", holdKey = "waypoint.pointerPlace.hold"
 
-    private struct Settings {
+    nonisolated private struct Settings {
         var enabled: Bool
         var extraHold: UInt
         var layerHold: UInt
     }
 
-    /// The tap's source is the main run loop, so the tap and the commands share the main thread.
-    private static var settings = Settings(
-        enabled: UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true,
-        extraHold: (UserDefaults.standard.object(forKey: holdKey) as? NSNumber)?.uintValue ?? 0,
-        layerHold: 0)
+    /// Written on main, read by the tap's thread for each click.
+    nonisolated private static let shared = Locked(Settings(
+        enabled: UserDefaults.standard.object(forKey: "waypoint.pointerPlace") as? Bool ?? true,
+        extraHold: (UserDefaults.standard.object(forKey: "waypoint.pointerPlace.hold") as? NSNumber)?.uintValue ?? 0,
+        layerHold: 0))
+    private static var settings: Settings {
+        get { shared.value }
+        set { shared.value = newValue }
+    }
 
     static var enabled: Bool { settings.enabled }
 
-    private static var tap: CFMachPort?
-    private static var source: CFRunLoopSource?
+    nonisolated private static let tap = Locked<CFMachPort?>(nil)
+    /// Whether the tap is meant to be on: macOS also reports a tap switched off here, which is not to be put back.
+    nonisolated private static let wanted = Locked(false)
     /// A click that was held back goes on being held back (its drag and release) however the keys change meanwhile.
-    private static var swallowing = false
+    nonisolated private static let swallowing = Locked(false)
 
     // MARK: Lifecycle
 
@@ -60,58 +65,67 @@ enum PointerPlace {
     }
 
     private static func start() {
-        if tap == nil {
+        if tap.value == nil {
             let types: [CGEventType] = [.leftMouseDown, .leftMouseUp, .leftMouseDragged, .rightMouseDown, .rightMouseUp, .rightMouseDragged]
             var mask: CGEventMask = 0
             for t in types { mask |= CGEventMask(1) << CGEventMask(t.rawValue) }
-            let callback: CGEventTapCallBack = { _, type, event, _ in
-                // The tap's source is the main run loop, so this runs on the main thread.
-                let hold = MainActor.assumeIsolated { PointerPlace.handle(type, event) }
-                return hold ? nil : Unmanaged.passUnretained(event)
-            }
-            guard let t = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask, callback: callback, userInfo: nil) else {
+            guard let t = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask, callback: tapCallback, userInfo: nil) else {
                 Log.warning("pointer place: no event tap (Accessibility or Input Monitoring not granted?)")
                 return
             }
-            tap = t
-            source = CFMachPortCreateRunLoopSource(nil, t, 0)
-            CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+            tap.value = t
+            // A thread of its own: every click on the Mac waits for this tap's answer, and on the main thread that was
+            // however long the reader was busy with an application.
+            let thread = Thread {
+                guard let port = tap.value else { return }
+                CFRunLoopAddSource(CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
+                CFRunLoopRun()
+            }
+            thread.name = "waypoint.pointer-place"
+            thread.qualityOfService = .userInteractive
+            thread.start()
             Log.info("pointer place: ready")
         }
-        if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+        wanted.value = true
+        if let port = tap.value { CGEvent.tapEnable(tap: port, enable: true) }
     }
 
     private static func stop() {
-        swallowing = false
-        if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
+        wanted.value = false
+        swallowing.value = false
+        if let port = tap.value { CGEvent.tapEnable(tap: port, enable: false) }
     }
 
     // MARK: The tap
 
-    /// True when the event is the cursor's and must not reach the app.
-    private static func handle(_ type: CGEventType, _ event: CGEvent) -> Bool {
+    nonisolated private static let tapCallback: CGEventTapCallBack = { _, type, event, _ in
+        PointerPlace.handle(type, event) ? nil : Unmanaged.passUnretained(event)
+    }
+
+    /// True when the event is the cursor's and must not reach the app. On the tap's thread: locked values only.
+    nonisolated private static func handle(_ type: CGEventType, _ event: CGEvent) -> Bool {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
-            swallowing = false
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            swallowing.value = false
+            if wanted.value, let port = tap.value { CGEvent.tapEnable(tap: port, enable: true) }
             return false
         case .leftMouseDown, .rightMouseDown:
             // TurnOver's own clicks (VO-Shift-Space) are not the person's.
             if event.getIntegerValueField(.eventSourceUnixProcessID) == Int64(getpid()) { return false }
-            let s = settings
+            let s = shared.value
             let flags = UInt(event.flags.rawValue), turnOverHeld = KeyboardGesture.turnOverHeld?() ?? false
             guard s.enabled,
                   PointerPlaceLogic.captures(flags: flags, turnOverHeld: turnOverHeld, layerHold: s.layerHold, extraHold: s.extraHold) else { return false }
-            swallowing = true
+            swallowing.value = true
             let p = event.location
             let second = PointerPlaceLogic.isSecond(flags: flags, turnOverHeld: turnOverHeld, layerHold: s.layerHold)
             onMain { place(at: p, second: second) }
             return true
         case .leftMouseDragged, .rightMouseDragged:
-            return swallowing
+            return swallowing.value
         case .leftMouseUp, .rightMouseUp:
-            let held = swallowing
-            swallowing = false
+            let held = swallowing.value
+            swallowing.value = false
             return held
         default:
             return false

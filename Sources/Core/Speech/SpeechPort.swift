@@ -256,15 +256,15 @@ final class SpeechPort {
     private var file: URL { AppPaths.file("speech-apps.json") }
 
     private func load() {
-        guard let data = try? Data(contentsOf: file), let d = (try? JSONSerialization.jsonObject(with: data)) as? [String: [String: Any]] else { return }
+        guard let d = KeptFile.load(file, decode: { (try? JSONSerialization.jsonObject(with: $0)) as? [String: [String: Any]] }) else { return }
         for (id, v) in d { if let name = v["name"] as? String, let allowed = v["allowed"] as? Bool { decisions[id] = (name, allowed) } }
     }
 
     private func save() {
         var d: [String: [String: Any]] = [:]
         for (id, v) in decisions { d[id] = ["name": v.name, "allowed": v.allowed] }
-        guard let data = try? JSONSerialization.data(withJSONObject: d, options: [.prettyPrinted, .sortedKeys]) else { return }
-        FileManager.default.createFile(atPath: file.path, contents: data, attributes: [.posixPermissions: 0o600])
+        guard KeptFile.save(try? JSONSerialization.data(withJSONObject: d, options: [.prettyPrinted, .sortedKeys]), to: file) else { return }
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
     }
 
     /// Settings, Apps that speak through TurnOver: each app asked about, allowed or not, Right Arrow to change.

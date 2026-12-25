@@ -27,7 +27,7 @@ public enum Feedback {
         let app = API.focusPid.flatMap { NSRunningApplication(processIdentifier: $0)?.localizedName } ?? NSWorkspace.shared.frontmostApplication?.localizedName ?? "unknown"
         var all = marks
         all.append(Mark(time: Date(), app: app))
-        if let d = try? JSONEncoder().encode(all) { try? d.write(to: marksFile) }
+        if let d = try? JSONEncoder().encode(all) { try? d.write(to: marksFile, options: .atomic) }
         // The line a developer looks for. The focus's kind only, never its text.
         Log.info("MARK \(all.count): the tester marked a problem here, in \(app) (focus \(API.focusObject?.axRole ?? "none"))")
         return all.count

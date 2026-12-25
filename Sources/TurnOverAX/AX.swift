@@ -487,7 +487,9 @@ public func axElement(_ v: CFTypeRef?) -> AXUIElement? {
 public func cfRange(_ v: CFTypeRef?) -> CFRange? {
     guard let v, CFGetTypeID(v) == AXValueGetTypeID() else { return nil }
     var r = CFRange()
-    return axValue(v, .cfRange, &r) ? r : nil
+    guard axValue(v, .cfRange, &r) else { return nil }
+    // A range whose end is past any number is no answer: adding its two halves, as callers do, ended TurnOver (24 Dec 2026).
+    return r.location.addingReportingOverflow(r.length).overflow ? nil : r
 }
 
 public func axRangeValue(_ location: Int, _ length: Int) -> AXValue {

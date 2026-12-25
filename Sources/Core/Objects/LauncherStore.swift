@@ -290,7 +290,7 @@ nonisolated public enum LauncherLogic {
                 guard let kindName = d["kind"] as? String, let kind = Kind(rawValue: kindName.lowercased()) else { skipped.append("\(where_) (\(key)): unknown kind"); continue }
                 func text(_ k: String) -> String { (d[k] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
                 var b = Binding(key: key, kind: kind, name: text("name"), bundle: text("bundle"), target: kind == .shell ? ((d["target"] as? String) ?? "") : text("target"))
-                if let t = d["timeout"] as? NSNumber { b.timeout = t.doubleValue }
+                if let t = d["timeout"] as? NSNumber { b.timeout = min(max(0, t.doubleValue), maximumTimeout) }
                 if let rate = clampedRate((d["repeatRate"] as? NSNumber)?.doubleValue) {
                     b.repeatRate = rate
                     b.repeatDelay = clampedDelay((d["repeatDelay"] as? NSNumber)?.doubleValue)
@@ -318,7 +318,13 @@ nonisolated public enum LauncherLogic {
     }
 
     /// Copies an unreadable file next to itself, so nothing the user wrote is lost; the copy's URL, nil if it could not be made.
+    /// The same broken file read again (each start, until it is mended) keeps the copy it has.
     public static func keepCopyOfCorrupt(_ url: URL, at date: Date = Date()) -> URL? {
+        let folder = url.deletingLastPathComponent()
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix(url.lastPathComponent + ".corrupt-") {
+            let kept = folder.appendingPathComponent(name)
+            if FileManager.default.contentsEqual(atPath: kept.path, andPath: url.path) { return kept }
+        }
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyyMMdd-HHmmss"
@@ -409,6 +415,13 @@ public final class LauncherStore {
     public func set(_ b: LauncherLogic.Binding, layer: Int) -> Bool {
         table.set(b, layer: layer)
         return save()
+    }
+
+    /// A binding moved to another key, in one save: two would leave the .bak holding the table with neither key.
+    @discardableResult
+    public func move(from old: String, to b: LauncherLogic.Binding, layer: Int) -> Bool {
+        if LauncherLogic.normalizeKey(old) != LauncherLogic.normalizeKey(b.key) { table.remove(key: old, layer: layer) }
+        return set(b, layer: layer)
     }
 
     @discardableResult
