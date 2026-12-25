@@ -37,7 +37,7 @@ final class PagesAppModule: AppModule {
         for (key, dr, dc) in [("leftArrow", 0, -1), ("rightArrow", 0, 1), ("upArrow", -1, 0), ("downArrow", 1, 0)] {
             script("pages_table_\(key)", String(localized: "In a table: the next cell that way", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:\(key)"], category: cat) { [weak self] _ in
                 self?.moveCell(dr, dc)
-            }.isAvailable = { [weak self] in self?.table != nil }
+            }.isAvailable = { [weak self] in self?.inTable == true }
         }
         script("app_stopInteracting", String(localized: "Out of the table, back to the text (VO-Shift-Up)", comment: "A command, as the key list and keyboard help say it"), gestures: [], category: cat) { [weak self] _ in
             self?.table = nil
@@ -46,7 +46,14 @@ final class PagesAppModule: AppModule {
         script("pages_tableEscape", String(localized: "Out of the table, back to the text (Escape)", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:escape"], category: cat) { [weak self] _ in
             self?.table = nil
             Speech.cancel(); Speech.speakMessage(String(localized: "out of table", comment: "Spoken message"))
-        }.isAvailable = { [weak self] in self?.table != nil }
+        }.isAvailable = { [weak self] in self?.inTable == true }
+    }
+    /// A table is being read, and the focus is still in the text: in a dialog or the sidebar the arrows and Escape are
+    /// theirs (24 Dec 2026).
+    private var inTable: Bool {
+        guard table != nil else { return false }
+        if body() == nil { table = nil }
+        return table != nil
     }
 
     // MARK: The body's text
@@ -77,7 +84,7 @@ final class PagesAppModule: AppModule {
     private var leftFocus: (textOrLayout: Bool, at: Date)?
     /// Pages coming to the front: the focus it lost on going away is no hop's. Kept, Command-Tab back within a second
     /// took the body text's focus for a hop and said nothing again (a code review, 29 Oct 2026).
-    override func event_appModuleGainFocus() { leftFocus = nil }
+    override func event_appModuleGainFocus() { leftFocus = nil; table = nil }
     /// Typing or the caret moving ends the reading of a table.
     private func endTableOnEdit(_ event: Event) { if table != nil, [.caret, .valueChange, .typedCharacter].contains(event.kind) { table = nil } }
     /// Not read: the hop ignoresFocus picked out (the focus object still follows it).
@@ -355,11 +362,13 @@ final class PagesAppModule: AppModule {
                 guard let name = v as? String else { return }
                 let lower = name.lowercased()
                 guard lower.hasPrefix("heading") || lower == "title" || lower == "subtitle" else { return }
-                let start = loc + range.location
-                // A style run continuing from the chunk before is the same paragraph.
-                if let last = out.last, last.name == name, start <= last.start + 400, (att.string as NSString).substring(to: range.location).isEmpty { return }
                 let level = lower == "title" ? 0 : Int(name.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()) ?? (lower.hasPrefix("heading") ? 1 : nil)
-                out.append(Heading(start: start, level: level, name: name))
+                // Two headings of one style, one after the other, are a single run: one for each paragraph (24 Dec 2026).
+                // A paragraph cut by the end of the chunk is joined again below.
+                (att.string as NSString).enumerateSubstrings(in: range, options: .byParagraphs) { words, part, _, _ in
+                    guard let words, !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                    out.append(Heading(start: loc + part.location, level: level, name: name))
+                }
             }
             loc += 2000
         }

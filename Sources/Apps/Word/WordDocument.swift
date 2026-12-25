@@ -293,7 +293,9 @@ final class WordDocument: EditableText {
     /// Word hasn't laid out), and the AppleScript is tried.
     private func goToTableByAccessibility(forward: Bool) -> Bool {
         guard let info = try? makeTextInfo(.caret) as? AXTextInfo, let win = AXUIElementCreateApplication(element.pid).element(kAXFocusedWindowAttribute) else { return false }
-        let text = info.textRange(0, min(info.storyLength(), 100_000)) as NSString   // beyond that, Word is asked
+        let length = info.storyLength(), read = 100_000   // beyond that, Word is asked
+        if !forward, info.start > read { return false }
+        let text = info.textRange(0, min(length, read)) as NSString
         guard let re = try? NSRegularExpression(pattern: #"Table, \d+ Rows, \d+ Columns"#) else { return false }
         let standIns = re.matches(in: text as String, range: NSRange(location: 0, length: text.length)).map(\.range)
         var tables: [AXUIElement] = []
@@ -305,13 +307,14 @@ final class WordDocument: EditableText {
         }
         guard !standIns.isEmpty, standIns.count == tables.count else {
             Log.io("Word tables: \(standIns.count) in the text, \(tables.count) in the window; asking Word instead")
-            return standIns.isEmpty && tables.isEmpty ? { Tones.edge(); Speech.speakMessage(forward ? String(localized: "no next table", comment: "Spoken message") : String(localized: "no previous table", comment: "Spoken message")); return true }() : false
+            return standIns.isEmpty && tables.isEmpty && length <= read ? { Tones.edge(); Speech.speakMessage(forward ? String(localized: "no next table", comment: "Spoken message") : String(localized: "no previous table", comment: "Spoken message")); return true }() : false
         }
         let caret = info.start
         // Inside a table the page reports the offset just after its stand-in: that table is "here", not next.
         let here = standIns.lastIndex { $0.location <= caret && caret <= NSMaxRange($0) + 2 }
         let pick = forward ? standIns.indices.first { $0 != here && standIns[$0].location > caret }
                            : standIns.indices.last { $0 != here && NSMaxRange(standIns[$0]) < caret }
+        if pick == nil, forward, length > read { return false }
         guard let k = pick, let cell = WordTableCell.textArea(tables[k], row: 0, column: 0) else {
             Tones.edge(); Speech.speakMessage(forward ? String(localized: "no next table", comment: "Spoken message") : String(localized: "no previous table", comment: "Spoken message")); return true
         }
@@ -347,7 +350,8 @@ final class WordDocument: EditableText {
         let el = info.textElement
         let n = info.storyLength()
         if n == 0 { Tones.edge(); Speech.speakMessage(Phrases.noNext(String(localized: "change", comment: "A tracked change in Word, as a kind of thing to find"), forward: forward)); return true }   // nothing to search: answered without Word's script (it errored -1728 each press)
-        guard n > 0, let a = el.param(kAXAttributedStringForRangeParameterizedAttribute, axRangeValue(0, min(n, 50_000))) as? NSAttributedString else { return false }
+        let from = forward ? 0 : max(0, min(info.start, n) - 50_000)   // as for a misspelling (WordSpelling)
+        guard n > 0, let a = el.param(kAXAttributedStringForRangeParameterizedAttribute, axRangeValue(from, min(n - from, 50_000))) as? NSAttributedString else { return false }
         var changes: [(NSRange, String)] = []
         a.enumerateAttribute(NSAttributedString.Key("AXAnnotation"), in: NSRange(location: 0, length: a.length)) { val, range, _ in
             for d in (val as? [[String: Any]]) ?? [] {
@@ -357,12 +361,12 @@ final class WordDocument: EditableText {
                 }
             }
         }
-        let caret = info.start
+        let caret = info.start - from
         let target = forward ? changes.first { $0.0.location > caret } : changes.last { $0.0.location < caret }
         guard let (range, label) = target else {
             return false   // none beyond the caret on the laid-out pages: Word's own search covers the whole document
         }
-        info.setSelectionOffsets(range.location, range.location + range.length)
+        info.setSelectionOffsets(from + range.location, from + range.location + range.length)
         let text = (a.string as NSString).substring(with: range)
         initAutoSelectDetection()
         Speech.speakMessage("\(label.replacingOccurrences(of: " change", with: "")): \(text)")
