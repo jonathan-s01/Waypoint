@@ -178,10 +178,10 @@ final class KindleAppModule: AppModule {
     private func bookScripts() {
         let cat = "Kindle"
         script("kindle_nextPageByLine", String(localized: "Next line; on the page's last line, the next page", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:downArrow"], category: cat) { [weak self] g in
-            self?.turnAndRead(forward: true, atEnd: false, g)
+            self?.turnByLine(forward: true, g)
         }.isAvailable = { [weak self] in self?.onEdgeLine(last: true) == true }
         script("kindle_previousPageByLine", String(localized: "Previous line; on the page's first line, the previous page's last", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:upArrow"], category: cat) { [weak self] g in
-            self?.turnAndRead(forward: false, atEnd: true, g)
+            self?.turnByLine(forward: false, g)
         }.isAvailable = { [weak self] in self?.onEdgeLine(last: false) == true }
         script("kindle_nextPage", String(localized: "The next page, read from its first line", comment: "A command, as the key list and keyboard help say it"), gestures: ["kb:pageDown"], category: cat) { [weak self] g in
             self?.turnAndRead(forward: true, atEnd: false, g)
@@ -199,8 +199,18 @@ final class KindleAppModule: AppModule {
         return last ? i >= lines.last : i <= lines.first
     }
 
+    /// When an arrow last asked for a page, until that page has come. An arrow pressed again meanwhile (held, or twice
+    /// quickly) is still on the old page's last line, and turned a second page that was never read (24 Dec 2026).
+    private var lineTurnAt: Date?
+    private func turnByLine(forward: Bool, _ g: KeyboardGesture) {
+        if let t = lineTurnAt, Date().timeIntervalSince(t) < 3 { return }
+        lineTurnAt = Date()
+        turnAndRead(forward: forward, atEnd: !forward, g)
+    }
+
     private func turnAndRead(forward: Bool, atEnd: Bool, _ g: KeyboardGesture) {
         turnPage(forward: forward) { [weak self] turned in
+            self?.lineTurnAt = nil
             guard let self, let (doc, page) = self.bookDocument() else { return }
             guard turned else { Tones.edge(); Speech.speakMessage(forward ? String(localized: "end of the book", comment: "Spoken message") : String(localized: "start of the book", comment: "Spoken message")); return }
             guard let lines = self.textLines(doc, page) else { Speech.speakMessage(Self.noTextWords); return }
