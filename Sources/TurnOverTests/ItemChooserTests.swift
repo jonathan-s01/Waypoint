@@ -179,8 +179,12 @@ func itemChooserTests() {
         guard let r = KeyboardGesture(identifier: "kb:r") else { return Harness.fail("no gesture") }
         menu.openChooser(verbatim: "Search", items: items(["Reply", "Forward"]))
         let search = menu.listGeneration
-        menu.refreshList(generation: search, items: items(["One", "Two", "Three"])) { $0 }
-        expect(menu.debugPosition?.count, 2, "the results stay when the list under them changes")
+        menu.handle(r)
+        expect(menu.debugPosition?.title, "Reply", "typed: narrowed")
+        menu.refreshList(generation: search, items: items(["Answer, on", "Forward"])) { $0 }
+        expect(menu.debugPosition?.title, "Answer, on", "the item acted on stays, with its new words")
+        menu.refreshList(generation: search, items: items(["One", "Answer, on", "Forward"])) { $0 }
+        expect(menu.debugPosition?.title, "Answer, on", "and when the list grows")
         menu.openList(verbatim: "Another window", items: items(["Cancel", "Remove", "Save"]))
         check(!menu.isFiltering, "a plain list")
         menu.handle(r)

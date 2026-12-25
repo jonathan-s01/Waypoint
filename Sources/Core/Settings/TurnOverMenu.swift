@@ -234,7 +234,7 @@ public final class TurnOverMenu {
         keyHook = nil
         sidewaysAtTop = false
         filterMatcher = nil
-        filterSource = items; filter = ""; browsingResults = false
+        filterSource = items; filter = ""; browsingResults = false; searchesList = false
         listGeneration += 1
         stack = [(title, items, 0)]
         if !isOpen { Tones.listOpened() }
@@ -270,6 +270,14 @@ public final class TurnOverMenu {
             return
         }
         guard let root = stack.first else { return }
+        openChooser(verbatim: String(localized: "Search \(root.title)", comment: "A search of every item in a list: %@ is the list's title"), items: Self.flattened(root.items))
+        searchesList = true
+    }
+    /// The open chooser is VO-F's search of a list: what refreshes the list refreshes the results (`refreshList`).
+    private var searchesList = false
+
+    /// Every item of a list and its submenus, the menu each is in as its hint.
+    private static func flattened(_ items: [MenuItem]) -> [MenuItem] {
         var found: [MenuItem] = []
         // A bounded walk on main (AGENTS.md): submenus are built on demand, so this stops at 4000 items or 1.5 s.
         let deadline = Date().addingTimeInterval(1.5)
@@ -285,8 +293,8 @@ public final class TurnOverMenu {
                 found.append(copy)
             }
         }
-        walk(root.items, path: [], depth: 1)
-        openChooser(verbatim: String(localized: "Search \(root.title)", comment: "A search of every item in a list: %@ is the list's title"), items: found)
+        walk(items, path: [], depth: 1)
+        return found
     }
 
     /// Counts every chooser and rotor opened and every close: a list filled in later proves it is still the same one.
@@ -342,9 +350,21 @@ public final class TurnOverMenu {
     /// Replace a spoken list after an action which changes its items in place.
     package func refreshList(generation: Int, items: [MenuItem], selection: (Int) -> Int) {
         guard isOpen, generation == listGeneration, stack.count == 1, !items.isEmpty else { return }
-        // Search results are not the whole list: they stay, and the one acted on is said again.
-        guard filterSource == nil else { announce(); return }
         let old = stack[0]
+        // Search results are not the whole list: the same results from the new items, and the one acted on stays with
+        // its new words, whether or not they still match (a switch said its old state again, 24 Dec 2026).
+        if let source = filterSource {
+            let fresh = searchesList ? Self.flattened(items) : items
+            let acted = old.items.indices.contains(old.index) ? old.items[old.index] : nil
+            func place(in list: [MenuItem]) -> Int? { acted.flatMap { a in list.firstIndex { $0.title == a.title && $0.hint == a.hint } } }
+            let at = source.count == fresh.count ? place(in: source) : place(in: fresh)
+            let shown = fresh.indices.filter { filter.isEmpty || $0 == at || fresh[$0].title.lowercased().contains(filter.lowercased()) }
+            guard !shown.isEmpty else { announce(); return }
+            filterSource = fresh
+            stack[0] = (old.title, shown.map { fresh[$0] }, at.flatMap { shown.firstIndex(of: $0) } ?? min(old.index, shown.count - 1))
+            announce()
+            return
+        }
         let index = min(max(0, selection(old.index)), items.count - 1)
         stack[0] = (old.title, items, index)
         announce()

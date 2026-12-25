@@ -634,6 +634,9 @@
     "%@ could not be fetched: its download is larger than TurnOver will read, 50 megabytes. Nothing was changed." : {
       "comment" : "A download was too big; the placeholder is the add-on's name"
     },
+    "%@ could not be removed" : {
+      "comment" : "A settings profile not removed: its name"
+    },
     "%@ could not be removed: %@" : {
       "comment" : "A plugin not removed: %1$@ is its name, %2$@ the error",
       "localizations" : {
@@ -29855,6 +29858,9 @@
         }
       }
     },
+    "position not known" : {
+      "comment" : "Spoken message: a table's cell with no row or column number"
+    },
     "Position, such as 3 of 10" : {
       "comment" : "A piece of an item's announcement, in the reading order",
       "localizations" : {
@@ -29904,6 +29910,9 @@
           }
         }
       }
+    },
+    "press again to copy" : {
+      "comment" : "Spoken message: the text from the mark to here is ready to copy"
     },
     "press keys" : {
       "comment" : "Part of the reason a plugin needs a higher review"
@@ -38375,6 +38384,9 @@
         }
       }
     },
+    "Steam did not quit, so it was not restarted." : {
+      "comment" : "Steam speech"
+    },
     "Steam does not seem to be installed." : {
       "comment" : "Steam speech",
       "localizations" : {
@@ -38683,6 +38695,9 @@
           }
         }
       }
+    },
+    "stopped before the day you asked for" : {
+      "comment" : "Spoken message: Outlook's calendar was too slow to go the whole way"
     },
     "stopped watching hot spot %@" : {
       "comment" : "A hot spot: its number",

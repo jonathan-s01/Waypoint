@@ -87,8 +87,11 @@ extension VoiceOverKeysPlugin {
                 let columnWords = cols == 1 ? String(localized: "1 column", comment: "A table's size") : String(localized: "\(cols) columns", comment: "A table's size")
                 Speech.speakMessage("\(rowWords), \(columnWords)"); return
             }
-            let r = Self.index(cell, "AXRowIndexRange").map { $0 + 1 }, c = Self.index(cell, "AXColumnIndexRange").map { $0 + 1 }
-            Speech.speakMessage([r.map(Phrases.row), c.map(Phrases.column)].compactMap { $0 }.joined(separator: ", "))
+            // Not every table numbers its cells: then by where the row is among the rows, and the cell in its row.
+            let r = (Self.index(cell, "AXRowIndexRange") ?? cell.element(kAXParentAttribute).flatMap { p in table.elements(kAXRowsAttribute).firstIndex { $0.isSame(p) } }).map { $0 + 1 }
+            let c = (Self.index(cell, "AXColumnIndexRange") ?? Self.rowCells(cell).firstIndex { $0.isSame(cell) }).map { $0 + 1 }
+            let words = [r.map(Phrases.row), c.map(Phrases.column)].compactMap { $0 }.joined(separator: ", ")
+            Speech.speakMessage(words.isEmpty ? String(localized: "position not known", comment: "Spoken message: a table's cell with no row or column number") : words)
         }
 
         // MARK: Orientation (F-keys)
@@ -279,8 +282,7 @@ extension VoiceOverKeysPlugin {
         (cell.element(kAXParentAttribute)?.elements(kAXChildrenAttribute) ?? []).filter { $0.role == "AXCell" }
     }
     static func rowHeader(_ cell: AXUIElement, _ table: AXUIElement) -> String? {
-        let row = index(cell, "AXRowIndexRange")
-        if let h = table.elements("AXRowHeaderUIElements").first(where: { index($0, "AXRowIndexRange") == row }) { return text(h) }
+        if let row = index(cell, "AXRowIndexRange"), let h = table.elements("AXRowHeaderUIElements").first(where: { index($0, "AXRowIndexRange") == row }) { return text(h) }
         return rowCells(cell).first.map(text).flatMap { $0.isEmpty ? nil : $0 }
     }
     static func columnHeader(_ cell: AXUIElement, _ table: AXUIElement) -> String? {
@@ -299,8 +301,14 @@ extension VoiceOverKeysPlugin {
         // A second at most: a long table is several questions a row, asked on main (24 Dec 2026).
         let until = Date().addingTimeInterval(1)
         var out: [String] = []
-        for r in table.elements(kAXRowsAttribute) {
-            guard Date() < until else { Log.io("column from here: stopped after a second, \(out.count) cells read"); break }
+        // From the cell's own row: asked from the first, the second could run out above a cell far down (24 Dec 2026).
+        let rows = table.elements(kAXRowsAttribute)
+        let own = cell.element(kAXParentAttribute).flatMap { p in rows.firstIndex { $0.isSame(p) } } ?? 0
+        for r in rows[own...] {
+            guard Date() < until else {
+                Log.io("column from here: stopped after a second, \(out.count) cells read")
+                return (out.isEmpty ? [text(cell)] : out) + [String(localized: "and more", comment: "Spoken: the text goes on")]
+            }
             if let c = r.elements(kAXChildrenAttribute).first(where: { $0.role == "AXCell" && index($0, "AXColumnIndexRange") == col && (index($0, "AXRowIndexRange") ?? -1) >= row }) { out.append(text(c)) }
         }
         return out.isEmpty ? [text(cell)] : out
@@ -936,8 +944,11 @@ extension VoiceOverKeysPlugin {
 
     nonisolated(unsafe) static var mouseIsDown = false   // main thread only
     static func stickyMouse() {
-        guard let e = cursorElement(), let r = TurnOverObject.frame(e) else { return }
-        let p = CGPoint(x: r.midX, y: r.midY)
+        // Held, it is always let go: where the pointer is, when the item has gone (24 Dec 2026).
+        let frame = cursorElement().flatMap { TurnOverObject.frame($0) }
+        guard let p = frame.map({ CGPoint(x: $0.midX, y: $0.midY) }) ?? (mouseIsDown ? mouseLocation() : nil) else {
+            Speech.speakMessage(String(localized: "no object", comment: "Spoken message")); return
+        }
         let type: CGEventType = mouseIsDown ? .leftMouseUp : .leftMouseDown
         if mouseIsDown { CGEvent(mouseEventSource: nil, mouseType: .leftMouseDragged, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap) }
         CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
