@@ -17,6 +17,7 @@ public enum LauncherSettings {
 
     static func state() -> [String: Any] {
         let store = Launcher.store
+        store.reloadIfChanged()
         var status = "ok"
         switch store.status {
         case .corrupt(let why): status = "The launcher file could not be read (\(why)), so the default keys are in use. The file is untouched; your next change here keeps a copy of it first."
@@ -40,6 +41,7 @@ public enum LauncherSettings {
     /// One change from the window: {"op": "set" | "delete" | "reset" | "reload" | "enabled" | "capture" | "resetHolds", ...}.
     static func apply(_ patch: [String: Any]) {
         let store = Launcher.store
+        store.reloadIfChanged()   // a hand edit since: the change is made to it, not to the keys before it
         let layer = (patch["layer"] as? NSNumber)?.intValue == 2 ? 2 : 1
         switch patch["op"] as? String {
         case "set":

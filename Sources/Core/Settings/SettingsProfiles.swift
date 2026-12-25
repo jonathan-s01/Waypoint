@@ -125,7 +125,9 @@ public enum SettingsProfiles {
     }
 
     package static func appCameToFront(_ bundle: String) {
-        guard bundle != Bundle.main.bundleIdentifier else { return }   // TurnOver's own menu doesn't change profiles
+        // TurnOver's own menu doesn't change profiles, nor its Settings window: that switched the profile off, and the
+        // changes made in it went to the normal settings (24 Dec 2026).
+        guard bundle != Bundle.main.bundleIdentifier, !bundle.hasPrefix("com.turnover.") else { return }
         pending = nil   // another app came to front: a name held for the last one is stale (10 Dec 2026)
         if activeName != nil, !activeByApp { return }   // chosen by hand: stays
         if let p = all().first(where: { $0.apps.contains(bundle) }) {
@@ -194,6 +196,8 @@ public enum SettingsProfiles {
         LineInput.ask(String(localized: "Profile name", comment: "Spoken message"), initial: app?.name ?? "") { typed in
             guard let raw = typed?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return }
             guard !all().contains(where: { $0.name.lowercased() == raw.lowercased() }) else { Speech.speakMessage(String(localized: "There is a profile called \(raw) already", comment: "Spoken message: %@ is the name typed")); return }
+            // The same file under another name ("Work/Home", "Work-Home"), or one that could not be read: not written over.
+            guard !FileManager.default.fileExists(atPath: file(raw).path) else { Speech.speakMessage(String(localized: "There is a profile called \(raw) already", comment: "Spoken message: %@ is the name typed")); return }
             write(Profile(name: raw, apps: app.map { [$0.bundle] } ?? [], settings: Sections(of: config)))
             if activeName != nil { deactivate() }
             activate(raw, byApp: app != nil)
@@ -207,7 +211,12 @@ public enum SettingsProfiles {
         let aside = AppPaths.file("profiles-removed")
         try? fm.createDirectory(at: aside, withIntermediateDirectories: true)
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
-        try? fm.moveItem(at: file(name), to: aside.appendingPathComponent("\(name) \(stamp).json"))
+        let from = file(name)
+        do { try fm.moveItem(at: from, to: aside.appendingPathComponent("\(from.deletingPathExtension().lastPathComponent) \(stamp).json")) }
+        catch {
+            Log.warning("profiles: not removed: \(error.localizedDescription)")
+            Speech.speakMessage(String(localized: "\(name) could not be removed", comment: "A settings profile not removed: its name")); return
+        }
         Speech.speakMessage(String(localized: "\(name) removed", comment: "A settings profile removed: its name"))
     }
 }

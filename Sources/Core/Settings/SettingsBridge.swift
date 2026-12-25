@@ -73,19 +73,18 @@ public enum SettingsBridge {
             let name = app.localizedName ?? b
             // Only while the Settings window is running is the state sent: encoding it all on every app switch was
             // too much for nothing (a code review, 27 Oct 2026).
-            let windowOpen = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.turnover.settings").isEmpty
             MainActor.assumeIsolated {
                 frontApp = (b, name)
-                if windowOpen { sendState() }   // the window shows the app's name in its "For" list
+                refreshWindow()   // the window shows the app's name in its "For" list
             }
         }
         let server = ControlServer.shared
         server.log = { Log.info($0) }
         server.start(path: AppPaths.file("control.sock").path)
-        // A window connecting, or asking (it does as it comes to the front), gets the voices as they are now; a change
-        // made in the window is answered from the list kept since.
+        // A window connecting gets the voices as they are now; a change made in the window, or its asking as it comes
+        // to the front, is answered from the list kept since (made again, it holds the keys for over a second).
         server.handlers["subscribe"] = { _, reply in Log.info("settings app: connected"); languagesState = nil; sendState(to: reply) }
-        server.handlers["ask"] = { _, reply in languagesState = nil; sendState(to: reply) }
+        server.handlers["ask"] = { _, reply in sendState(to: reply) }
         server.handlers["patch"] = { message, _ in if let json = message["json"] as? String { apply(json) } }
     }
 
@@ -138,6 +137,12 @@ public enum SettingsBridge {
         if let f = frontApp { dict["_frontApp"] = ["bundle": f.bundle, "name": f.name] }
         guard let out = try? JSONSerialization.data(withJSONObject: dict), let s = String(data: out, encoding: .utf8) else { return }
         if let reply { reply(["op": "state", "json": s]) } else { ControlServer.shared.broadcast(["op": "state", "json": s]) }
+    }
+
+    /// The window, if it is open, shown what a key has just changed while it stayed in front.
+    static func refreshWindow() {
+        guard started, !NSRunningApplication.runningApplications(withBundleIdentifier: "com.turnover.settings").isEmpty else { return }
+        sendState()
     }
 
     /// A sample once a slider has stopped: one at each step of a drag was a run of cut-off pieces (a review, 2 Nov 2026).

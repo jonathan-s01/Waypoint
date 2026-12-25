@@ -290,7 +290,7 @@ nonisolated public enum LauncherLogic {
                 guard let kindName = d["kind"] as? String, let kind = Kind(rawValue: kindName.lowercased()) else { skipped.append("\(where_) (\(key)): unknown kind"); continue }
                 func text(_ k: String) -> String { (d[k] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
                 var b = Binding(key: key, kind: kind, name: text("name"), bundle: text("bundle"), target: kind == .shell ? ((d["target"] as? String) ?? "") : text("target"))
-                if let t = d["timeout"] as? NSNumber { b.timeout = t.doubleValue }
+                if let t = d["timeout"] as? NSNumber { b.timeout = min(max(0, t.doubleValue), maximumTimeout) }
                 if let rate = clampedRate((d["repeatRate"] as? NSNumber)?.doubleValue) {
                     b.repeatRate = rate
                     b.repeatDelay = clampedDelay((d["repeatDelay"] as? NSNumber)?.doubleValue)

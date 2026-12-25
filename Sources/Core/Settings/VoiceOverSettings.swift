@@ -247,10 +247,14 @@ extension VoiceOverSettings {
 
     /// The settings as they were before the last copy, for Undo (15 Oct 2026: "a restore just in case").
     static let beforeURL = AppPaths.file("settings-before-voiceover-copy.json")
+    private static let naturalBeforeKey = "waypoint.voiceOverCopy.naturalVoiceBefore"
     static func keepBefore(at url: URL) {
         // Only until an undo: a second copy must not overwrite the values from before the first (the code review, 17 Oct 2026).
         guard !FileManager.default.fileExists(atPath: url.path) else { return }
         if let data = try? JSONEncoder().encode(config) { try? data.write(to: url, options: .atomic) }
+        // A natural voice that speaks everything is kept outside the settings file.
+        let speaking = KokoroVoice.speechVoiceID
+        if url == beforeURL { UserDefaults.standard.set(speaking.hasPrefix("external:") ? speaking : nil, forKey: naturalBeforeKey) }
     }
     /// Undo: the fields the copy changes go back to the kept values; everything else stays as it is now. The keys copied
     /// from VoiceOver's Commanders stay: one may have been changed by hand since.
@@ -278,9 +282,11 @@ extension VoiceOverSettings {
         Languages.forget()
         Speech.player?.rate = config.speech.rate; Speech.player?.pitch = config.speech.pitchMultiplier
         Speech.player?.volume = Float(config.speech.volume) / 100
+        let natural = snapshot == nil ? UserDefaults.standard.string(forKey: naturalBeforeKey) : nil
+        if let natural { KokoroVoice.choose(natural); UserDefaults.standard.removeObject(forKey: naturalBeforeKey) }
         config.save()
         try? FileManager.default.removeItem(at: beforeURL)
-        let voice = AVSpeechSynthesisVoice(identifier: config.speech.voice)?.name ?? String(localized: "its voice", comment: "Waypoint's voice, when it has no name")
+        let voice = natural.map { KokoroVoice.displayName(String($0.dropFirst("external:".count))) } ?? AVSpeechSynthesisVoice(identifier: config.speech.voice)?.name ?? String(localized: "its voice", comment: "Waypoint's voice, when it has no name")
         Log.info("VoiceOver settings copy undone: back to \(voice), rate \(Int((config.speech.rate * 100).rounded()))")
         return String(localized: "Put back: \(voice), \(Phrases.rate(Int((config.speech.rate * 100).rounded()))), and the verbosity and typing echo from before the copy.", comment: "The VoiceOver settings copy reverted: the voice, then the rate")
     }
@@ -293,6 +299,8 @@ extension VoiceOverSettings {
         var said: [String] = []
         var voiceNote = ""
         if let v = AVSpeechSynthesisVoice(identifier: c.voiceId), !c.voiceId.contains("gryphon") {
+            // A natural voice went on speaking, at the copied rate, while the copied voice was announced (24 Dec 2026).
+            if undoSnapshot == nil, KokoroVoice.speechVoiceID.hasPrefix("external:") { VoiceTunings.switchTo(c.voiceId) }
             config.speech.voice = c.voiceId
             Speech.player?.voiceIdentifier = c.voiceId   // (the setting changed but the player kept the old voice: "it says Alex but it is using Eddy", 16 Oct 2026)
             Languages.forget()
