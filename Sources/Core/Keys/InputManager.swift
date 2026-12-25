@@ -161,7 +161,9 @@ public enum InputManager {
         KeyboardModifierDiagnostics.record(gesture)
         AppSwitcherDiagnostics.keyDown(gesture)
         // The keyboard commands editor is waiting for a key: this one is it (Escape cancels). Nothing else runs.
-        if let capture = captureNext, !gesture.isRepeat {
+        // The repeats of a held key go nowhere meanwhile: moving a window, they moved the app's own caret (24 Dec 2026).
+        if captureNext != nil, gesture.isRepeat { return true }
+        if let capture = captureNext {
             captureNext = nil
             DispatchQueue.main.async { capture(gesture.keyName == "escape" && gesture.modifiers.isEmpty ? nil : gesture) }
             return true

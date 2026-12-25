@@ -19,6 +19,9 @@ public enum TextReview {
     nonisolated(unsafe) public static var followsCaret = true
     /// NVDA+F9: the start marked for copying.
     nonisolated(unsafe) static var mark: TextInfo?
+    /// NVDA+F10: what the first press took, for the second to copy. Selecting it moves the caret, and the review cursor
+    /// with it, so asked again the end was a character further on (24 Dec 2026). Main thread only, as the rest.
+    nonisolated(unsafe) static var toCopy: TextInfo?
 
     static func caretInfo() -> TextInfo? { API.caretObject.flatMap { try? $0.makeTextInfo(.caret) } }
 
@@ -182,8 +185,9 @@ extension GlobalCommands {
                     : String(localized: "Moves the review cursor to the start of the line (NVDA+Home)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+\(key)"]) { _ in
                 guard let i = TextReview.current() else { Speech.speakMessage(String(localized: "no text", comment: "Spoken message")); return }
                 i.expand(.line)
+                let empty = i.isCollapsed   // a last line with nothing on it: back one would be the line above
                 i.collapse(toEnd: end)
-                if end { _ = i.move(.character, -1) }
+                if end, !empty { _ = i.move(.character, -1) }
                 TextReview.set(i)
                 i.expand(.character)
                 Speech.speakTextInfo(i, unit: .character, reason: .caret)
@@ -215,17 +219,21 @@ extension GlobalCommands {
             Speech.speakMessage(String(localized: "start marked", comment: "Spoken message"))
         }
         add("copyToReview", String(localized: "Selects from the marked start to the review cursor; twice, copies it (NVDA+F10)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+f10"]) { _ in
+            if count() > 0, let r = TextReview.toCopy {
+                NSPasteboard.general.clearContents(); NSPasteboard.general.setString(r.text, forType: .string)
+                Speech.speakMessage(String(localized: "copied to clipboard", comment: "Spoken message"))
+                return
+            }
+            TextReview.toCopy = nil
             guard let m = TextReview.mark, let i = TextReview.current(), m.obj.isSameElement(as: i.obj) else { Speech.speakMessage(String(localized: "no start marker set", comment: "Spoken message")); return }
             let r = m.copy(); i.expand(.character)
             r.setEndPoint(i, .endToEnd)
             guard !r.isCollapsed else { Speech.speakMessage(String(localized: "no text to copy", comment: "Spoken message")); return }
-            if count() > 0 {
-                NSPasteboard.general.clearContents(); NSPasteboard.general.setString(r.text, forType: .string)
-                Speech.speakMessage(String(localized: "copied to clipboard", comment: "Spoken message"))
-            } else {
-                r.updateSelection()
-                Speech.speakMessage(String(localized: "selected; press again to copy", comment: "Spoken message"))
-            }
+            TextReview.toCopy = r.copy()
+            r.updateSelection()
+            // A page's text can't be selected, only copied.
+            Speech.speakMessage(r is BufferTextInfo ? String(localized: "press again to copy", comment: "Spoken message: the text from the mark to here is ready to copy")
+                : String(localized: "selected; press again to copy", comment: "Spoken message"))
         }
         add("toMarkedStart", String(localized: "Moves the review cursor to the marked start (NVDA+Shift+F9)", comment: "A command, as the key list and keyboard help say it"), ["kb:turnover+shift+f9"]) { _ in
             guard let m = TextReview.mark else { Speech.speakMessage(String(localized: "no start marker set", comment: "Spoken message")); return }
@@ -449,6 +457,15 @@ package enum NVDAMouse {
         announce(right ? String(localized: "right click", comment: "Spoken message") : String(localized: "left click", comment: "Spoken message"))
         post(right ? .rightMouseDown : .leftMouseDown, right: right)
         post(right ? .rightMouseUp : .leftMouseUp, right: right)
+        held.remove(right)   // the click let a locked button go
+        if !right { VoiceOverKeysPlugin.mouseIsDown = false }
+    }
+
+    /// Every button held by a key is let go, as the reader quits: it stayed down for the whole Mac (24 Dec 2026).
+    package static func releaseAll() {
+        if VoiceOverKeysPlugin.mouseIsDown { held.insert(false); VoiceOverKeysPlugin.mouseIsDown = false }
+        for right in held { post(right ? .rightMouseUp : .leftMouseUp, right: right) }
+        held = []
     }
 
     // 11 Dec 2026: both readers share the held buttons across a handover.
