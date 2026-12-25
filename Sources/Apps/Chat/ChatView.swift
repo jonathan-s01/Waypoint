@@ -773,7 +773,10 @@ public final class ChatView {
     /// 3000 elements), every second, on the main thread (24 Dec 2026). The keys still look at once, by `find`.
     private var absentUntil: [String: Date] = [:]
     private func watched(_ id: String) -> AXUIElement? {
-        if found[id] == nil, let until = absentUntil[id], Date() < until { return nil }
+        // (With a title there is a conversation: its messages are looked for every second, or one that came in the
+        // meantime was taken for an old one and never read.)
+        let waits = id != spec.transcriptID || found[spec.titleID] == nil
+        if waits, found[id] == nil, let until = absentUntil[id], Date() < until { return nil }
         let e = find(id)
         absentUntil[id] = e == nil ? Date().addingTimeInterval(5) : nil
         return e
@@ -791,7 +794,7 @@ public final class ChatView {
     private func checkNew() {
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return }
         let title = watched(spec.titleID).map(Self.words)
-        if title != lastTitle { lastTitle = title; lastSeen = latestWords(); return }   // another conversation opened
+        if title != lastTitle { lastTitle = title; absentUntil[spec.transcriptID] = nil; lastSeen = latestWords(); return }   // another conversation opened
         if let c = watched(spec.composerID), let v = c.attr(kAXValueAttribute) as? String, !v.isEmpty { composerHadText = Date() }
         guard let now = latestWords(), now != lastSeen else { return }
         let previous = lastSeen
