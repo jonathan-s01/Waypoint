@@ -3,6 +3,23 @@ import Foundation
 import TurnOverCore
 
 func wordPagesTests() {
+    test("Word answers: no answer and a mixed selection are not said as left aligned, off or a size (24 Dec 2026)") {
+        expect(WordAnswers.alignment("align paragraph center"), "centred")
+        expect(WordAnswers.alignment("align paragraph left"), "left aligned")
+        for raw in ["", "missing value", "9999999"] {
+            expect(WordAnswers.alignment(raw), nil, raw)
+            expect(WordAnswers.lineSpacing(rule: raw, points: "12.0"), nil, raw)
+            expect(WordAnswers.number(raw), nil, raw)
+            expect(WordAnswers.trackChanges(raw), nil, raw)
+        }
+        expect(WordAnswers.trackChanges("true"), "track changes on")
+        expect(WordAnswers.trackChanges("false"), "track changes off")
+        expect(WordAnswers.lineSpacing(rule: "line space 1pt5", points: "18.0"), "1.5 line spacing")
+        expect(WordAnswers.lineSpacing(rule: "line space exactly", points: "14,5"), "line spacing exactly 14.5 points")
+        expect(WordAnswers.lineSpacing(rule: "line space multiple", points: "36.0"), "line spacing 3 lines")
+        expect(TextFormat.points(10.5), "10.5 point")
+        expect(TextFormat.points(12.0), "12 point")
+    }
     test("Word pages: a page is said when the caret reaches another, forwards and back (2 Dec 2026)") {
         expect(WordPages.pageToSay(last: 2, now: 3, sameWindow: true), 3, "on to the next page")
         expect(WordPages.pageToSay(last: 3, now: 2, sameWindow: true), 2, "back to the previous page")

@@ -20007,6 +20007,7 @@
     },
     "line spacing %@" : {
       "comment" : "Word's line spacing rule, as Word names it",
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
