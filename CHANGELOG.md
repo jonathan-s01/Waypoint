@@ -163,6 +163,7 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
   - Mail: two quick arrows no longer read a message a second time.
   - Settings: opening the window keeps the profile of the app you came from, and it shows what is in use when you come
     back to it. Copying VoiceOver's settings changes the voice when a natural voice was speaking.
+  - Find in a text you are editing finds a word right at the caret, and in a large window says when it ran out of time.
   - NVDA+F10 twice copies the text it selected. A mouse button held by a command is let go when Waypoint quits.
   - Steam: pages opened later are read, "top" and "bottom" are heard, and Restart Steam waits until Steam has quit.
 

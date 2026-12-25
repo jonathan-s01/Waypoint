@@ -1726,6 +1726,9 @@
         }
       }
     },
+    "%@ not found in 3 seconds; there is more to search" : {
+      "comment" : "Find ran out of time: %@ is what was searched for"
+    },
     "%@ now does %@. Saved" : {
       "comment" : "A key given to a command: the key, the command",
       "localizations" : {
