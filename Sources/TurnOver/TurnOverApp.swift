@@ -228,13 +228,18 @@ final class TurnOverApp {
                 FileManager.default.createFile(atPath: AppPaths.file("restarting").path, contents: nil)
                 // Gone only once the new one is on its way: leaving when it could not be started left no reader at all
                 // (the "restarting" flag also tells the quit not to bring VoiceOver back; 24 Dec 2026).
-                do { try p.run() } catch {
+                @MainActor func failed(_ why: String) {
                     try? FileManager.default.removeItem(at: AppPaths.file("restarting"))
-                    Log.error("could not restart: \(error.localizedDescription)")
+                    Log.error("could not restart: \(why)")
                     Speech.speakMessage(String(localized: "Waypoint could not restart", comment: "Spoken message"))
-                    return
                 }
-                Thread.sleep(forTimeInterval: 0.5); exit(0)
+                do { try p.run() } catch { failed(error.localizedDescription); return }
+                // `open` ends once the new copy is started, or at once with an error when it can't be (moved, damaged,
+                // refused by macOS). Still going after a second and a half, it is taken to be on its way.
+                let until = Date().addingTimeInterval(1.5)
+                while p.isRunning, Date() < until { Thread.sleep(forTimeInterval: 0.02) }
+                if !p.isRunning, p.terminationStatus != 0 { failed("open ended with \(p.terminationStatus)"); return }
+                exit(0)
             }
             restart()
         }
