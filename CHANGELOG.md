@@ -153,6 +153,18 @@ Changes made in the Waypoint fork, on top of TurnOver 2.0, build 24.1.
   - Word: with no tracked changes, moving to the next one says so, where it said there was no spelling error.
   - A held arrow in the review layer's chord does its command once. A phrase that could not be saved says so.
   - `build.sh`: an install that fails keeps the reader that was there.
+  - Word: a question Word did not answer is not said as "left aligned" or "off", and half a font size is said. In a long
+    document, the previous misspelling or tracked change is the one before the caret.
+  - Kindle: an arrow held at the end of a page turns one page.
+  - Calendar and Outlook: the event you saved or opened is found by its whole title, not another that starts the same.
+    A week's move in Calendar's Day view goes the whole week.
+  - Pages: two headings one after the other are both found. The arrows and Escape are a dialog's own again while a table
+    was being read.
+  - Mail: two quick arrows no longer read a message a second time.
+  - Settings: opening the window keeps the profile of the app you came from, and it shows what is in use when you come
+    back to it. Copying VoiceOver's settings changes the voice when a natural voice was speaking.
+  - NVDA+F10 twice copies the text it selected. A mouse button held by a command is let go when Waypoint quits.
+  - Steam: pages opened later are read, "top" and "bottom" are heard, and Restart Steam waits until Steam has quit.
 
 ## 2.0, build 25.3
 
