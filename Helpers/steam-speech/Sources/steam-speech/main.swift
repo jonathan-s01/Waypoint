@@ -62,7 +62,7 @@ enum Diagnostic {
     static func observer(in title: String, result: [String: Any]) -> String {
         let value = (result["result"] as? [String: Any])?["value"] as? String
         // Only the literal acknowledgements returned by our own scripts are safe to keep as words.
-        let status = value.map { ["already", "installed", "installed v11"].contains($0) ? $0 : text($0) }
+        let status = value.map { ["already", "installed", "installed v12"].contains($0) ? $0 : text($0) }
             ?? "no installation acknowledgement"
         return "observer in \(page(title)): \(status)"
     }
@@ -93,6 +93,7 @@ func bigPictureEvent(_ payload: String) -> BigPictureEvent {
     if ["slider", "checkbox", "switch", "radio"].contains(role) { text += ", " + word(role) }
     if !state.isEmpty { text += ", " + state.components(separatedBy: ", ").map(word).joined(separator: ", ") }
     if text.isEmpty { text = role }
+    if let edge = object["edge"] as? String, !edge.isEmpty { text = word(edge) + ", " + text }
     if let blurb = object["blurb"] as? String, !blurb.isEmpty { text += ". \(blurb)" }
     return .speak(text)
 }
@@ -262,7 +263,13 @@ final class DevToolsSession {
         }
     }
 
-    func close() { closed = true; task.cancel(with: .goingAway, reason: nil) }
+    func close() { closed = true; task.cancel(with: .goingAway, reason: nil); answerPending() }
+
+    /// What was asked of a page that has gone is answered with nothing, so that whoever waits for it goes on.
+    private func answerPending() {
+        lock.lock(); let waiting = Array(pending.values); pending = [:]; lock.unlock()
+        if !waiting.isEmpty { DispatchQueue.main.async { for done in waiting { done([:]) } } }
+    }
 
     func ping() { task.sendPing { [weak self] error in if error != nil { self?.died() } } }
 
@@ -284,6 +291,7 @@ final class DevToolsSession {
         guard !closed else { return }
         closed = true
         task.cancel(with: .goingAway, reason: nil)
+        answerPending()
         DispatchQueue.main.async { self.onDead() }
     }
 
@@ -533,12 +541,28 @@ enum SteamInstall {
         return (app.localizedName ?? "").lowercased() == "steam.exe"
     }
 
+    /// Of several bottles with Steam, the one whose Steam wrote to its logs last: a process of Wine's does not say which
+    /// bottle it is in, and the first by name was restarted instead of the one in use (24 Dec 2026).
+    private static func inUse(_ installs: [SteamInstall]) -> SteamInstall? {
+        func lastLog(_ exe: URL) -> Date {
+            let logs = (try? FileManager.default.contentsOfDirectory(at: exe.deletingLastPathComponent().appendingPathComponent("logs"), includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+            return logs.compactMap { (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate }.max() ?? .distantPast
+        }
+        var best: (install: SteamInstall, at: Date)?
+        for i in installs {
+            guard case .bottle(_, let exe) = i else { continue }
+            let at = lastLog(exe)
+            if best.map({ at > $0.at }) ?? true { best = (i, at) }
+        }
+        return best?.install
+    }
+
     /// Which install a restart acts on: the one running, else the first found.
     static var toRestart: SteamInstall? {
         let installs = all
         let running = NSWorkspace.shared.runningApplications.filter(isSteamProcess)
         if running.contains(where: { ($0.localizedName ?? "").lowercased() == "steam.exe" }),
-           let bottle = installs.first(where: { if case .bottle = $0 { return true } else { return false } }) { return bottle }
+           let bottle = inUse(installs) { return bottle }
         if running.contains(where: { $0.bundleIdentifier == steamBundle || ($0.executableURL?.path ?? "").hasSuffix("/steam_osx") }),
            installs.contains(where: { if case .mac = $0 { return true } else { return false } }) { return .mac }
         return installs.first
@@ -567,7 +591,9 @@ enum SteamRestart {
         Out.log("Steam restart: asked \(running == nil ? "nothing" : "Steam") to quit; relaunching")
         Out.say(running == nil ? String(localized: "Starting Steam.", bundle: turnOverApp, comment: "Steam speech") : String(localized: "Restarting Steam. It takes a few seconds.", bundle: turnOverApp, comment: "Steam speech"))
         // Long enough for Steam to finish shutting down; a second copy on top of a dying one is how you get two.
-        DispatchQueue.main.asyncAfter(deadline: .now() + (running == nil ? 0.2 : 6.0)) {
+        // So it is waited for, half a minute at most: after a fixed six seconds, a Steam slower to quit was only brought
+        // forward, then quit, and nothing started it again (24 Dec 2026).
+        whenGone(running, tries: 60) {
             let c = NSWorkspace.OpenConfiguration(); c.activates = true
             NSWorkspace.shared.openApplication(at: location, configuration: c) { _, error in
                 DispatchQueue.main.async {
@@ -576,6 +602,16 @@ enum SteamRestart {
                 }
             }
         }
+    }
+
+    private static func whenGone(_ app: NSRunningApplication?, tries: Int, _ then: @escaping () -> Void) {
+        guard let app, !app.isTerminated else { DispatchQueue.main.asyncAfter(deadline: .now() + (app == nil ? 0.2 : 1), execute: then); return }
+        guard tries > 0 else {
+            Out.log("Steam restart: Steam did not quit")
+            Out.say(String(localized: "Steam did not quit, so it was not restarted.", bundle: turnOverApp, comment: "Steam speech"))
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { whenGone(app, tries: tries - 1, then) }
     }
 
     /// The Windows client in a bottle: the quit is forced (it ignores every polite request), and the relaunch goes
@@ -618,6 +654,7 @@ func selfTest() -> Int32 {
     expect(bigPictureEvent(#"{"name":"Hades II","role":"","state":"selected","blurb":"Defy the god of the dead"}"#),
            .speak("Hades II, selected. Defy the god of the dead"))
     expect(bigPictureEvent(#"{"name":"","role":"checkbox","state":"on"}"#), .speak(", checkbox, on"))
+    expect(bigPictureEvent(#"{"name":"Exit","role":"button","state":"","edge":"bottom"}"#), .speak("bottom, Exit"))
     expect(bigPictureEvent(#"{"focusGone":true}"#), .focusGone)
     expect(bigPictureEvent(#"{"skipped":true,"tag":"DIV","cls":"x","text":""}"#), .skipped("tag=[3 characters] cls=[1 characters] text=[0 characters]"))
     expect(bigPictureEvent(#"{"skipped":true,"tag":"SECRET","cls":"private account","text":"private message"}"#),
@@ -628,8 +665,8 @@ func selfTest() -> Int32 {
         if got != want { failed += 1; FileHandle.standardError.write(Data("line \(line): got \(got), wanted \(want)\n".utf8)) }
     }
     expectText(Diagnostic.page("secret"), "page [6 characters]")
-    expectText(Diagnostic.observer(in: "secret", result: ["result": ["value": "installed v11"]]),
-               "observer in page [6 characters]: installed v11")
+    expectText(Diagnostic.observer(in: "secret", result: ["result": ["value": "installed v12"]]),
+               "observer in page [6 characters]: installed v12")
     expectText(Diagnostic.observer(in: "secret", result: ["result": ["value": "private message"]]),
                "observer in page [6 characters]: [15 characters]")
     expectText(Diagnostic.observer(in: "secret", result: ["exceptionDetails": ["text": "private error"]]),

@@ -8,8 +8,8 @@ enum Scripts {
     /// older observer; named for Steam Speak so it runs beside nothing else that hears the same events.
     static let bigPicture = #"""
     (() => {
-      if (window.__steamSpeakReader === 11) return 'already';
-      window.__steamSpeakReader = 11;
+      if (window.__steamSpeakReader === 12) return 'already';
+      window.__steamSpeakReader = 12;
       if (window.__steamSpeakStop) { try { window.__steamSpeakStop(); } catch (e) {} }
       const clean = s => (s || '').replace(/\s+/g, ' ').trim();
       const firstLine = s => (s || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
@@ -74,11 +74,12 @@ enum Scripts {
       // Steam's own menus (the main menu, Quick Access) are pop-up pages that a controller moves through without the
       // Mac's keyboard ever being theirs: they speak whether or not they have it (16 Oct 2026: the
       // controller's Home, Settings and Power menu went silent after its first item).
-      const POPUP = /^(MainMenu|QuickAccess)/.test(document.title || '');
+      // Asked each time: a page reloaded has no title yet when this runs (24 Dec 2026).
+      const popup = () => /^(MainMenu|QuickAccess)/.test(document.title || '');
       const report = () => {
         // Only the page that has the keyboard speaks: with Steam's menu open, the page behind it kept reporting and
         // cut the menu's items off (14 Oct 2026). Losing the keyboard still says focusGone, below.
-        if (!document.hasFocus() && !POPUP) {
+        if (!document.hasFocus() && !popup()) {
           if (last !== null) { last = null; if (hadGamepadFocus) window.__steamSpeak(JSON.stringify({ focusGone: true })); }
           return;
         }
@@ -103,7 +104,9 @@ enum Scripts {
         window.__steamSpeak(JSON.stringify({ name: nm, role: role(el), state: state(el), blurb: blurb(el, nm) }));
       };
       const focusObserver = new MutationObserver(report);
-      focusObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+      // The document, not its root element: in a page just opened there is none yet, and the throw left the page
+      // marked as watched with nothing watching it (24 Dec 2026).
+      focusObserver.observe(document, { attributes: true, attributeFilter: ['class'], subtree: true });
       const liveObserver = new MutationObserver(muts => {
         for (const m of muts) {
           const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
@@ -113,7 +116,7 @@ enum Scripts {
           if (t) window.__steamSpeak(JSON.stringify({ name: t, role: '', state: '' }));
         }
       });
-      liveObserver.observe(document.documentElement, { childList: true, characterData: true, subtree: true });
+      liveObserver.observe(document, { childList: true, characterData: true, subtree: true });
       document.addEventListener('focusin', report, true);
       // The desktop window: almost nothing in it can take keyboard focus (the library home has one link), so
       // Up and Down walk a cursor of TurnOver's own over the visible text and controls, Left and Right over the
@@ -176,17 +179,19 @@ enum Scripts {
         const st = state(el); if (st) s.push(st);
         return s.join(', ');
       };
-      const say = it => { window.__steamSpeak(JSON.stringify({ name: it.text, role: roleOf(it), state: stateOf(it) })); };
+      // The edge with the item, in one report: each report cuts off the one before, so "bottom" was never heard.
+      const say = (it, edge) => { window.__steamSpeak(JSON.stringify({ name: it.text, role: roleOf(it), state: stateOf(it), edge: edge || '' })); };
       const move = (step, controlsOnly, edge) => {
         const list = controlsOnly ? items().filter(i => i.control) : items();
         if (!list.length) { window.__steamSpeak(JSON.stringify({ name: 'nothing to read here', role: '', state: '', own: true })); return; }
+        let met = '';
         let i = cursor ? list.findIndex(x => x.el === cursor) : -1;
         if (edge === 'first') i = 0; else if (edge === 'last') i = list.length - 1;
         else if (i < 0) i = step > 0 ? 0 : list.length - 1;
-        else { i += step; if (i < 0 || i >= list.length) { window.__steamSpeak(JSON.stringify({ name: (i < 0 ? 'top' : 'bottom'), role: '', state: '', own: true })); i = Math.max(0, Math.min(list.length - 1, i)); } }
+        else { i += step; if (i < 0 || i >= list.length) { met = i < 0 ? 'top' : 'bottom'; i = Math.max(0, Math.min(list.length - 1, i)); } }
         cursor = list[i].el; cursorBox = list[i].box || null;
         try { cursor.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
-        say(list[i]);
+        say(list[i], met);
       };
       let cursorBox = null;
       const syncCursor = el => {
@@ -239,11 +244,11 @@ enum Scripts {
           window.__steamSpeak(JSON.stringify({ name: word, role: '', state: '', own: true }));
         }
       });
-      stateObserver.observe(document.documentElement, { attributes: true, attributeOldValue: true, attributeFilter: ['aria-checked', 'aria-pressed'], subtree: true });
+      stateObserver.observe(document, { attributes: true, attributeOldValue: true, attributeFilter: ['aria-checked', 'aria-pressed'], subtree: true });
       const stopBefore = window.__steamSpeakStop;
       window.__steamSpeakStop = () => { stopBefore(); stateObserver.disconnect(); };
       report();
-      return 'installed v11';
+      return 'installed v12';
     })()
     """#
 
@@ -265,7 +270,7 @@ enum Scripts {
         if (!inLive(target)) continue;
         if (m.type === 'characterData') speak(m.target.data);
         else for (var j = 0; j < m.addedNodes.length; j++) speak(m.addedNodes[j].textContent); } })
-        .observe(document.documentElement, {subtree: true, childList: true, characterData: true});
+        .observe(document, {subtree: true, childList: true, characterData: true});
       document.addEventListener('focusin', function(e){ var el = e.target; if (!el || el === document.body) return;
         var name = el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].textContent) || el.textContent || el.getAttribute('placeholder') || (el.type === 'password' ? '' : el.value) || '';
         var role = el.getAttribute('role') || el.tagName.toLowerCase();
