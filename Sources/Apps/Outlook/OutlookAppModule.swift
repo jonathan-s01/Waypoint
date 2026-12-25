@@ -418,9 +418,15 @@ final class OutlookAppModule: AppModule {
         guard let w = window(), let c = cursor, let ev = events(in: w).first(where: { $0.found.key == c }),
               let open = Self.inner(ev.element, "Open event") else { Tones.edge(); return }
         let title = ev.found.title
+        // Another event of the same name may be open already (Monday's "Standup", for Tuesday's): a window that was
+        // there before is taken only when no new one comes (24 Dec 2026).
+        let before = app.elements(kAXWindowsAttribute)
+        details = [:]   // it may be changed there
         _ = AXUIElementPerformAction(open.element, open.name as CFString)
         var event: AXUIElement?
-        Poll.pumping(every: 0.05, limit: 2.5) { event = self.eventWindow(matching: title); return event != nil }
+        let known = eventWindow(matching: title) != nil
+        Poll.pumping(every: 0.05, limit: known ? 1.5 : 2.5) { event = self.eventWindow(matching: title, except: before); return event != nil }
+        if event == nil { event = eventWindow(matching: title) }
         if event == nil {
             OutlookCalendar.pressMenu(app, ["Window", title], contains: true)
             Poll.pumping(every: 0.05, limit: 1.0) { event = self.eventWindow(matching: title); return event != nil }
@@ -512,7 +518,8 @@ final class OutlookAppModule: AppModule {
     private func newEvent() {
         guard let w = window(), let b = w.elements(kAXChildrenAttribute).first(where: { $0.role == "AXButton" && $0.string(kAXDescriptionAttribute) == "New Event" }) else { Tones.edge(); return }
         _ = AXUIElementPerformAction(b, kAXPressAction as CFString)
-        let opened = Poll.pumping(every: 0.05, limit: 1.5) { self.inEventWindow() || self.focused()?.role == "AXTextField" }
+        details = [:]
+        let opened = Poll.pumping(every: 0.05, limit: 4) { self.inEventWindow() || self.focused()?.role == "AXTextField" }
         Speech.speakMessage(opened ? String(localized: "new event, subject", comment: "Spoken message") : String(localized: "the new event did not open", comment: "Spoken message"))
     }
 
@@ -525,14 +532,14 @@ final class OutlookAppModule: AppModule {
 
     /// An event's window: the one with the keyboard, the main one, or any of the app's (an event's window left open
     /// in front of the calendar). With `matching`, the one for that event, when there is one.
-    private func eventWindow(matching title: String? = nil) -> AXUIElement? {
+    private func eventWindow(matching title: String? = nil, except: [AXUIElement] = []) -> AXUIElement? {
         var all = [app.element(kAXFocusedWindowAttribute), app.element(kAXMainWindowAttribute)].compactMap { $0 } + app.elements(kAXWindowsAttribute)
-        all = all.filter { isEventWindow($0) }
+        all = all.filter { w in isEventWindow(w) && !except.contains { $0.isSame(w) } }
         guard let title, !title.isEmpty else { return all.first }
-        return all.first { w in
-            let subject = OutlookCalendarLogic.subject(fromWindowTitle: w.string(kAXTitleAttribute) ?? "") ?? ""
-            return subject == title || subject.hasPrefix(title) || title.hasPrefix(subject)
-        }
+        let subjects = all.map { OutlookCalendarLogic.subject(fromWindowTitle: $0.string(kAXTitleAttribute) ?? "") ?? "" }
+        // (An empty subject is every title's beginning.)
+        let at = subjects.firstIndex(of: title) ?? subjects.firstIndex { !$0.isEmpty && ($0.hasPrefix(title) || title.hasPrefix($0)) }
+        return at.map { all[$0] }
     }
 
     /// An event's window has the keyboard.
@@ -667,6 +674,7 @@ final class OutlookAppModule: AppModule {
     /// Closes the event's window and says the calendar has the keyboard again. The reading keeps its place.
     private func closeEvent() {
         guard let w = eventWindow() else { return }
+        details = [:]   // its time may have been changed
         let subject = OutlookCalendarLogic.subject(fromWindowTitle: w.string(kAXTitleAttribute) ?? "") ?? ""
         if let close = w.element(kAXCloseButtonAttribute) { _ = AXUIElementPerformAction(close, kAXPressAction as CFString) }
         else { OutlookCalendar.pressMenu(app, ["File", "Close"]) }
@@ -709,6 +717,7 @@ final class OutlookAppModule: AppModule {
         var last = first
         // Six seconds at most: a slow Outlook could otherwise hold every key for the best part of a minute (24 Dec 2026).
         let until = Date().addingTimeInterval(6)
+        var stopped = true   // before the day wanted
         while presses < 45, Date() < until {
             _ = AXUIElementPerformAction(button, kAXPressAction as CFString)
             presses += 1
@@ -717,9 +726,10 @@ final class OutlookAppModule: AppModule {
             last = range()
             if last == before { break }
             guard let now = last.flatMap({ OutlookCalendarLogic.span($0) }) else { break }
-            if now.contains(target) || (forward ? now.start > target : now.end < target) { break }
+            if now.contains(target) || (forward ? now.start > target : now.end < target) { stopped = false; break }
         }
         sayPage()
+        if stopped { Speech.speakMessage(String(localized: "stopped before the day you asked for", comment: "Spoken message: Outlook's calendar was too slow to go the whole way")) }
     }
 
     private func search() {

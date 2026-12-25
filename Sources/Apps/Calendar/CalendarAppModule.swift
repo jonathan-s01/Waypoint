@@ -253,11 +253,12 @@ final class CalendarAppModule: AppModule {
         }
         guard let shown = dayShowing(day) else { Log.io("calendar: the saved event's day not reached"); return }
         current = shown.date
-        eventIndex = title.isEmpty ? nil : events(shown).firstIndex { Self.brief($0).contains(title) }
+        let list = events(shown)   // read once: read again, Calendar drawing the day, it can be shorter (24 Dec 2026)
+        eventIndex = CalendarEventPick.index(title: title, start: date, in: list.map(Self.brief))
         lastOwnMove = Date()
         // Calendar's focus put there too, so the view's keys (Up, Down, Return) work at once: after the box it was on
         // the window, and Down did nothing (driver, 18 Oct 2026).
-        let target = eventIndex.map { events(shown)[$0] } ?? shown.element
+        let target = eventIndex.map { list[$0] } ?? shown.element
         if target.set(kAXFocusedAttribute, kCFBooleanTrue) != .success { _ = shown.element.set(kAXFocusedAttribute, kCFBooleanTrue) }
         // Calendar posts no focus change for it: TurnOver's own focus follows (said nothing: lastOwnMove).
         AXHandler.shared.focusChanged(target, pid: pid)
@@ -514,12 +515,21 @@ final class CalendarAppModule: AppModule {
         if dayShowing(current) == nil, let start = startingDay() { current = start.date }
         guard let target = Calendar.current.date(byAdding: .day, value: n, to: current) else { return }
         var tries = 0
-        while dayShowing(target) == nil, tries < 3 {
+        // In Day view a page is one day: a week is seven of them (it stopped at three, 24 Dec 2026).
+        let first = days()
+        let dayView = first.count == 1
+        while dayShowing(target) == nil, tries < (dayView ? max(3, abs(n)) : 3) {
+            let before = days().first?.date
             guard turnPage(forward: n > 0) else { break }
-            _ = Poll.pumping(every: 0.02, limit: 1.0) { self.dayShowing(target) != nil }
+            _ = Poll.pumping(every: 0.02, limit: 1.0) { self.dayShowing(target) != nil || (dayView && (self.days().first?.date).map { $0 != before } ?? false) }
             tries += 1
         }
-        guard dayShowing(target) != nil else { Tones.edge(); Log.io("calendar: \(target) not reached"); return }
+        guard dayShowing(target) != nil else {
+            Tones.edge(); Log.io("calendar: \(target) not reached")
+            // The view has moved some of the way: the reading is on what it shows.
+            if tries > 0, let start = startingDay() { current = start.date; eventIndex = nil; lastOwnMove = Date(); sayDay() }
+            return
+        }
         current = target; eventIndex = nil
         lastOwnMove = Date()
         sayDay()
@@ -555,8 +565,10 @@ final class CalendarAppModule: AppModule {
     }
 
     private func openEvent(_ g: KeyboardGesture) {
-        guard let day = dayShowing(current), let i = eventIndex, i < events(day).count else { g.send(); return }
-        let e = events(day)[i]
+        guard let day = dayShowing(current), let i = eventIndex else { g.send(); return }
+        let list = events(day)
+        guard list.indices.contains(i) else { g.send(); return }
+        let e = list[i]
         Tones.press()
         opened = .waiting
         lastOwnMove = Date()
@@ -610,5 +622,20 @@ final class CalendarQuickEntry: EditableText {
     override var name: String {
         let own = super.name
         return own.isEmpty ? String(localized: "Quick entry: describe the event, like Lunch with a friend Friday at 1, then Return", comment: "Calendar's quick entry field") : own
+    }
+}
+
+/// Which of a day's events is the one just saved: the title exactly before a title that holds it ("Call" chose "Call
+/// with Sam"), and of two with the same title the one that starts then.
+nonisolated package enum CalendarEventPick {
+    /// `briefs`: "14:00 to 15:00, Team meeting", "all day, Holiday", or Calendar's own sentence.
+    package static func index(title: String, start: Date, in briefs: [String]) -> Int? {
+        guard !title.isEmpty else { return nil }
+        let exact = briefs.indices.filter { briefs[$0] == title || briefs[$0].hasSuffix(", " + title) }
+        let found = exact.isEmpty ? briefs.indices.filter { briefs[$0].contains(title) } : exact
+        let t = Calendar.current.dateComponents([.hour, .minute], from: start)
+        let minutes = String(format: "%02d", t.minute ?? 0)
+        let times = [String(format: "%02d:", t.hour ?? 0) + minutes, "\(t.hour ?? 0):" + minutes]
+        return found.first { i in times.contains { briefs[i].hasPrefix($0) } } ?? found.first
     }
 }

@@ -86,6 +86,30 @@ func mailMessageReadingTests() {
         expect(ahead.serial, s1 + 1, "each row read ahead is counted")
     }
 
+    test("Mail read ahead: two quick arrows are not read C, B, C when Mail's news of B comes late") {
+        let b = AXReplay.element(2), c = AXReplay.element(3)
+        var ahead = MailReadAhead()
+        ahead.readingAhead(b, now: 1)
+        ahead.readingAhead(c, now: 1.03)
+        check(ahead.admits(b, now: 1.031), "TurnOver's own reading of B")
+        check(ahead.admits(c, now: 1.032), "and of C")
+        check(!ahead.admits(b, now: 1.05), "Mail's news of B: passed already")
+        check(!ahead.admits(c, now: 1.08), "Mail's news of C: read already")
+        ahead.readingAhead(b, now: 5)
+        check(ahead.admits(c, now: 5.05), "a row read well before is a correction")
+    }
+
+    test("Calendar: the event just saved is chosen by its whole title, then by its time") {
+        var at = DateComponents(); at.year = 2026; at.month = 12; at.day = 24; at.hour = 9; at.minute = 30
+        let start = Calendar.current.date(from: at)!
+        let briefs = ["09:00 to 09:30, Call with Sam", "08:00 to 08:30, Call", "9:30 to 10:00, Call"]
+        expect(CalendarEventPick.index(title: "Call", start: start, in: briefs), 2)
+        expect(CalendarEventPick.index(title: "Call", start: start, in: Array(briefs.prefix(2))), 1, "the whole title, whatever its time")
+        expect(CalendarEventPick.index(title: "Sam", start: start, in: briefs), 0, "part of a title when none is the same")
+        expect(CalendarEventPick.index(title: "Lunch", start: start, in: briefs), nil)
+        expect(CalendarEventPick.index(title: "", start: start, in: briefs), nil)
+    }
+
     test("Mail viewer window reported as a dialog is read as a window; real dialogs are not") {
         func viewer(_ axRole: String, _ role: Role, _ title: String?) -> Bool {
             MailAppModule.isViewerSaidToBeDialog(axRole: axRole, role: role, title: title)
